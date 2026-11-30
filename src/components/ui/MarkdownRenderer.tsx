@@ -22,15 +22,18 @@ export function normalizeMath(input: string): string {
   if (!input) return '';
   return input
     // Cube root variations
-    .replace(/\\cbrt\{/g, '\\sqrt[3]{')
-    .replace(/\\cbrt\(/g, '\\sqrt[3]{')
-    .replace(/\bcbrt\(([^)]+)\)/gi, '\\sqrt[3]{$1}')
-    .replace(/\bcbrt\{([^}]+)\}/gi, '\\sqrt[3]{$1}')
-    // Square root variations
-    .replace(/\bsqrt\(([^)]+)\)/gi, '\\sqrt{$1}')
-    .replace(/\bsqrt\{([^}]+)\}/gi, '\\sqrt{$1}')
-    .replace(/sqrt\[(\d+)\]\((.*?)\)/gi, '\\sqrt[$1]{$2}')
-    .replace(/sqrt\[(\d+)\]\{(.*?)\}/gi, '\\sqrt[$1]{$2}')
+    .replace(/\\cbrt\s*\{([^}]+)\}/gi, '\\sqrt[3]{$1}')
+    .replace(/\\cbrt\s*\(([^)]+)\)/gi, '\\sqrt[3]{$1}')
+    .replace(/\\cbrt\s+([a-zA-Z0-9]+)/gi, '\\sqrt[3]{$1}')
+    .replace(/(?<!\\)\bcbrt\s*\(([^)]+)\)/gi, '\\sqrt[3]{$1}')
+    .replace(/(?<!\\)\bcbrt\s*\{([^}]+)\}/gi, '\\sqrt[3]{$1}')
+    .replace(/(?<!\\)\bcbrt\s+([a-zA-Z0-9]+)/gi, '\\sqrt[3]{$1}')
+    // Square root variations - only when NOT preceded by a backslash
+    .replace(/(?<!\\)\bsqrt\s*\(([^)]+)\)/gi, '\\sqrt{$1}')
+    .replace(/(?<!\\)\bsqrt\s*\{([^}]+)\}/gi, '\\sqrt{$1}')
+    .replace(/(?<!\\)\bsqrt\s*\[(\d+)\]\s*\((.*?)\)/gi, '\\sqrt[$1]{$2}')
+    .replace(/(?<!\\)\bsqrt\s*\[(\d+)\]\s*\{(.*?)\}/gi, '\\sqrt[$1]{$2}')
+    .replace(/(?<!\\)\bsqrt\s+([a-zA-Z0-9]+)/gi, '\\sqrt{$1}')
     // Unicode root symbols
     .replace(/∛\s*\{([^}]+)\}/g, '\\sqrt[3]{$1}')
     .replace(/∛\s*\(([^)]+)\)/g, '\\sqrt[3]{$1}')
@@ -115,7 +118,7 @@ const CopyCodeButton: React.FC<{ code: string }> = ({ code }) => {
 
 // Regex to tokenize inline markdown, math ($...$, \sqrt, roots), formatting, and links
 const INLINE_REGEX =
-  /(!\[.*?\]\(.*?\)|\$\$[\s\S]*?\$\$|\$[^\$\n]+?\$|\\\([^\)]+?\\\)|\\sqrt\[.*?\]\{.*?\}|\\sqrt\{.*?\}|\\cbrt\{.*?\}|\\frac\{.*?\}\{.*?\}|\b(?:sqrt|cbrt)\([^)\n]+\)|[√∛∜](?:\{[^}]+\}|\([^)]+\)|[a-zA-Z0-9]+)|\*\*.*?\*\*|\*[^*\n]+?\*|~~.*?~~|==.*?==|`[^`\n]+?`|\[.*?\]\(.*?\)|<kbd>.*?<\/kbd>|<mark>.*?<\/mark>|<br\s*\/?>|\^[^^ \t\n]+?\^|~[^~ \t\n]+?~)/g;
+  /(!\[.*?\]\(.*?\)|\$\$[\s\S]*?\$\$|\$[^\$\n]+?\$|\\\([^\)]+?\\\)|\\\[[\s\S]*?\\\]|\\sqrt\[.*?\]\{.*?\}|\\sqrt\{.*?\}|\\sqrt\s+[a-zA-Z0-9]+|\\cbrt\{.*?\}|\\cbrt\([^\)]+\)|\\cbrt\s+[a-zA-Z0-9]+|\\frac\{.*?\}\{.*?\}|\b(?:sqrt|cbrt)\([^)\n]+\)|\b(?:sqrt|cbrt)\{[^}\n]+\}|[√∛∜](?:\{[^}]+\}|\([^)]+\)|[a-zA-Z0-9]+)|\*\*.*?\*\*|\*[^*\n]+?\*|~~.*?~~|==.*?==|`[^`\n]+?`|\[.*?\]\(.*?\)|<kbd>.*?<\/kbd>|<mark>.*?<\/mark>|<br\s*\/?>|\^[^^ \t\n]+?\^|~[^~ \t\n]+?~)/g;
 
 /**
  * Inline parser for math, bold, italic, strikethrough, highlights, code, links, images, and shortcuts.

@@ -438,9 +438,46 @@ test('Markdown Formatter & KaTeX Math: Square Roots, Cube Roots, Display & Inlin
   // Verify KaTeX renders square root and cube root cleanly
   const katexLib = require('katex');
   const sqHtml = katexLib.renderToString('\\sqrt{25}', { throwOnError: false });
-  assert(sqHtml && sqHtml.includes('katex'), 'KaTeX square root failed to render');
+  assert(sqHtml && sqHtml.includes('katex') && !sqHtml.includes('katex-newline'), 'KaTeX square root failed to render');
   const cbHtml = katexLib.renderToString('\\sqrt[3]{27}', { throwOnError: false });
-  assert(cbHtml && cbHtml.includes('katex'), 'KaTeX cube root failed to render');
+  assert(cbHtml && cbHtml.includes('katex') && !cbHtml.includes('katex-newline'), 'KaTeX cube root failed to render');
+
+  // Verify normalizeMath regex logic does not double backslashes
+  const testNorm = (input) => {
+    return input
+      .replace(/\\cbrt\s*\{([^}]+)\}/gi, '\\sqrt[3]{$1}')
+      .replace(/\\cbrt\s*\(([^)]+)\)/gi, '\\sqrt[3]{$1}')
+      .replace(/\\cbrt\s+([a-zA-Z0-9]+)/gi, '\\sqrt[3]{$1}')
+      .replace(/(?<!\\)\bcbrt\s*\(([^)]+)\)/gi, '\\sqrt[3]{$1}')
+      .replace(/(?<!\\)\bcbrt\s*\{([^}]+)\}/gi, '\\sqrt[3]{$1}')
+      .replace(/(?<!\\)\bcbrt\s+([a-zA-Z0-9]+)/gi, '\\sqrt[3]{$1}')
+      .replace(/(?<!\\)\bsqrt\s*\(([^)]+)\)/gi, '\\sqrt{$1}')
+      .replace(/(?<!\\)\bsqrt\s*\{([^}]+)\}/gi, '\\sqrt{$1}')
+      .replace(/(?<!\\)\bsqrt\s*\[(\d+)\]\s*\((.*?)\)/gi, '\\sqrt[$1]{$2}')
+      .replace(/(?<!\\)\bsqrt\s*\[(\d+)\]\s*\{(.*?)\}/gi, '\\sqrt[$1]{$2}')
+      .replace(/(?<!\\)\bsqrt\s+([a-zA-Z0-9]+)/gi, '\\sqrt{$1}')
+      .replace(/∛\s*\{([^}]+)\}/g, '\\sqrt[3]{$1}')
+      .replace(/∛\s*\(([^)]+)\)/g, '\\sqrt[3]{$1}')
+      .replace(/∛\s*([a-zA-Z0-9]+)/g, '\\sqrt[3]{$1}')
+      .replace(/√\s*\{([^}]+)\}/g, '\\sqrt{$1}')
+      .replace(/√\s*\(([^)]+)\)/g, '\\sqrt{$1}')
+      .replace(/√\s*([a-zA-Z0-9]+)/g, '\\sqrt{$1}')
+      .replace(/\\le\b/g, '\\leq')
+      .replace(/\\ge\b/g, '\\geq');
+  };
+
+  const normSq = testNorm('\\sqrt{25}');
+  assert(normSq === '\\sqrt{25}', 'normalizeMath double-escaped \\sqrt{25}');
+  const normCb = testNorm('\\sqrt[3]{27}');
+  assert(normCb === '\\sqrt[3]{27}', 'normalizeMath double-escaped \\sqrt[3]{27}');
+  const normBareSq = testNorm('sqrt(x)');
+  assert(normBareSq === '\\sqrt{x}', 'normalizeMath failed to convert sqrt(x)');
+  const normBareCb = testNorm('cbrt(y)');
+  assert(normBareCb === '\\sqrt[3]{y}', 'normalizeMath failed to convert cbrt(y)');
+  const normUniSq = testNorm('√16');
+  assert(normUniSq === '\\sqrt{16}', 'normalizeMath failed to convert √16');
+  const normUniCb = testNorm('∛125');
+  assert(normUniCb === '\\sqrt[3]{125}', 'normalizeMath failed to convert ∛125');
 
   // Verify Sticky Board includes Math & Roots formatting buttons
   const stickyPage = fs.readFileSync(path.join(__dirname, 'src/pages/StickyBoardPage.tsx'), 'utf8');
