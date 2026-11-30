@@ -39,6 +39,7 @@ import {
   DialogFooter
 } from '../components/ui/dialog';
 import { SectionType, NoteCategoryType, StudyNoteItem } from '../types';
+import { MarkdownRenderer } from '../components/ui/MarkdownRenderer';
 import { cn } from '../lib/utils';
 import { toast } from 'sonner';
 
@@ -562,11 +563,11 @@ export const NotesPage: React.FC = () => {
                   </div>
                 </CardHeader>
 
-                {/* Preview / Key Takeaway */}
+                {/* Preview / Key Takeaway with Consistent Markdown & Math Rendering */}
                 <CardContent className="p-4 pt-1 flex-1">
                   {note.content ? (
                     <div className="text-xs text-muted-foreground line-clamp-3 font-sans">
-                      {note.content.replace(/#+\s/g, '').replace(/[*_~`>]/g, '').slice(0, 140)}...
+                      <MarkdownRenderer content={note.content} className="line-clamp-3" />
                     </div>
                   ) : (
                     <div className="text-[11px] text-muted-foreground italic flex items-center gap-1">

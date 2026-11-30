@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import 'katex/dist/katex.min.css';
 
 // Purge any injected Netlify drawer/feedback watermark elements from DOM immediately
 const purgeNetlifyDrawer = () => {

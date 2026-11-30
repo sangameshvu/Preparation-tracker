@@ -461,10 +461,11 @@ export const StickyBoardPage: React.FC = () => {
 
 | Concept / Case | Formula / Property | Conditions |
 | :--- | :--- | :--- |
-| Case 1 | Formula 1 | Details |
-| Case 2 | Formula 2 | Details |
+| Quadratic Roots | $\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ | $b^2 - 4ac \\ge 0$ |
+| Cube Root Identity | $a^3 + b^3 = (a+b)(a^2 - ab + b^2)$ | $\\sqrt[3]{a^3} = a$ |
+| Square Root Rule | $\\sqrt{x \\cdot y} = \\sqrt{x} \\cdot \\sqrt{y}$ | $x, y \\ge 0$ |
 
-> **Mental Rule:** 
+> **Mental Rule:** Remember $\\sqrt[3]{27} = 3$ and $\\sqrt{144} = 12$.
 \n`;
     insertFormatting(template, '', '');
   };
@@ -904,6 +905,70 @@ export const StickyBoardPage: React.FC = () => {
                 </Button>
               </div>
 
+              {/* Group 1b: Math Formulas, Square Roots & Cube Roots */}
+              <div className="flex items-center gap-0.5 border-r border-border/60 pr-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-1.5 text-xs font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 cursor-pointer"
+                  onClick={() => insertFormatting('$\\sqrt{', '}$', 'x')}
+                  title="Square Root: $\sqrt{x}$"
+                >
+                  √x
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-1.5 text-xs font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 cursor-pointer"
+                  onClick={() => insertFormatting('$\\sqrt[3]{', '}$', 'x')}
+                  title="Cube Root: $\sqrt[3]{x}$"
+                >
+                  ∛x
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground cursor-pointer"
+                  onClick={() => insertFormatting('$\\frac{', '}{b}$', 'a')}
+                  title="Fraction: $\frac{a}{b}$"
+                >
+                  a/b
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-1.5 text-xs font-mono text-muted-foreground hover:text-foreground cursor-pointer"
+                  onClick={() => insertFormatting('^', '^', '2')}
+                  title="Superscript: ^2^"
+                >
+                  x²
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-1.5 text-[10px] font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer"
+                  onClick={() => insertFormatting('==', '==', 'highlighted text')}
+                  title="Highlight: ==text=="
+                >
+                  ==H==
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-1.5 text-[10px] line-through text-muted-foreground hover:text-foreground cursor-pointer"
+                  onClick={() => insertFormatting('~~', '~~', 'strikethrough text')}
+                  title="Strikethrough: ~~text~~"
+                >
+                  ~~S~~
+                </Button>
+              </div>
+
               {/* Group 2: Headings (H1, H2, H3) */}
               <div className="flex items-center gap-0.5 border-r border-border/60 pr-2">
                 <Button
@@ -1125,7 +1190,7 @@ export const StickyBoardPage: React.FC = () => {
                     </div>
                     <Textarea
                       ref={textareaRef}
-                      placeholder={`Type your notes here in markdown canvas...\n\nUse shortcuts in the toolbar above for bold, tables, Q&A blocks, and notebook image uploads.\n\nExample:\n### Core Theorem:\n- Statement\n\n| Case | Value |\n|---|---|\n| A | 100 |\n\n> Important shortcut for CAT exam`}
+                      placeholder={`Type your notes here in markdown canvas...\n\nMath & Roots:\n- Square Root: $\\sqrt{25} = 5$ or \\sqrt{x}\n- Cube Root: $\\sqrt[3]{27} = 3$ or \\sqrt[3]{x} or ∛27\n- Fraction: $\\frac{a}{b}$\n- Display Equation: $$\\sqrt[3]{a^3 + b^3}$$\n\nMarkdown Formatting:\n- Bold: **bold**  •  Italic: *italic*\n- Highlight: ==key takeaway==  •  Strike: ~~text~~\n- Tables: | Case | Formula |\n- Checklists: - [ ] Formula understood`}
                       value={editorContent}
                       onChange={(e) => setEditorContent(e.target.value)}
                       className="min-h-[520px] font-mono text-xs leading-relaxed resize-y border-border/80 focus:border-purple-500"

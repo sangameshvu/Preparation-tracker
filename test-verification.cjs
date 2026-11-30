@@ -424,6 +424,34 @@ test('Cross-Device Data Consistency: Serverless Cloud Vault, Netlify Blobs sync,
   assert(profilePage.includes('syncNowToCloud'), 'syncNowToCloud trigger missing in ProfileSettingsPage');
 });
 
+// 29. VERIFY MARKDOWN FORMATTER & KATEX MATH (SQUARE ROOTS, CUBE ROOTS, FORMULAS)
+test('Markdown Formatter & KaTeX Math: Square Roots, Cube Roots, Display & Inline Math, and Consistent Previews', () => {
+  const mdRenderer = fs.readFileSync(path.join(__dirname, 'src/components/ui/MarkdownRenderer.tsx'), 'utf8');
+  assert(mdRenderer.includes("import katex from 'katex'"), 'KaTeX import missing in MarkdownRenderer');
+  assert(mdRenderer.includes('normalizeMath'), 'normalizeMath function missing');
+  assert(mdRenderer.includes('renderMathHtml'), 'renderMathHtml function missing');
+  assert(mdRenderer.includes('MathView'), 'MathView component missing');
+  assert(mdRenderer.includes('\\sqrt[3]{'), 'Cube root normalization missing');
+  assert(mdRenderer.includes('cbrt'), 'cbrt normalization missing');
+  assert(mdRenderer.includes('sqrt'), 'sqrt normalization missing');
+
+  // Verify KaTeX renders square root and cube root cleanly
+  const katexLib = require('katex');
+  const sqHtml = katexLib.renderToString('\\sqrt{25}', { throwOnError: false });
+  assert(sqHtml && sqHtml.includes('katex'), 'KaTeX square root failed to render');
+  const cbHtml = katexLib.renderToString('\\sqrt[3]{27}', { throwOnError: false });
+  assert(cbHtml && cbHtml.includes('katex'), 'KaTeX cube root failed to render');
+
+  // Verify Sticky Board includes Math & Roots formatting buttons
+  const stickyPage = fs.readFileSync(path.join(__dirname, 'src/pages/StickyBoardPage.tsx'), 'utf8');
+  assert(stickyPage.includes('√x'), 'Square root toolbar button missing in StickyBoardPage');
+  assert(stickyPage.includes('∛x'), 'Cube root toolbar button missing in StickyBoardPage');
+
+  // Verify Study Notes renders notes with MarkdownRenderer for consistent preview
+  const notesPage = fs.readFileSync(path.join(__dirname, 'src/pages/NotesPage.tsx'), 'utf8');
+  assert(notesPage.includes('<MarkdownRenderer content={note.content}'), 'MarkdownRenderer missing in NotesPage note preview');
+});
+
 console.log(`\n📊 Test Results: ${passedTests}/${totalTests} Passed (${Math.round((passedTests/totalTests)*100)}%)\n`);
 
 if (passedTests === totalTests) {

@@ -1,20 +1,134 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import { cn } from '../../lib/utils';
+import { CheckSquare, Square, Copy, Check } from 'lucide-react';
 
 interface MarkdownRendererProps {
   content: string;
   className?: string;
 }
 
-// Inline parser for bold, italic, inline code, links, and inline images
+/**
+ * Normalizes user math notation into standard KaTeX LaTeX.
+ * Handles square roots, cube roots, nth roots, ASCII math, and Unicode symbols:
+ * - \cbrt{x} or cbrt(x) -> \sqrt[3]{x}
+ * - \sqrt{x} or sqrt(x) -> \sqrt{x}
+ * - sqrt[3](x) -> \sqrt[3]{x}
+ * - ∛x, ∛(x), ∛{x} -> \sqrt[3]{x}
+ * - √x, √(x), √{x} -> \sqrt{x}
+ */
+export function normalizeMath(input: string): string {
+  if (!input) return '';
+  return input
+    // Cube root variations
+    .replace(/\\cbrt\{/g, '\\sqrt[3]{')
+    .replace(/\\cbrt\(/g, '\\sqrt[3]{')
+    .replace(/\bcbrt\(([^)]+)\)/gi, '\\sqrt[3]{$1}')
+    .replace(/\bcbrt\{([^}]+)\}/gi, '\\sqrt[3]{$1}')
+    // Square root variations
+    .replace(/\bsqrt\(([^)]+)\)/gi, '\\sqrt{$1}')
+    .replace(/\bsqrt\{([^}]+)\}/gi, '\\sqrt{$1}')
+    .replace(/sqrt\[(\d+)\]\((.*?)\)/gi, '\\sqrt[$1]{$2}')
+    .replace(/sqrt\[(\d+)\]\{(.*?)\}/gi, '\\sqrt[$1]{$2}')
+    // Unicode root symbols
+    .replace(/∛\s*\{([^}]+)\}/g, '\\sqrt[3]{$1}')
+    .replace(/∛\s*\(([^)]+)\)/g, '\\sqrt[3]{$1}')
+    .replace(/∛\s*([a-zA-Z0-9]+)/g, '\\sqrt[3]{$1}')
+    .replace(/√\s*\{([^}]+)\}/g, '\\sqrt{$1}')
+    .replace(/√\s*\(([^)]+)\)/g, '\\sqrt{$1}')
+    .replace(/√\s*([a-zA-Z0-9]+)/g, '\\sqrt{$1}')
+    // Inequalities & operators
+    .replace(/\\le\b/g, '\\leq')
+    .replace(/\\ge\b/g, '\\geq');
+}
+
+/**
+ * Compiles a LaTeX or math string into HTML + MathML using KaTeX.
+ */
+export const renderMathHtml = (math: string, displayMode: boolean = false): string => {
+  const normalized = normalizeMath(math);
+  try {
+    return katex.renderToString(normalized, {
+      displayMode,
+      throwOnError: false,
+      output: 'htmlAndMathml',
+      strict: false
+    });
+  } catch {
+    return '';
+  }
+};
+
+/**
+ * React component for rendering KaTeX mathematical formulas.
+ */
+export const MathView: React.FC<{ math: string; displayMode?: boolean; className?: string }> = ({
+  math,
+  displayMode = false,
+  className
+}) => {
+  const html = useMemo(() => renderMathHtml(math.trim(), displayMode), [math, displayMode]);
+
+  if (!html) {
+    return <code className="font-mono text-xs text-foreground/80">{math}</code>;
+  }
+
+  return (
+    <span
+      className={cn(
+        displayMode
+          ? 'my-3 block overflow-x-auto text-center py-2.5 px-3 rounded-xl bg-purple-500/5 dark:bg-purple-950/20 border border-purple-500/10 text-foreground'
+          : 'inline-block px-1 align-baseline text-foreground select-text',
+        className
+      )}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+};
+
+const CopyCodeButton: React.FC<{ code: string }> = ({ code }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    try {
+      navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // fallback
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="inline-flex items-center gap-1 text-[10px] text-slate-400 hover:text-white transition-colors cursor-pointer"
+      title="Copy code"
+    >
+      {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+      <span>{copied ? 'Copied' : 'Copy'}</span>
+    </button>
+  );
+};
+
+// Regex to tokenize inline markdown, math ($...$, \sqrt, roots), formatting, and links
+const INLINE_REGEX =
+  /(!\[.*?\]\(.*?\)|\$\$[\s\S]*?\$\$|\$[^\$\n]+?\$|\\\([^\)]+?\\\)|\\sqrt\[.*?\]\{.*?\}|\\sqrt\{.*?\}|\\cbrt\{.*?\}|\\frac\{.*?\}\{.*?\}|\b(?:sqrt|cbrt)\([^)\n]+\)|[√∛∜](?:\{[^}]+\}|\([^)]+\)|[a-zA-Z0-9]+)|\*\*.*?\*\*|\*[^*\n]+?\*|~~.*?~~|==.*?==|`[^`\n]+?`|\[.*?\]\(.*?\)|<kbd>.*?<\/kbd>|<mark>.*?<\/mark>|<br\s*\/?>|\^[^^ \t\n]+?\^|~[^~ \t\n]+?~)/g;
+
+/**
+ * Inline parser for math, bold, italic, strikethrough, highlights, code, links, images, and shortcuts.
+ */
 export const renderInline = (text: string): React.ReactNode[] => {
-  // Regex to split by markdown tokens: ![img](url), **bold**, *italic*, `code`, [text](url)
-  const regex = /(!\[.*?\]\(.*?\)|\*\*.*?\*\*|\*.*?\*|`.*?`|\[.*?\]\(.*?\))/g;
-  const parts = text.split(regex);
+  if (!text) return [];
+
+  const parts = text.split(INLINE_REGEX);
 
   return parts.map((part, index) => {
     if (!part) return null;
 
+    // 1. Inline Image: ![alt](url)
     if (part.startsWith('![') && part.includes('](') && part.endsWith(')')) {
       const imgMatch = part.match(/!\[(.*?)\]\((.*?)\)/);
       if (imgMatch) {
@@ -26,6 +140,38 @@ export const renderInline = (text: string): React.ReactNode[] => {
       }
     }
 
+    // 2. Display Math: $$ ... $$
+    if (part.startsWith('$$') && part.endsWith('$$') && part.length >= 4) {
+      return <MathView key={index} math={part.slice(2, -2)} displayMode={true} />;
+    }
+
+    // 3. Inline Math: $ ... $
+    if (part.startsWith('$') && part.endsWith('$') && part.length >= 2) {
+      return <MathView key={index} math={part.slice(1, -1)} displayMode={false} />;
+    }
+
+    // 4. LaTeX parenthesis math: \( ... \) or \[ ... \]
+    if (part.startsWith('\\(') && part.endsWith('\\)') && part.length >= 4) {
+      return <MathView key={index} math={part.slice(2, -2)} displayMode={false} />;
+    }
+    if (part.startsWith('\\[') && part.endsWith('\\]') && part.length >= 4) {
+      return <MathView key={index} math={part.slice(2, -2)} displayMode={true} />;
+    }
+
+    // 5. Bare Math (without dollar signs):
+    // \sqrt[3]{...}, \sqrt{...}, \cbrt{...}, \frac{...}{...}, sqrt(...), cbrt(...), √x, ∛x
+    if (
+      part.startsWith('\\sqrt') ||
+      part.startsWith('\\cbrt') ||
+      part.startsWith('\\frac') ||
+      /^sqrt\(/i.test(part) ||
+      /^cbrt\(/i.test(part) ||
+      /^[√∛∜]/.test(part)
+    ) {
+      return <MathView key={index} math={part} displayMode={false} />;
+    }
+
+    // 6. Bold: **text**
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
       return (
         <strong key={index} className="font-bold text-foreground">
@@ -34,6 +180,7 @@ export const renderInline = (text: string): React.ReactNode[] => {
       );
     }
 
+    // 7. Italic: *text*
     if (part.startsWith('*') && part.endsWith('*') && part.length >= 2) {
       return (
         <em key={index} className="italic text-foreground/90">
@@ -42,6 +189,28 @@ export const renderInline = (text: string): React.ReactNode[] => {
       );
     }
 
+    // 8. Strikethrough: ~~text~~
+    if (part.startsWith('~~') && part.endsWith('~~') && part.length >= 4) {
+      return (
+        <del key={index} className="line-through text-muted-foreground/80">
+          {renderInline(part.slice(2, -2))}
+        </del>
+      );
+    }
+
+    // 9. Highlight: ==text==
+    if (part.startsWith('==') && part.endsWith('==') && part.length >= 4) {
+      return (
+        <mark
+          key={index}
+          className="bg-amber-200/80 dark:bg-amber-900/50 text-foreground px-1 py-0.5 rounded font-medium shadow-2xs"
+        >
+          {renderInline(part.slice(2, -2))}
+        </mark>
+      );
+    }
+
+    // 10. Inline Code: `code`
     if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
       return (
         <code
@@ -53,6 +222,7 @@ export const renderInline = (text: string): React.ReactNode[] => {
       );
     }
 
+    // 11. Links: [text](url)
     if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
       const match = part.match(/\[(.*?)\]\((.*?)\)/);
       if (match) {
@@ -64,20 +234,70 @@ export const renderInline = (text: string): React.ReactNode[] => {
             rel="noopener noreferrer"
             className="text-purple-600 dark:text-purple-400 font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity"
           >
-            {match[1]}
+            {renderInline(match[1])}
           </a>
         );
       }
+    }
+
+    // 12. Keyboard keys: <kbd>Ctrl</kbd>
+    if (part.startsWith('<kbd>') && part.endsWith('</kbd>')) {
+      return (
+        <kbd
+          key={index}
+          className="px-1.5 py-0.5 text-[10px] font-mono bg-muted border border-border/80 rounded shadow-xs font-semibold text-foreground"
+        >
+          {part.slice(5, -6)}
+        </kbd>
+      );
+    }
+
+    // 13. HTML Mark: <mark>text</mark>
+    if (part.startsWith('<mark>') && part.endsWith('</mark>')) {
+      return (
+        <mark
+          key={index}
+          className="bg-amber-200/80 dark:bg-amber-900/50 text-foreground px-1 py-0.5 rounded font-medium"
+        >
+          {renderInline(part.slice(6, -7))}
+        </mark>
+      );
+    }
+
+    // 14. Superscript: ^text^
+    if (part.startsWith('^') && part.endsWith('^') && part.length >= 2) {
+      return (
+        <sup key={index} className="text-[10px] font-semibold text-foreground/90">
+          {renderInline(part.slice(1, -1))}
+        </sup>
+      );
+    }
+
+    // 15. Subscript: ~text~
+    if (part.startsWith('~') && part.endsWith('~') && part.length >= 2) {
+      return (
+        <sub key={index} className="text-[10px] font-semibold text-foreground/90">
+          {renderInline(part.slice(1, -1))}
+        </sub>
+      );
+    }
+
+    // 16. HTML Line Break: <br> or <br/>
+    if (/^<br\s*\/?>$/i.test(part)) {
+      return <br key={index} />;
     }
 
     return <React.Fragment key={index}>{part}</React.Fragment>;
   });
 };
 
+/**
+ * Full-featured Markdown and Math renderer.
+ * Handles Math equations (KaTeX), code blocks, tables, blockquotes, lists, headings, and images.
+ */
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, className }) => {
   if (!content) return null;
 
-  // Split lines
   const lines = content.replace(/\r\n/g, '\n').split('\n');
   const elements: React.ReactNode[] = [];
 
@@ -92,7 +312,88 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       continue;
     }
 
-    // 0. Standalone Image Block Check: ![alt](src)
+    // 1. Fenced Code Blocks & Math Blocks (```lang ... ```)
+    if (trimmed.startsWith('```')) {
+      const lang = trimmed.slice(3).trim().toLowerCase();
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith('```')) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      if (i < lines.length && lines[i].trim().startsWith('```')) {
+        i++;
+      }
+      const codeContent = codeLines.join('\n');
+
+      if (['math', 'latex', 'katex', 'formula', 'equation'].includes(lang)) {
+        elements.push(
+          <MathView key={`math-block-${i}`} math={codeContent} displayMode={true} />
+        );
+      } else {
+        elements.push(
+          <div key={`code-block-${i}`} className="my-3 rounded-xl overflow-hidden border border-border/80 shadow-xs">
+            <div className="flex items-center justify-between px-3.5 py-1.5 bg-slate-800 text-slate-300 text-[10px] font-mono border-b border-slate-700">
+              <span className="uppercase font-bold tracking-wider">{lang || 'CODE'}</span>
+              <CopyCodeButton code={codeContent} />
+            </div>
+            <pre className="overflow-x-auto p-3.5 text-xs font-mono leading-relaxed bg-slate-900 text-slate-100 dark:bg-black/90">
+              <code>{codeContent}</code>
+            </pre>
+          </div>
+        );
+      }
+      continue;
+    }
+
+    // 2. Display Math Block ($$ ... $$)
+    if (trimmed.startsWith('$$')) {
+      if (trimmed.endsWith('$$') && trimmed.length > 2) {
+        // Single-line display math
+        const mathText = trimmed.slice(2, -2).trim();
+        elements.push(<MathView key={`disp-math-${i}`} math={mathText} displayMode={true} />);
+        i++;
+        continue;
+      } else {
+        // Multi-line display math
+        const mathLines: string[] = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().endsWith('$$')) {
+          mathLines.push(lines[i]);
+          i++;
+        }
+        if (i < lines.length && lines[i].trim().endsWith('$$')) {
+          const lastLine = lines[i].trim().slice(0, -2).trim();
+          if (lastLine) mathLines.push(lastLine);
+          i++;
+        }
+        elements.push(
+          <MathView key={`disp-math-${i}`} math={mathLines.join('\n')} displayMode={true} />
+        );
+        continue;
+      }
+    }
+
+    // 3. Display Math Block (\[ ... \])
+    if (trimmed.startsWith('\\[')) {
+      const mathLines: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().endsWith('\\]')) {
+        mathLines.push(lines[i]);
+        i++;
+      }
+      if (i < lines.length && lines[i].trim().endsWith('\\]')) {
+        const lastLine = lines[i].trim().slice(0, -2).trim();
+        if (lastLine) mathLines.push(lastLine);
+        i++;
+      }
+      elements.push(
+        <MathView key={`disp-math-bracket-${i}`} math={mathLines.join('\n')} displayMode={true} />
+      );
+      continue;
+    }
+
+    // 4. Standalone Image Block: ![alt](src)
     if (trimmed.startsWith('![') && trimmed.includes('](') && trimmed.endsWith(')')) {
       const match = trimmed.match(/^!\[(.*?)\]\((.*?)\)$/);
       if (match) {
@@ -118,7 +419,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       }
     }
 
-    // 1. Markdown Table Check (lines starting and ending with |)
+    // 5. Markdown Tables (| header | header |)
     if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
       const tableLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
@@ -127,14 +428,23 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       }
 
       if (tableLines.length >= 2) {
-        // Parse headers from line 0
         const headerCells = tableLines[0]
           .split('|')
           .slice(1, -1)
           .map((c) => c.trim());
 
-        // Line 1 is the separator (|---|---|)
-        // Rows start at index 2
+        // Parse alignments from separator row (e.g. |:---|:---:|---:|)
+        const sepCells = tableLines[1]
+          .split('|')
+          .slice(1, -1)
+          .map((c) => c.trim());
+
+        const alignments = sepCells.map((cell) => {
+          if (cell.startsWith(':') && cell.endsWith(':')) return 'text-center';
+          if (cell.endsWith(':')) return 'text-right';
+          return 'text-left';
+        });
+
         const rowLines = tableLines.slice(2);
 
         elements.push(
@@ -142,11 +452,14 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-border/80 bg-muted/60 text-foreground">
-                  {headerCells.map((h, hIdx) => (
-                    <th key={hIdx} className="px-3.5 py-2.5 font-bold tracking-tight">
-                      {renderInline(h)}
-                    </th>
-                  ))}
+                  {headerCells.map((h, hIdx) => {
+                    const alignClass = alignments[hIdx] || 'text-left';
+                    return (
+                      <th key={hIdx} className={cn('px-3.5 py-2.5 font-bold tracking-tight', alignClass)}>
+                        {renderInline(h)}
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
@@ -163,11 +476,14 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
                         rIdx % 2 === 1 ? 'bg-muted/15' : 'bg-transparent'
                       )}
                     >
-                      {cells.map((cell, cIdx) => (
-                        <td key={cIdx} className="px-3.5 py-2.5 leading-relaxed text-foreground/90">
-                          {renderInline(cell)}
-                        </td>
-                      ))}
+                      {cells.map((cell, cIdx) => {
+                        const alignClass = alignments[cIdx] || 'text-left';
+                        return (
+                          <td key={cIdx} className={cn('px-3.5 py-2.5 leading-relaxed text-foreground/90', alignClass)}>
+                            {renderInline(cell)}
+                          </td>
+                        );
+                      })}
                     </tr>
                   );
                 })}
@@ -179,7 +495,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       }
     }
 
-    // 2. Blockquote (> ...)
+    // 6. Blockquote (> ...)
     if (trimmed.startsWith('>')) {
       const quoteLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('>')) {
@@ -201,10 +517,42 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       continue;
     }
 
-    // 3. Unordered List (- or *)
-    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+    // 7. Task Lists (- [ ] or - [x])
+    if (/^[-*+]\s+\[[ xX]\]\s/.test(trimmed)) {
+      const taskItems: { checked: boolean; text: string }[] = [];
+      while (i < lines.length && /^[-*+]\s+\[[ xX]\]\s/.test(lines[i].trim())) {
+        const itemLine = lines[i].trim();
+        const isChecked = /^[-*+]\s+\[[xX]\]\s/.test(itemLine);
+        const itemText = itemLine.replace(/^[-*+]\s+\[[ xX]\]\s/, '');
+        taskItems.push({ checked: isChecked, text: itemText });
+        i++;
+      }
+      elements.push(
+        <ul key={`task-list-${i}`} className="my-2.5 space-y-1.5 text-xs text-foreground/90">
+          {taskItems.map((task, tIdx) => (
+            <li key={tIdx} className="flex items-start gap-2.5 leading-relaxed">
+              {task.checked ? (
+                <CheckSquare className="h-4 w-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+              ) : (
+                <Square className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+              )}
+              <div className={cn('flex-1 pt-0.5', task.checked && 'line-through text-muted-foreground/80')}>
+                {renderInline(task.text)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    // 8. Unordered List (- or *)
+    if (trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.startsWith('+ ')) {
       const listItems: string[] = [];
-      while (i < lines.length && (lines[i].trim().startsWith('- ') || lines[i].trim().startsWith('* '))) {
+      while (
+        i < lines.length &&
+        (lines[i].trim().startsWith('- ') || lines[i].trim().startsWith('* ') || lines[i].trim().startsWith('+ '))
+      ) {
         listItems.push(lines[i].trim().substring(2).trim());
         i++;
       }
@@ -221,7 +569,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       continue;
     }
 
-    // 4. Ordered List (1. ...)
+    // 9. Ordered List (1. ...)
     if (/^\d+\.\s/.test(trimmed)) {
       const listItems: { num: string; text: string }[] = [];
       while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
@@ -246,7 +594,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       continue;
     }
 
-    // 5. Headings
+    // 10. Headings
     if (trimmed.startsWith('#### ')) {
       elements.push(
         <h4 key={`h4-${i}`} className="mt-3.5 mb-1.5 text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
@@ -288,14 +636,14 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       continue;
     }
 
-    // 6. Horizontal Rule (---)
-    if (trimmed === '---' || trimmed === '***') {
+    // 11. Horizontal Rule (--- or ***)
+    if (trimmed === '---' || trimmed === '***' || trimmed === '___') {
       elements.push(<hr key={`hr-${i}`} className="my-4 border-border/60" />);
       i++;
       continue;
     }
 
-    // 7. Regular Paragraph
+    // 12. Regular Paragraph
     elements.push(
       <p key={`p-${i}`} className="my-1.5 text-xs leading-relaxed text-foreground/90">
         {renderInline(trimmed)}
