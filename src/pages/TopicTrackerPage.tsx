@@ -17,7 +17,10 @@ import {
   Plus,
   Trash2,
   RotateCcw,
-  Sparkles
+  Sparkles,
+  GripVertical,
+  ArrowUp,
+  ArrowDown
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '../components/ui/card';
 import { Input } from '../components/ui/input';
@@ -28,6 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
 import { SectionType, ConfidenceScore, TopicItem } from '../types';
 import { cn } from '../lib/utils';
+import { toast } from 'sonner';
 
 export const TopicTrackerPage: React.FC = () => {
   const {
@@ -35,6 +39,7 @@ export const TopicTrackerPage: React.FC = () => {
     updateTopic,
     addTopic,
     deleteTopic,
+    reorderTopics,
     resetTopics,
     topicProgress,
     updateTopicProgress
@@ -45,6 +50,10 @@ export const TopicTrackerPage: React.FC = () => {
   const [sectionFilter, setSectionFilter] = useState<'All' | SectionType>('All');
   const [confidenceFilter, setConfidenceFilter] = useState<string>('all');
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>(null);
+
+  // Drag & Drop Reorder State
+  const [draggedTopicId, setDraggedTopicId] = useState<string | null>(null);
+  const [dragOverTopicId, setDragOverTopicId] = useState<string | null>(null);
 
   // Sorting
   const [sortBy, setSortBy] = useState<'sortOrder' | 'confidence' | 'planWeek'>('sortOrder');
@@ -128,6 +137,54 @@ export const TopicTrackerPage: React.FC = () => {
     if (window.confirm('Reset all topics and weekly distributions back to default 53 CAT syllabus topics?')) {
       resetTopics();
     }
+  };
+
+  // Drag & Drop Reorder Handler: moves sourceId directly to targetId's exact slot
+  const handleReorderTopics = (sourceId: string, targetId: string) => {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    const ordered = [...topics].sort((a, b) => a.sortOrder - b.sortOrder);
+    const fromIndex = ordered.findIndex((t) => t.id === sourceId);
+    const toIndex = ordered.findIndex((t) => t.id === targetId);
+    if (fromIndex === -1 || toIndex === -1) return;
+
+    const [movedTopic] = ordered.splice(fromIndex, 1);
+    ordered.splice(toIndex, 0, movedTopic);
+    reorderTopics(ordered);
+
+    if (sortBy !== 'sortOrder' || !sortAsc) {
+      setSortBy('sortOrder');
+      setSortAsc(true);
+    }
+    toast.success(`Moved "${movedTopic.topicName}" to position #${toIndex + 1}`);
+  };
+
+  const handleTopicDragStart = (e: React.DragEvent, id: string) => {
+    setDraggedTopicId(id);
+    e.dataTransfer.setData('text/plain', id);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleTopicDragOver = (e: React.DragEvent, id: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverTopicId !== id) {
+      setDragOverTopicId(id);
+    }
+  };
+
+  const handleTopicDrop = (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    const sourceId = draggedTopicId || e.dataTransfer.getData('text/plain');
+    if (sourceId && sourceId !== targetId) {
+      handleReorderTopics(sourceId, targetId);
+    }
+    setDraggedTopicId(null);
+    setDragOverTopicId(null);
+  };
+
+  const handleTopicDragEnd = () => {
+    setDraggedTopicId(null);
+    setDragOverTopicId(null);
   };
 
   const filteredTopics = useMemo(() => {
@@ -236,7 +293,7 @@ export const TopicTrackerPage: React.FC = () => {
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
-            Edit topics and weekly distribution. Changes dynamically update the 52-Week Study Planner.
+            Drag and drop any topic row (⋮⋮) to any position, or edit topics and weekly distribution to update the 52-Week Study Planner.
           </p>
         </div>
 
@@ -420,7 +477,7 @@ export const TopicTrackerPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {filteredTopics.map((topic) => {
+                {filteredTopics.map((topic, visibleIndex) => {
                   const tp = topicProgress[topic.id] || {
                     topicId: topic.id,
                     conceptDone: false,
@@ -432,6 +489,8 @@ export const TopicTrackerPage: React.FC = () => {
                     updatedAt: new Date().toISOString()
                   };
                   const isExpanded = expandedTopicId === topic.id;
+                  const isDragged = draggedTopicId === topic.id;
+                  const isDragOver = dragOverTopicId === topic.id && draggedTopicId !== topic.id;
 
                   const milestoneCount =
                     (tp.conceptDone ? 1 : 0) +
@@ -442,9 +501,26 @@ export const TopicTrackerPage: React.FC = () => {
 
                   return (
                     <React.Fragment key={topic.id}>
-                      <tr className="hover:glass-thin transition-colors">
+                      <tr
+                        draggable
+                        onDragStart={(e) => handleTopicDragStart(e, topic.id)}
+                        onDragOver={(e) => handleTopicDragOver(e, topic.id)}
+                        onDrop={(e) => handleTopicDrop(e, topic.id)}
+                        onDragEnd={handleTopicDragEnd}
+                        data-topic-id={topic.id}
+                        className={cn(
+                          'hover:glass-thin transition-all cursor-grab active:cursor-grabbing',
+                          isDragged && 'opacity-45 bg-blue-50/40 dark:bg-blue-950/30',
+                          isDragOver && 'ring-2 ring-inset ring-blue-500/80 bg-blue-50/70 dark:bg-blue-950/40'
+                        )}
+                      >
                         <td className="py-3 px-3 font-mono text-center text-muted-foreground">
-                          {topic.sortOrder}
+                          <div className="inline-flex items-center gap-1.5 justify-center">
+                            <span title="Drag topic to reorder" className="inline-flex items-center">
+                              <GripVertical className="h-3.5 w-3.5 text-muted-foreground/60 hover:text-foreground shrink-0 cursor-grab active:cursor-grabbing" />
+                            </span>
+                            <span>{topic.sortOrder}</span>
+                          </div>
                         </td>
                         <td className="py-3 px-3">
                           <div className="flex flex-col">
@@ -515,9 +591,39 @@ export const TopicTrackerPage: React.FC = () => {
                             </Select>
                           </div>
                         </td>
-                        {/* Actions: Edit & Expand */}
+                        {/* Actions: Reorder, Edit & Expand */}
                         <td className="py-3 px-3 text-center">
-                          <div className="flex items-center justify-center gap-1">
+                          <div className="flex items-center justify-center gap-0.5">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={visibleIndex === 0}
+                              className="h-7 w-7 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                              onClick={() => {
+                                if (visibleIndex > 0) {
+                                  handleReorderTopics(topic.id, filteredTopics[visibleIndex - 1].id);
+                                }
+                              }}
+                              title="Move Topic Up"
+                              aria-label="Move Topic Up"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={visibleIndex === filteredTopics.length - 1}
+                              className="h-7 w-7 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                              onClick={() => {
+                                if (visibleIndex < filteredTopics.length - 1) {
+                                  handleReorderTopics(topic.id, filteredTopics[visibleIndex + 1].id);
+                                }
+                              }}
+                              title="Move Topic Down"
+                              aria-label="Move Topic Down"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </Button>
                             <Button
                               variant="ghost"
                               size="icon"

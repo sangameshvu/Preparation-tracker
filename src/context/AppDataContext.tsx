@@ -21,6 +21,7 @@ import {
   AeonHabitState,
   DailyPracticeHabitState,
   DayScheduleAllocation,
+  ClassTimetableEntry,
   SectionType
 } from '../types';
 import { initialPhases } from '../data/phases';
@@ -45,7 +46,7 @@ export const SANGAMESH_PROFILE: UserProfile = {
   displayName: 'Sangamesh V U',
   avatarUrl: '',
   catTargetYear: 2027,
-  prepStartDate: '2026-11-16',
+  prepStartDate: '2026-12-01',
   targetExamDate: '2027-11-28',
   preferredDailyHours: 3.0,
   preferredRoutine: 'working_professional_weekday',
@@ -63,7 +64,7 @@ export const GUEST_PROFILE: UserProfile = {
   password: '',
   avatarUrl: '',
   catTargetYear: 2027,
-  prepStartDate: '2026-11-16',
+  prepStartDate: '2026-12-01',
   targetExamDate: '2027-11-28',
   preferredDailyHours: 3.0,
   preferredRoutine: 'working_professional_weekday',
@@ -99,7 +100,12 @@ interface AppDataContextType {
   updateTopic: (id: string, updates: Partial<TopicItem>) => void;
   addTopic: (topic: Omit<TopicItem, 'id'>) => void;
   deleteTopic: (id: string) => void;
+  reorderTopics: (newTopics: TopicItem[]) => void;
   resetTopics: () => void;
+  classTimetable: ClassTimetableEntry[];
+  addClassTimetableEntry: (entry: Omit<ClassTimetableEntry, 'id' | 'createdAt'>) => void;
+  updateClassTimetableEntry: (id: string, updates: Partial<ClassTimetableEntry>) => void;
+  deleteClassTimetableEntry: (id: string) => void;
   topicProgress: Record<string, TopicProgress>;
   updateTopicProgress: (topicId: string, updates: Partial<TopicProgress>) => void;
   mockTests: MockTestItem[];
@@ -319,10 +325,26 @@ export function ensureDefaultGoalsForDate(
   return [...migratedGoals, ...toAdd];
 }
 
+const MIGRATED_DEC1_KEY = 'cat2027_migrated_dec1_2026';
+
+function migrateLegacyPrepStart(u: UserProfile, forceCheckCloud = false): UserProfile {
+  try {
+    const alreadyMigrated = !forceCheckCloud && typeof localStorage !== 'undefined' && localStorage.getItem(MIGRATED_DEC1_KEY) === 'true';
+    if (!alreadyMigrated && (!u.prepStartDate || u.prepStartDate === '2026-11-16')) {
+      return { ...u, prepStartDate: '2026-12-01' };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return u;
+}
+
 export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // Profiles Registry: stores all registered user profiles (seeded with Sangamesh's profile)
   const [registeredProfiles, setRegisteredProfiles] = useState<UserProfile[]>(() => {
-    const saved = getInitialState<UserProfile[]>('registered_profiles', [SANGAMESH_PROFILE]);
+    const saved = getInitialState<UserProfile[]>('registered_profiles', [SANGAMESH_PROFILE]).map((p) =>
+      migrateLegacyPrepStart(p)
+    );
     if (!saved.some((p) => p.email?.toLowerCase() === 'sangamesh.vu@gmail.com')) {
       return [...saved, SANGAMESH_PROFILE];
     }
@@ -333,7 +355,10 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [authSession, setAuthSession] = useState<AuthSession>(() => {
     const saved = getInitialState<AuthSession | null>('auth_session', null);
     if (saved && saved.isAuthenticated && saved.user && saved.user.email) {
-      return saved;
+      return {
+        ...saved,
+        user: migrateLegacyPrepStart(saved.user)
+      };
     }
     return {
       user: GUEST_PROFILE,
@@ -346,14 +371,19 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [profile, setProfile] = useState<UserProfile>(() => {
     const savedSession = getInitialState<AuthSession | null>('auth_session', null);
     if (savedSession && savedSession.isAuthenticated && savedSession.user && savedSession.user.email) {
-      return savedSession.user;
+      return migrateLegacyPrepStart(savedSession.user);
     }
     return GUEST_PROFILE;
   });
 
   const [weeklyPlans, setWeeklyPlans] = useState<WeeklyPlanItem[]>(() => {
     const saved = getInitialState('weeklyPlans', initialWeeklyPlans);
-    const baseDate = parseISO('2026-11-16');
+    const savedSession = getInitialState<AuthSession | null>('auth_session', null);
+    const initialStartStr =
+      savedSession?.isAuthenticated && savedSession.user?.prepStartDate
+        ? migrateLegacyPrepStart(savedSession.user).prepStartDate
+        : '2026-12-01';
+    const baseDate = parseISO(initialStartStr || '2026-12-01');
     const baseMonday = startOfWeek(baseDate, { weekStartsOn: 1 });
     return saved.map((week) => {
       const wStart = addDays(baseMonday, (week.weekNumber - 1) * 7);
@@ -362,10 +392,14 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
         ...week,
         startDate: format(wStart, 'yyyy-MM-dd'),
         endDate: format(wEnd, 'yyyy-MM-dd'),
-        monthLabel: format(wStart, 'MMM yy')
+        monthLabel: format(addDays(wStart, 1), 'MMM yy')
       };
     });
   });
+
+  const [classTimetable, setClassTimetable] = useState<ClassTimetableEntry[]>(() =>
+    getInitialState<ClassTimetableEntry[]>('classTimetable', [])
+  );
 
   const [tasks, setTasks] = useState<StudyTask[]>(() => {
     const raw = getInitialState<StudyTask[]>('tasks', [
@@ -734,10 +768,20 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   }, []);
 
+  // Mark one-time prepStartDate Dec 1 migration complete after mount
+  useEffect(() => {
+    try {
+      localStorage.setItem(MIGRATED_DEC1_KEY, 'true');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   // Cross-Device Vault Snapshot & Hydration
   const getVaultSnapshot = useCallback(() => {
     return {
-      vaultVersion: '2.0.0',
+      vaultVersion: '2.1.0',
+      migratedPrepDec2026: true,
       exportedAt: new Date().toISOString(),
       owner: {
         id: profile.id,
@@ -746,6 +790,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       },
       profile,
       weeklyPlans,
+      classTimetable,
       topics,
       tasks,
       topicProgress,
@@ -784,6 +829,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   }, [
     profile,
     weeklyPlans,
+    classTimetable,
     topics,
     tasks,
     topicProgress,
@@ -807,8 +853,19 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   const hydrateFromVault = useCallback((data: any) => {
     if (!data) return;
     try {
-      if (data.profile) setProfile(data.profile);
+      if (data.profile) {
+        const migratedProfile =
+          !data.migratedPrepDec2026
+            ? migrateLegacyPrepStart(data.profile, true)
+            : data.profile;
+        setProfile(migratedProfile);
+        data.profile = migratedProfile;
+      }
       if (data.weeklyPlans && Array.isArray(data.weeklyPlans)) setWeeklyPlans(data.weeklyPlans);
+      if (data.classTimetable && Array.isArray(data.classTimetable)) {
+        setClassTimetable(data.classTimetable);
+        localStorage.setItem(STORAGE_PREFIX + 'classTimetable', JSON.stringify(data.classTimetable));
+      }
       if (data.topics && Array.isArray(data.topics)) {
         setTopics(data.topics);
         localStorage.setItem(STORAGE_PREFIX + 'topics', JSON.stringify(data.topics));
@@ -946,6 +1003,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   }, [
     tasks,
     weeklyPlans,
+    classTimetable,
     topics,
     topicProgress,
     mockTests,
@@ -961,6 +1019,10 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   useEffect(() => {
     localStorage.setItem(STORAGE_PREFIX + 'weeklyPlans', JSON.stringify(weeklyPlans));
   }, [weeklyPlans]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_PREFIX + 'classTimetable', JSON.stringify(classTimetable));
+  }, [classTimetable]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_PREFIX + 'topics', JSON.stringify(topics));
@@ -1013,7 +1075,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   // Recalculate 52-week dates when prepStartDate changes (always normalized to Monday -> Sunday)
   useEffect(() => {
     try {
-      const parsedStart = parseISO(profile.prepStartDate || '2026-11-16');
+      const parsedStart = parseISO(profile.prepStartDate || '2026-12-01');
       const baseStart = startOfWeek(parsedStart, { weekStartsOn: 1 });
       setWeeklyPlans((prev) =>
         prev.map((week) => {
@@ -1023,7 +1085,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
             ...week,
             startDate: format(wStart, 'yyyy-MM-dd'),
             endDate: format(wEnd, 'yyyy-MM-dd'),
-            monthLabel: format(wStart, 'MMM yy')
+            monthLabel: format(addDays(wStart, 1), 'MMM yy')
           };
         })
       );
@@ -1456,8 +1518,9 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     const found = registeredProfiles.find((p) => p.email?.trim().toLowerCase() === cleanEmail);
 
     if (found && found.password === passwordInput) {
+      const migratedFound = migrateLegacyPrepStart(found);
       const updatedProfile: UserProfile = {
-        ...found,
+        ...migratedFound,
         lastLoginAt: new Date().toISOString()
       };
 
@@ -1472,6 +1535,9 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
         try {
           const data = JSON.parse(savedVault);
           if (data.weeklyPlans) setWeeklyPlans(data.weeklyPlans);
+          if (data.classTimetable && Array.isArray(data.classTimetable)) {
+            setClassTimetable(data.classTimetable);
+          }
           if (data.topics && Array.isArray(data.topics)) setTopics(data.topics);
           if (data.tasks) {
             const cleanTasks = ensureUniqueTaskIds(data.tasks);
@@ -1578,7 +1644,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       password: passwordInput,
       avatarUrl: '',
       catTargetYear: 2027,
-      prepStartDate: '2026-11-16',
+      prepStartDate: '2026-12-01',
       targetExamDate: '2027-11-28',
       preferredDailyHours: 3.0,
       preferredRoutine: 'working_professional_weekday',
@@ -1607,8 +1673,11 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     if (profile.id && profile.id !== 'user-guest') {
       try {
         const currentVault = {
+          migratedPrepDec2026: true,
           profile,
           weeklyPlans,
+          classTimetable,
+          topics,
           tasks,
           topicProgress,
           mockTests,
@@ -1648,7 +1717,8 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const syncDataToCloudVault = () => {
     const vault = {
-      vaultVersion: '2.0.0',
+      vaultVersion: '2.1.0',
+      migratedPrepDec2026: true,
       exportedAt: new Date().toISOString(),
       owner: {
         id: profile.id,
@@ -1657,6 +1727,8 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       },
       profile,
       weeklyPlans,
+      classTimetable,
+      topics,
       tasks,
       topicProgress,
       mockTests,
@@ -1686,8 +1758,16 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   const importDataFromCloudVault = (jsonStr: string): boolean => {
     try {
       const data = JSON.parse(jsonStr);
-      if (data.profile) setProfile(data.profile);
+      if (data.profile) {
+        setProfile(
+          !data.migratedPrepDec2026
+            ? migrateLegacyPrepStart(data.profile, true)
+            : data.profile
+        );
+      }
       if (data.weeklyPlans) setWeeklyPlans(data.weeklyPlans);
+      if (data.classTimetable && Array.isArray(data.classTimetable)) setClassTimetable(data.classTimetable);
+      if (data.topics && Array.isArray(data.topics)) setTopics(data.topics);
       if (data.tasks) {
         const clean = ensureUniqueTaskIds(data.tasks);
         setTasks(clean);
@@ -1908,8 +1988,50 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     });
   };
 
+  const reorderTopics = (newTopics: TopicItem[]) => {
+    const renumbered = newTopics.map((topic, idx) => ({
+      ...topic,
+      sortOrder: idx + 1
+    }));
+    setTopics(renumbered);
+    try {
+      localStorage.setItem(STORAGE_PREFIX + 'topics', JSON.stringify(renumbered));
+      if (profile.id && profile.id !== 'user-guest') {
+        const vaultKey = `cat2027_vault_${profile.id}`;
+        const raw = localStorage.getItem(vaultKey);
+        if (raw) {
+          const vaultData = JSON.parse(raw);
+          vaultData.topics = renumbered;
+          vaultData.updatedAt = new Date().toISOString();
+          localStorage.setItem(vaultKey, JSON.stringify(vaultData));
+        }
+      }
+    } catch (e) {
+      console.error('Error saving reordered topics:', e);
+    }
+  };
+
   const resetTopics = () => {
     setTopics(initialTopics);
+  };
+
+  const addClassTimetableEntry = (entry: Omit<ClassTimetableEntry, 'id' | 'createdAt'>) => {
+    const newEntry: ClassTimetableEntry = {
+      ...entry,
+      id: `tt-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      createdAt: new Date().toISOString()
+    };
+    setClassTimetable((prev) => [...prev, newEntry]);
+  };
+
+  const updateClassTimetableEntry = (id: string, updates: Partial<ClassTimetableEntry>) => {
+    setClassTimetable((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
+    );
+  };
+
+  const deleteClassTimetableEntry = (id: string) => {
+    setClassTimetable((prev) => prev.filter((item) => item.id !== id));
   };
 
   const updateTopicProgress = (topicId: string, updates: Partial<TopicProgress>) => {
@@ -2132,13 +2254,14 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     setActivities(initialActivities);
     setDailyGoals(initialDailyGoals);
     setTopics(initialTopics);
+    setClassTimetable([]);
   };
 
   // Computed dashboard statistics
   const stats: DashboardStats = useMemo(() => {
     const today = new Date();
     const examDate = parseISO(profile.targetExamDate);
-    const startDate = parseISO(profile.prepStartDate || '2026-11-16');
+    const startDate = parseISO(profile.prepStartDate || '2026-12-01');
     const daysRemaining = Math.max(0, differenceInCalendarDays(examDate, today));
 
     // The week strictly starts from Monday and goes till Sunday; next Monday starts next week.
@@ -2262,7 +2385,12 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
         updateTopic,
         addTopic,
         deleteTopic,
+        reorderTopics,
         resetTopics,
+        classTimetable,
+        addClassTimetableEntry,
+        updateClassTimetableEntry,
+        deleteClassTimetableEntry,
         topicProgress,
         updateTopicProgress,
         mockTests,

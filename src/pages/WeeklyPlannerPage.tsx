@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { format, parseISO, addDays, isSameDay } from 'date-fns';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
 import { getDailyScheduleFocus, isTopicInWeek } from '../utils/studySchedule';
+import { WeekTimetableModal, getClassesForWeek } from '../components/plan/WeekTimetableModal';
 import {
   Calendar as CalendarIcon,
   Columns,
@@ -55,7 +56,9 @@ import { cn } from '../lib/utils';
 
 export const WeeklyPlannerPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
+    profile,
     weeklyPlans,
     updateWeeklyPlan,
     tasks,
@@ -67,6 +70,8 @@ export const WeeklyPlannerPage: React.FC = () => {
     addTopic,
     deleteTopic,
     topicProgress,
+    classTimetable,
+    deleteClassTimetableEntry,
     stats,
     todayGoals,
     addDailyGoal,
@@ -84,7 +89,11 @@ export const WeeklyPlannerPage: React.FC = () => {
     return getDailyScheduleFocus(new Date(), stats.currentWeek, currentActivePlan);
   }, [stats.currentWeek, currentActivePlan]);
 
-  const [selectedWeekNum, setSelectedWeekNum] = useState<number>(stats.currentWeek);
+  const urlWeek = Number(searchParams.get('week'));
+  const [selectedWeekNum, setSelectedWeekNum] = useState<number>(
+    Number.isFinite(urlWeek) && urlWeek >= 1 && urlWeek <= 52 ? urlWeek : stats.currentWeek
+  );
+  const [timetableModalWeek, setTimetableModalWeek] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'weekly' | 'calendar' | 'kanban' | 'table'>('weekly');
   const [phaseFilter, setPhaseFilter] = useState<string>('all');
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -567,7 +576,7 @@ export const WeeklyPlannerPage: React.FC = () => {
     };
     updateWeeklyPlan(selectedPlan.id, { dailyGrid: updatedGrid });
 
-    const dayDate = addDays(parseISO(selectedPlan.startDate || '2026-11-16'), editingDayIdx);
+    const dayDate = addDays(parseISO(selectedPlan.startDate || '2026-12-01'), editingDayIdx);
     const targetDateStr = format(dayDate, 'yyyy-MM-dd');
 
     // Synchronize topics directly into daily goals for this day!
@@ -611,7 +620,7 @@ export const WeeklyPlannerPage: React.FC = () => {
   const handleSaveDayTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (addDayTaskIdx === null || !addDayTaskTitle.trim()) return;
-    const dayDate = addDays(parseISO(selectedPlan.startDate || '2026-11-16'), addDayTaskIdx);
+    const dayDate = addDays(parseISO(selectedPlan.startDate || '2026-12-01'), addDayTaskIdx);
     addTask({
       title: addDayTaskTitle.trim(),
       section: addDayTaskSection,
@@ -997,6 +1006,24 @@ export const WeeklyPlannerPage: React.FC = () => {
                 onClick={() => setSelectedWeekNum(stats.currentWeek)}
               >
                 Jump to Current
+              </Button>
+
+              {/* Class Timetable Button for This Week */}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setTimetableModalWeek(selectedPlan.weekNumber)}
+                className="h-8 text-xs font-semibold gap-1.5 border-indigo-200 dark:border-indigo-900/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg cursor-pointer"
+                title={`View Class Timetable for Week ${selectedPlan.weekNumber}`}
+              >
+                <Clock className="h-3.5 w-3.5" />
+                <span>Class Timetable</span>
+                {getClassesForWeek(classTimetable, selectedPlan.weekNumber).length > 0 && (
+                  <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                    {getClassesForWeek(classTimetable, selectedPlan.weekNumber).length}
+                  </span>
+                )}
               </Button>
 
               {/* Edit Week Strategy Button */}
@@ -1453,6 +1480,16 @@ export const WeeklyPlannerPage: React.FC = () => {
                 <Edit2 className="h-3 w-3" />
                 <span>Edit 7-Day Grid</span>
               </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setTimetableModalWeek(selectedPlan.weekNumber)}
+                className="h-7 px-2.5 text-xs font-semibold gap-1.5 rounded-lg border-indigo-300 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer shadow-xs"
+              >
+                <Clock className="h-3 w-3" />
+                <span>Week {selectedPlan.weekNumber} Class Timetable</span>
+              </Button>
             </div>
             <div className="flex items-center gap-3 text-[11px] text-muted-foreground font-mono flex-wrap">
               <span className="font-bold text-amber-600 dark:text-amber-400">Daily VARC</span>
@@ -1467,7 +1504,7 @@ export const WeeklyPlannerPage: React.FC = () => {
             {daysOfWeek.map((day, idx) => {
               const allocation = getDailyAllocation(idx);
               const isCustomized = Boolean(selectedPlan.dailyGrid && selectedPlan.dailyGrid[idx]);
-              const dayDate = addDays(parseISO(selectedPlan.startDate || '2026-11-16'), idx);
+              const dayDate = addDays(parseISO(selectedPlan.startDate || '2026-12-01'), idx);
               const dayDateStr = format(dayDate, 'MMM d');
               const isToday = isSameDay(dayDate, new Date());
 
@@ -1931,18 +1968,33 @@ export const WeeklyPlannerPage: React.FC = () => {
                       </span>
                     </td>
                     <td className="p-3 text-center">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleOpenEditWeekPlan(plan);
-                        }}
-                        className="h-7 w-7 text-muted-foreground hover:text-blue-600"
-                        title={`Edit Week ${plan.weekNumber} Strategy`}
-                      >
-                        <Edit2 className="h-3.5 w-3.5" />
-                      </Button>
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setTimetableModalWeek(plan.weekNumber);
+                          }}
+                          className="h-7 w-7 text-muted-foreground hover:text-indigo-600 cursor-pointer"
+                          title={`View Week ${plan.weekNumber} Class Timetable`}
+                        >
+                          <Clock className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenEditWeekPlan(plan);
+                          }}
+                          className="h-7 w-7 text-muted-foreground hover:text-blue-600"
+                          title={`Edit Week ${plan.weekNumber} Strategy`}
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -2441,7 +2493,7 @@ export const WeeklyPlannerPage: React.FC = () => {
             <form onSubmit={handleSaveDaySchedule} className="space-y-4 pt-2">
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-500/5 dark:bg-white/5 border border-border/50 text-xs">
                 <span className="font-semibold text-foreground">
-                  {daysOfWeek[editingDayIdx]}, {format(addDays(parseISO(selectedPlan.startDate || '2026-11-16'), editingDayIdx), 'MMM d, yyyy')}
+                  {daysOfWeek[editingDayIdx]}, {format(addDays(parseISO(selectedPlan.startDate || '2026-12-01'), editingDayIdx), 'MMM d, yyyy')}
                 </span>
                 <span className="text-[11px] font-mono text-muted-foreground">
                   Day {editingDayIdx + 1} of 7
@@ -2700,7 +2752,7 @@ export const WeeklyPlannerPage: React.FC = () => {
             <form onSubmit={handleSaveDayTask} className="space-y-4 pt-2">
               <div className="p-2.5 rounded-xl bg-slate-500/5 dark:bg-white/5 border border-border/50 text-xs">
                 <span className="font-semibold text-foreground">
-                  Week {selectedPlan.weekNumber} • {daysOfWeek[addDayTaskIdx]}, {format(addDays(parseISO(selectedPlan.startDate || '2026-11-16'), addDayTaskIdx), 'MMM d')}
+                  Week {selectedPlan.weekNumber} • {daysOfWeek[addDayTaskIdx]}, {format(addDays(parseISO(selectedPlan.startDate || '2026-12-01'), addDayTaskIdx), 'MMM d')}
                 </span>
               </div>
 
@@ -2767,6 +2819,22 @@ export const WeeklyPlannerPage: React.FC = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* MODAL 6: WEEK CLASS TIMETABLE MODAL */}
+      {timetableModalWeek !== null && (
+        <WeekTimetableModal
+          open={timetableModalWeek !== null}
+          onOpenChange={(open) => {
+            if (!open) setTimetableModalWeek(null);
+          }}
+          weekPlan={weeklyPlans.find((w) => w.weekNumber === timetableModalWeek) || selectedPlan}
+          weekNumber={timetableModalWeek}
+          entries={classTimetable}
+          timeFormat={profile.timeFormat}
+          onDeleteEntry={(id) => deleteClassTimetableEntry(id)}
+          onOpenTimetableEditor={(weekNum) => navigate(`/plan?tab=timetable&week=${weekNum}`)}
+        />
+      )}
     </div>
   );
 };

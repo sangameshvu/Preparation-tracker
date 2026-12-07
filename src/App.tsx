@@ -46,6 +46,7 @@ export const App: React.FC = () => {
                     <Route path="notes" element={<NotesContainerPage />} />
 
                     {/* Sub-routes and Legacy Direct Navigation */}
+                    <Route path="timetable" element={<PlanPage defaultTab="timetable" />} />
                     <Route path="planner" element={<PlanPage defaultTab="planner" />} />
                     <Route path="topics" element={<PlanPage defaultTab="topics" />} />
                     <Route path="mocks" element={<PracticePage defaultTab="mocks" />} />

@@ -40,8 +40,9 @@ export const TopNav: React.FC<TopNavProps> = ({
   const getPageTitle = () => {
     const path = location.pathname;
     if (path === '/') return 'Dashboard';
-    if (path.startsWith('/plan') || path === '/planner' || path === '/topics') return 'Plan';
+    if (path.startsWith('/plan') || path === '/planner' || path === '/topics' || path === '/timetable') return 'Plan';
     if (path.startsWith('/practice') || path === '/mocks' || path === '/mistakes') return 'Practice';
+    if (path.startsWith('/vocabulary')) return 'Daily Vocabulary';
     if (path.startsWith('/insights') || path === '/analytics' || path === '/history') return 'Insights';
     if (path.startsWith('/notes') || path === '/sticky-board') return 'Notes';
     if (path.startsWith('/guide')) return 'Preparation Guide';

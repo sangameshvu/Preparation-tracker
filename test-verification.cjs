@@ -383,11 +383,11 @@ test('Daily MBA Vocabulary Learning System: datasets, flashcards, deterministic 
   assert(practiceEngine.includes("navigate('/vocabulary?mode=roots')"), 'Practice Root Words navigation missing');
   assert(practiceEngine.includes("navigate('/vocabulary?mode=words')"), 'Practice High-Frequency Words navigation missing');
 
-  // Verify routing & navigation
+  // Verify routing & navigation (accessed via Practice; removed from Sidebar & MobileBottomNav)
   const appRoutes = fs.readFileSync(path.join(__dirname, 'src/App.tsx'), 'utf8');
   assert(appRoutes.includes('path="vocabulary"'), '/vocabulary route missing in App.tsx');
   const sidebar = fs.readFileSync(path.join(__dirname, 'src/components/layout/Sidebar.tsx'), 'utf8');
-  assert(sidebar.includes("name: 'Vocabulary'"), 'Vocabulary missing in Sidebar primaryNav');
+  assert(!sidebar.includes("name: 'Vocabulary'"), 'Vocabulary should be removed from Sidebar primaryNav');
 
   // Verify Flashcard and Quiz
   const flashcard = fs.readFileSync(path.join(__dirname, 'src/components/vocabulary/VocabFlashcard.tsx'), 'utf8');
@@ -487,6 +487,37 @@ test('Markdown Formatter & KaTeX Math: Square Roots, Cube Roots, Display & Inlin
   // Verify Study Notes renders notes with MarkdownRenderer for consistent preview
   const notesPage = fs.readFileSync(path.join(__dirname, 'src/pages/NotesPage.tsx'), 'utf8');
   assert(notesPage.includes('<MarkdownRenderer content={note.content}'), 'MarkdownRenderer missing in NotesPage note preview');
+});
+
+// 30. VERIFY DEC 1 PREP CALENDAR RESTART, TOPIC DRAG-AND-DROP, NAV CLEANUP & CLASS TIMETABLE
+test('Dec 1 2026 Prep Calendar Restart, Topic Drag-and-Drop Reordering, Nav Cleanup, and Plan Class Timetable', () => {
+  const appDataContext = fs.readFileSync(path.join(__dirname, 'src/context/AppDataContext.tsx'), 'utf8');
+  assert(appDataContext.includes("prepStartDate: '2026-12-01'"), 'prepStartDate should default to 2026-12-01');
+  assert(appDataContext.includes('reorderTopics'), 'reorderTopics missing in AppDataContext');
+  assert(appDataContext.includes('classTimetable'), 'classTimetable missing in AppDataContext');
+  assert(appDataContext.includes('addClassTimetableEntry'), 'addClassTimetableEntry missing in AppDataContext');
+
+  const mobileNav = fs.readFileSync(path.join(__dirname, 'src/components/layout/MobileBottomNav.tsx'), 'utf8');
+  assert(!mobileNav.includes("navigate('/vocabulary')"), 'Vocabulary nav link should be removed from MobileBottomNav');
+
+  const topicTracker = fs.readFileSync(path.join(__dirname, 'src/pages/TopicTrackerPage.tsx'), 'utf8');
+  assert(topicTracker.includes('reorderTopics'), 'reorderTopics missing in TopicTrackerPage');
+  assert(topicTracker.includes('draggable'), 'draggable attribute missing on TopicTrackerPage rows');
+  assert(topicTracker.includes('handleTopicDrop'), 'handleTopicDrop missing in TopicTrackerPage');
+
+  const planPage = fs.readFileSync(path.join(__dirname, 'src/pages/PlanPage.tsx'), 'utf8');
+  const ttIndex = planPage.indexOf("id: 'timetable'");
+  const plannerIndex = planPage.indexOf("id: 'planner'");
+  assert(ttIndex !== -1 && plannerIndex !== -1 && ttIndex < plannerIndex, 'Timetable tab must appear to the left of Weekly Planner in PlanPage');
+
+  const timetablePage = fs.readFileSync(path.join(__dirname, 'src/pages/TimetablePage.tsx'), 'utf8');
+  assert(timetablePage.includes('Day of the Week'), 'Day of the Week prompt missing in TimetablePage');
+  assert(timetablePage.includes('type="time"'), 'Timestamp input missing in TimetablePage');
+  assert(timetablePage.includes('WeekTimetableModal'), 'WeekTimetableModal missing in TimetablePage');
+
+  const weeklyPlanner = fs.readFileSync(path.join(__dirname, 'src/pages/WeeklyPlannerPage.tsx'), 'utf8');
+  assert(weeklyPlanner.includes('Class Timetable'), 'Class Timetable button missing in WeeklyPlannerPage');
+  assert(weeklyPlanner.includes('WeekTimetableModal'), 'WeekTimetableModal missing in WeeklyPlannerPage');
 });
 
 console.log(`\n📊 Test Results: ${passedTests}/${totalTests} Passed (${Math.round((passedTests/totalTests)*100)}%)\n`);

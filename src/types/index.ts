@@ -68,6 +68,20 @@ export interface DayScheduleAllocation {
   varcTargetMinutes?: number;
 }
 
+export interface ClassTimetableEntry {
+  id: string;
+  weekNumber?: number; // Specific week 1-52; if isRecurring is true, shows every week
+  isRecurring?: boolean;
+  dayIndex: number; // 0 = Monday, 1 = Tuesday, ..., 6 = Sunday
+  startTime: string; // 'HH:mm' (24-hour string, e.g. '19:30')
+  endTime?: string; // optional 'HH:mm'
+  title: string;
+  section: SectionType;
+  instructorOrLink?: string;
+  notes?: string;
+  createdAt: string;
+}
+
 export interface WeeklyPlanItem {
   id: string;
   weekNumber: number;

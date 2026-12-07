@@ -802,14 +802,18 @@ export const HomePage: React.FC = () => {
                 {monthDays.map((day) => {
                   const dateStr = format(day, 'yyyy-MM-dd');
                   const isCurrentDay = isSameDay(day, new Date());
+                  const isPrepStart = dateStr === (profile.prepStartDate || '2026-12-01');
                   const hasActivity = activeDatesSet.has(dateStr);
 
                   return (
                     <div
                       key={day.toISOString()}
+                      title={isPrepStart ? 'Preparation Calendar Start Date (Dec 1, 2026)' : undefined}
                       className={`h-7 w-7 mx-auto flex flex-col items-center justify-center rounded-full text-[11px] font-medium transition-colors relative ${
                         isCurrentDay
                           ? 'bg-blue-600 text-white font-bold'
+                          : isPrepStart
+                          ? 'ring-2 ring-emerald-500/70 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold'
                           : 'text-foreground hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
