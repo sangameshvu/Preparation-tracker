@@ -10,13 +10,11 @@ import {
   Pin,
   ExternalLink,
   Check,
-  FolderOpen,
   FolderCheck,
   FolderSync,
   X,
   Link as LinkIcon,
-  CheckCircle2,
-  FolderPlus
+  CheckCircle2
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -46,18 +44,8 @@ import { toast } from 'sonner';
 export const NotesPage: React.FC = () => {
   const { studyNotes, addStudyNote, updateStudyNote, deleteStudyNote, topics } = useAppData();
 
-  // Google Drive Folder URL (Stored locally in browser)
-  const [googleDocsFolderLink, setGoogleDocsFolderLink] = useState<string>(() => {
-    return (
-      localStorage.getItem('cat2027_gdrive_folder_link') ||
-      'https://drive.google.com/drive/u/0/search?q=title%3D%27CAT%20Notes%27%20and%20mimeType%3D%27application%2Fvnd.google-apps.folder%27'
-    );
-  });
-
   // Modals state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-  const [isDriveSettingsOpen, setIsDriveSettingsOpen] = useState(false);
-  const [customFolderInput, setCustomFolderInput] = useState('');
 
   // Filters for Gallery View
   const [sectionFilter, setSectionFilter] = useState<'All' | SectionType>('All');
@@ -113,32 +101,6 @@ export const NotesPage: React.FC = () => {
     const general = studyNotes.filter((n) => n.section === 'General').length;
     return { total, qa, concepts, quickRef, general };
   }, [studyNotes]);
-
-  // Open Drive folder
-  const handleOpenGoogleDriveFolder = () => {
-    const link = googleDocsFolderLink || 'https://drive.google.com/drive/u/0/my-drive';
-    window.open(link, '_blank', 'noopener,noreferrer');
-  };
-
-  // Create folder in Google Drive directly
-  const handleCreateFolderInGoogleDrive = () => {
-    window.open('https://drive.google.com/drive/u/0/my-drive', '_blank', 'noopener,noreferrer');
-    toast.info('Google Drive opened! Click "+ New" → "New folder" and name it "CAT Notes".');
-  };
-
-  // Save custom Google Drive folder URL
-  const handleSaveDriveFolderLink = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!customFolderInput.trim()) {
-      toast.error('Please enter a Google Drive folder link');
-      return;
-    }
-    const cleanLink = customFolderInput.trim();
-    setGoogleDocsFolderLink(cleanLink);
-    localStorage.setItem('cat2027_gdrive_folder_link', cleanLink);
-    setIsDriveSettingsOpen(false);
-    toast.success('Saved CAT Notes folder link!');
-  };
 
   // Open Google Docs to draft in a new tab
   const handleDraftInGoogleDocs = () => {
@@ -288,17 +250,6 @@ export const NotesPage: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsDriveSettingsOpen(true)}
-            className="h-9 gap-1.5 text-xs border-border/80"
-            title="Configure or link your Google Drive CAT Notes folder"
-          >
-            <FolderSync className="h-3.5 w-3.5 text-blue-600" />
-            <span>Drive Settings</span>
-          </Button>
-
-          <Button
             onClick={handleOpenCreateModal}
             variant="default"
             size="sm"
@@ -306,55 +257,6 @@ export const NotesPage: React.FC = () => {
           >
             <Plus className="h-4 w-4" />
             <span>Create New Note</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Google Drive Status Banner Card */}
-      <div className="p-4 rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-gradient-to-r from-blue-50/80 via-background to-blue-50/40 dark:from-blue-950/20 dark:via-card dark:to-blue-950/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <FolderCheck className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-foreground">Google Drive "CAT Notes" Workspace</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300">
-                Active
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Folder: <strong className="text-blue-700 dark:text-blue-400 font-mono">My Drive / CAT Notes /</strong>
-            </p>
-            <div className="flex items-center gap-4 text-[11px] text-muted-foreground mt-1">
-              <span>Saved notes: <strong className="text-foreground">{counts.total} documents</strong></span>
-              <span>Direct Google Docs access active</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleOpenGoogleDriveFolder}
-            className="h-8 text-xs gap-1 border-border/80"
-            title="Open CAT Notes folder on Google Drive in a new tab"
-          >
-            <FolderOpen className="h-3.5 w-3.5 text-amber-600" />
-            <span>Open in Google Drive</span>
-            <ExternalLink className="h-3 w-3 ml-0.5 text-muted-foreground" />
-          </Button>
-
-          <Button
-            variant="default"
-            size="sm"
-            onClick={handleDraftInGoogleDocs}
-            className="h-8 text-xs gap-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold"
-            title="Create a new Google Doc in your Google account"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Draft in Google Docs</span>
           </Button>
         </div>
       </div>
@@ -835,96 +737,6 @@ export const NotesPage: React.FC = () => {
               </Button>
             </DialogFooter>
           </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* ========================================================= */}
-      {/* DRIVE SETTINGS MODAL                                      */}
-      {/* ========================================================= */}
-      <Dialog open={isDriveSettingsOpen} onOpenChange={setIsDriveSettingsOpen}>
-        <DialogContent className="max-w-md p-6">
-          <DialogHeader>
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-                <FolderSync className="h-4 w-4" />
-              </div>
-              <DialogTitle className="text-base font-bold text-foreground">
-                Google Drive "CAT Notes" Folder
-              </DialogTitle>
-            </div>
-            <DialogDescription className="text-xs text-muted-foreground mt-1">
-              Organize your CAT study documents in a dedicated folder in your personal Google Drive.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-2 text-xs">
-            {/* Step 1: Open Google Drive */}
-            <div className="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 space-y-2">
-              <span className="font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
-                <FolderPlus className="h-4 w-4 text-blue-600" />
-                Step 1: Open Google Drive & Create "CAT Notes" Folder
-              </span>
-              <p className="text-blue-800/80 dark:text-blue-300/80 leading-relaxed text-[11px]">
-                Click below to open your personal Google Drive, click <strong>"+ New"</strong> → <strong>"New folder"</strong>, and name it <strong>CAT Notes</strong>.
-              </p>
-              <Button
-                type="button"
-                onClick={handleCreateFolderInGoogleDrive}
-                variant="default"
-                size="sm"
-                className="w-full h-8 text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-1.5"
-              >
-                <FolderOpen className="h-3.5 w-3.5" />
-                <span>Open Google Drive Now</span>
-                <ExternalLink className="h-3 w-3 ml-0.5" />
-              </Button>
-            </div>
-
-            {/* Step 2: Paste Folder Link */}
-            <form onSubmit={handleSaveDriveFolderLink} className="space-y-2">
-              <label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                <span>Step 2: Paste Folder Link</span>
-                <span className="text-[10px] text-muted-foreground">Stored locally in browser</span>
-              </label>
-              <Input
-                placeholder="https://drive.google.com/drive/folders/..."
-                value={customFolderInput}
-                onChange={(e) => setCustomFolderInput(e.target.value)}
-                className="h-8 text-xs font-mono"
-              />
-              <p className="text-[10px] text-muted-foreground">
-                Right-click your "CAT Notes" folder in Google Drive, select "Copy link", and paste here.
-              </p>
-              <Button
-                type="submit"
-                variant="outline"
-                size="sm"
-                className="w-full h-8 text-xs gap-1.5 border-border/80"
-              >
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Save Folder Link</span>
-              </Button>
-            </form>
-
-            {/* Quick Action: New Google Doc */}
-            <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
-              <span className="text-[11px] text-muted-foreground">Draft a new document:</span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleDraftInGoogleDocs}
-                className="text-xs text-blue-600 hover:text-blue-700 h-7 px-2 font-semibold"
-              >
-                Create New Google Doc
-              </Button>
-            </div>
-          </div>
-
-          <DialogFooter className="pt-2">
-            <Button variant="ghost" size="sm" onClick={() => setIsDriveSettingsOpen(false)}>
-              Close
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

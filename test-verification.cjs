@@ -377,11 +377,15 @@ test('Daily MBA Vocabulary Learning System: datasets, flashcards, deterministic 
   assert(vocabService.includes('getWordOfTheDay'), 'getWordOfTheDay missing in service');
   assert(vocabService.includes('generateDailyQuiz'), 'generateDailyQuiz missing in service');
 
-  // Verify Practice Page integration below Aeon Essay section
+  // Verify Practice Page integration below Aeon Essay section (unified habit card layout with 7-day circles & Open Vocab Practice CTA)
   const practiceEngine = fs.readFileSync(path.join(__dirname, 'src/components/practice/CATPracticeEngine.tsx'), 'utf8');
-  assert(practiceEngine.includes('Daily MBA Vocabulary Learning'), 'Daily MBA Vocabulary Learning card missing in PracticeEngine');
-  assert(practiceEngine.includes("navigate('/vocabulary?mode=roots')"), 'Practice Root Words navigation missing');
-  assert(practiceEngine.includes("navigate('/vocabulary?mode=words')"), 'Practice High-Frequency Words navigation missing');
+  assert(practiceEngine.includes('Vocab Learning'), 'Vocab Learning card missing in PracticeEngine');
+  assert(practiceEngine.includes("navigate('/vocabulary')"), 'Open Vocab Practice navigation missing in PracticeEngine');
+  assert(practiceEngine.includes('Open Vocab Practice'), 'Open Vocab Practice CTA missing in PracticeEngine');
+  assert(practiceEngine.includes('rounded-full') && practiceEngine.includes('aeonRecentDays'), '7-day habit circles missing for Aeon Essay');
+  assert(practiceEngine.includes('rounded-full') && practiceEngine.includes('vocabRecentDays'), '7-day habit circles missing for Vocab Learning');
+  assert(practiceEngine.includes('rounded-full') && practiceEngine.includes('puzzleRecentDays'), '7-day habit circles missing for Daily DILR Logic Puzzle');
+  assert(practiceEngine.includes('rounded-full') && practiceEngine.includes('speedMathRecentDays'), '7-day habit circles missing for Vedic Math');
 
   // Verify routing & navigation (accessed via Practice; removed from Sidebar & MobileBottomNav)
   const appRoutes = fs.readFileSync(path.join(__dirname, 'src/App.tsx'), 'utf8');
@@ -416,11 +420,11 @@ test('Cross-Device Data Consistency: Serverless Cloud Vault, Netlify Blobs sync,
   assert(appDataContext.includes('syncNowToCloud'), 'syncNowToCloud missing in AppDataContext');
 
   const topNav = fs.readFileSync(path.join(__dirname, 'src/components/layout/TopNav.tsx'), 'utf8');
-  assert(topNav.includes('cloudSyncStatus'), 'cloudSyncStatus missing in TopNav');
-  assert(topNav.includes('syncNowToCloud'), 'syncNowToCloud trigger missing in TopNav');
+  assert(!topNav.includes('Cloud Synced'), 'Cloud Synced button should be removed from TopNav');
 
   const profilePage = fs.readFileSync(path.join(__dirname, 'src/pages/ProfileSettingsPage.tsx'), 'utf8');
   assert(profilePage.includes('Cross-Device Cloud Sync'), 'Cross-Device Cloud Sync section missing in ProfileSettingsPage');
+  assert(profilePage.includes('cloudSyncStatus'), 'cloudSyncStatus missing in ProfileSettingsPage');
   assert(profilePage.includes('syncNowToCloud'), 'syncNowToCloud trigger missing in ProfileSettingsPage');
 });
 

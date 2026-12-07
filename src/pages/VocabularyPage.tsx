@@ -246,7 +246,7 @@ export const VocabularyPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 text-xs font-bold border border-blue-500/20">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>Daily MBA Vocabulary Engine</span>
+                <span>Vocab Learning</span>
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 📅 {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
@@ -357,8 +357,12 @@ export const VocabularyPage: React.FC = () => {
       {/* ================= TAB 1: DAILY FLASHCARDS ================= */}
       {activeTab === 'daily' && (
         <div className="space-y-6">
-          {/* Deck Switcher Cards (Section 1: High Frequency vs Section 2: Root Words) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Deck Switcher Prompt & Cards (Section 1: High Frequency vs Section 2: Root Words) */}
+          <div className="space-y-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              Select What You Want to Practice Today: High-Frequency Words or Root Words
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* High Frequency Words Section Card */}
             <div
               onClick={() => setActiveDeck('words')}
@@ -463,6 +467,7 @@ export const VocabularyPage: React.FC = () => {
                   <option value="advanced">Advanced (Level 3)</option>
                 </select>
               </div>
+            </div>
             </div>
           </div>
 

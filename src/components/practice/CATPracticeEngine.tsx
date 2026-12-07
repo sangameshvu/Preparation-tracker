@@ -20,11 +20,9 @@ import {
   BookOpen,
   ExternalLink,
   Flame,
-  Info,
   Puzzle,
   Zap
 } from 'lucide-react';
-import { Tooltip as RadixTooltip, TooltipTrigger, TooltipContent } from '../ui/tooltip';
 import { initialTopics } from '../../data/topics';
 import { CATQuestion, PracticeSessionRecord } from '../../data/catPyqQuestions';
 import {
@@ -69,6 +67,10 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
     return getRecentHabitDays(speedMathHabit.completedDates, 7);
   }, [speedMathHabit.completedDates]);
 
+  const aeonRecentDays = useMemo(() => {
+    return getRecentHabitDays(aeonHabit.completedDates, 7);
+  }, [aeonHabit.completedDates]);
+
   // Daily Vocabulary Status
   const vocabTodayStr = getTodayDateStr();
   const vocabProgress = useMemo(() => loadUserVocabProgress(profile?.id || 'guest'), [profile?.id]);
@@ -76,6 +78,23 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
   const vocabWordsReviewed = Object.keys(vocabSession.wordReviews || {}).length;
   const vocabRootsReviewed = Object.keys(vocabSession.rootReviews || {}).length;
   const totalVocabReviewed = vocabWordsReviewed + vocabRootsReviewed;
+
+  const vocabCompletedDates = useMemo(() => {
+    const dates: string[] = [];
+    Object.entries(vocabProgress.sessionsHistory || {}).forEach(([dateStr, sess]) => {
+      const reviewedCount =
+        Object.keys(sess.wordReviews || {}).length +
+        Object.keys(sess.rootReviews || {}).length;
+      if (reviewedCount > 0 || sess.wordsCompleted || sess.rootsCompleted) {
+        dates.push(dateStr);
+      }
+    });
+    return dates;
+  }, [vocabProgress.sessionsHistory]);
+
+  const vocabRecentDays = useMemo(() => {
+    return getRecentHabitDays(vocabCompletedDates, 7);
+  }, [vocabCompletedDates]);
 
   // Mode & Configuration State
   const [section, setSection] = useState<'Quant' | 'DILR' | 'VARC'>('Quant');
@@ -352,9 +371,6 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
               <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                 CAT-Style Topic Practice
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                Sharpen speed and accuracy with real CAT 2017–2024 Past Year Questions, verified sets, or AI-calibrated drills.
-              </p>
             </div>
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
@@ -583,7 +599,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
         </div>
 
         {/* DEDICATED SECTION FOR AEON ESSAY & DAILY READING HABIT */}
-        <div className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50/70 via-white to-orange-50/40 p-6 shadow-sm dark:border-amber-900/40 dark:from-amber-950/20 dark:via-[#121826] dark:to-orange-950/20 space-y-4">
+        <div className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50/70 via-white to-orange-50/40 p-6 shadow-sm dark:border-amber-900/40 dark:from-amber-950/20 dark:via-[#121826] dark:to-orange-950/20 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300 font-bold shrink-0 mt-0.5">
@@ -594,160 +610,107 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     Daily Aeon Essay Reading Section
                   </h3>
-                  <RadixTooltip>
-                    <TooltipTrigger asChild>
-                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800 cursor-help inline-flex items-center gap-1 hover:bg-amber-200/80 transition-colors">
-                        <span>CAT Reading Gold Standard</span>
-                        <Info className="h-3 w-3 opacity-75" />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" className="max-w-xs text-xs p-2.5 leading-relaxed">
-                      Direct navigation to today's published long-form Aeon essay (2,500–4,000 words). Develops reading endurance, unfamiliar subject tolerance, and argument-tracking agility for CAT VARC.
-                    </TooltipContent>
-                  </RadixTooltip>
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                    VARC · 1 Essay / Day
+                  </span>
                 </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Develop reading endurance, unfamiliar topic tolerance, and argument-tracking agility for CAT VARC.
+                </p>
               </div>
             </div>
 
-            {/* Habit Streak Badge & Status */}
+            {/* Streak & Status Badges */}
             <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
-              {aeonHabit.streakAtRisk ? (
-                <div className="flex items-center gap-1.5 rounded-xl border border-rose-300/80 bg-rose-100/70 px-3 py-1.5 text-xs font-bold text-rose-900 dark:border-rose-800/80 dark:bg-rose-950/60 dark:text-rose-200 shadow-2xs animate-pulse">
-                  <Flame className="h-4 w-4 text-rose-600 dark:text-rose-400 fill-rose-500" />
-                  <span>Streak at Risk! (Forgot Yesterday)</span>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-100/60 px-3 py-1.5 text-xs font-bold text-amber-900 dark:border-amber-800/80 dark:bg-amber-950/50 dark:text-amber-200 shadow-2xs">
-                  <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400 fill-amber-500" />
-                  <span>{aeonHabit.streak} Day Streak</span>
-                  {aeonHabit.bestStreak > aeonHabit.streak && (
-                    <span className="text-[10px] opacity-75 font-normal ml-0.5">(Best: {aeonHabit.bestStreak}d)</span>
-                  )}
-                </div>
-              )}
+              <div className="flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-100/60 px-3 py-1.5 text-xs font-bold text-amber-900 dark:border-amber-800/80 dark:bg-amber-950/50 dark:text-amber-200 shadow-2xs">
+                <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400 fill-amber-500" />
+                <span>{aeonHabit.streak} Day Streak</span>
+              </div>
+              <div className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold shadow-2xs ${
+                isAeonReadToday
+                  ? 'border-emerald-300/80 bg-emerald-100/60 text-emerald-900 dark:border-emerald-800/80 dark:bg-emerald-950/50 dark:text-emerald-200'
+                  : 'border-slate-300/80 bg-slate-100/60 text-slate-700 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-300'
+              }`}>
+                <CheckCircle2 className={`h-4 w-4 ${isAeonReadToday ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`} />
+                <span>{isAeonReadToday ? "Today's Essay Read" : '1 Essay Pending'}</span>
+              </div>
             </div>
           </div>
 
-          {/* Action Row: Read Today's Essay, Streak Saver, & Toggle Habit */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <a
-              href="https://aeon.co/essays"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 px-4 py-2 text-xs font-bold text-white shadow-md shadow-amber-500/20 active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <span>Read Today's Aeon Essay</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+          {/* Action Row & External Link */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 bg-white/80 dark:bg-slate-900/60">
+            <div className="space-y-1">
+              <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                Today&apos;s Long-Form Essay on Aeon
+              </span>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Read today&apos;s featured 2,500–4,000 word essay across philosophy, science, history, or society.
+              </p>
+            </div>
 
-            {/* Streak Saver / Grace Period for Yesterday */}
-            {!aeonHabit.isYesterdayDone ? (
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href="https://aeon.co/essays"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all shadow-xs"
+              >
+                <span>Open Aeon Essays</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+
+              <button
+                type="button"
+                onClick={handleToggleAeonRead}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                  isAeonReadToday
+                    ? 'border-emerald-500/50 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                    : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200'
+                }`}
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>{isAeonReadToday ? 'Completed' : 'Mark Done'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 7-Day Habit Tracker Circles & Streak Saver */}
+          <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">7-Day Habit:</span>
+              <div className="flex items-center gap-1.5">
+                {aeonRecentDays.map((d, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => toggleAeonDate(d.dateStr, `Aeon Essay: ${d.label}`)}
+                    title={`${d.dayName} (${d.label}): ${d.completed ? 'Essay Read (Click to unmark)' : 'Not done (Click to mark done)'}`}
+                    className={`flex items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
+                      d.completed
+                        ? 'border-amber-500/50 bg-amber-500/20 text-amber-800 dark:text-amber-200'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400 hover:border-amber-400'
+                    }`}
+                  >
+                    <span>{d.dayName[0]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {!aeonHabit.isYesterdayDone && (
               <button
                 type="button"
                 onClick={() => markYesterdayAeonDone()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/90 bg-amber-100 hover:bg-amber-200 text-amber-950 dark:bg-amber-950/70 dark:hover:bg-amber-900/80 dark:text-amber-200 dark:border-amber-700/80 px-3.5 py-2 text-xs font-bold transition-all cursor-pointer shadow-xs hover:scale-105 active:scale-95"
-                title="Forgot yesterday? Click to mark yesterday's essay as done and protect your unbroken streak!"
+                className="text-amber-700 dark:text-amber-400 hover:underline font-bold inline-flex items-center gap-1 cursor-pointer"
               >
-                <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400 fill-amber-500" />
-                <span>Mark Yesterday's Essay Done (Save Streak)</span>
+                <Flame className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
+                <span>Missed yesterday? Save Streak</span>
               </button>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-300/80 bg-emerald-50/80 dark:border-emerald-800/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 px-3 py-1.5 text-xs font-semibold">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Yesterday's Streak Protected ✓</span>
-              </span>
             )}
-
-            <button
-              type="button"
-              onClick={handleToggleAeonRead}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
-                isAeonReadToday
-                  ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              <CheckCircle2 className={`h-4 w-4 ${isAeonReadToday ? 'text-emerald-600 dark:text-emerald-400 fill-emerald-100 dark:fill-emerald-950' : 'text-slate-400'}`} />
-              <span>{isAeonReadToday ? 'Today\'s Essay Completed ✓' : 'Mark Today\'s Essay as Read'}</span>
-            </button>
-
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-auto font-medium">
-              Total Read: <strong className="font-mono text-slate-900 dark:text-white">{aeonHabit.totalRead} essays</strong>
-            </span>
-          </div>
-
-          {/* 7-Day Reading Habit Tracker with 1-Click Retroactive Toggles */}
-          <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
-                Recent 7-Day Reading Log (Click any day to backfill / edit):
-              </span>
-              {!aeonHabit.isYesterdayDone && (
-                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 animate-pulse">
-                  ⚡ Yesterday missing — click yesterday to restore streak!
-                </span>
-              )}
-            </div>
-            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-              {getRecentHabitDays(aeonHabit.completedDates, 7).map((d) => (
-                <button
-                  key={d.dateStr}
-                  type="button"
-                  onClick={() => toggleAeonDate(d.dateStr, `Aeon Essay: ${d.label}`)}
-                  className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all cursor-pointer ${
-                    d.completed
-                      ? 'border-emerald-300/80 bg-emerald-50/70 text-emerald-900 dark:border-emerald-800/80 dark:bg-emerald-950/50 dark:text-emerald-200 shadow-2xs'
-                      : d.isYesterday
-                      ? 'border-amber-300 bg-amber-50/80 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200 hover:border-amber-400'
-                      : 'border-slate-200 bg-white/70 text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400 hover:border-slate-300'
-                  }`}
-                  title={`${d.label} (${d.dateStr}): ${d.completed ? 'Completed ✓ (Click to unmark)' : 'Not done (Click to mark done)'}`}
-                >
-                  <span className="text-[10px] uppercase font-bold tracking-wider">{d.dayName}</span>
-                  <div className="my-1">
-                    {d.completed ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    ) : (
-                      <div className={`h-4 w-4 rounded-full border-2 ${d.isYesterday ? 'border-amber-500 border-dashed animate-pulse' : 'border-slate-300 dark:border-slate-600'}`} />
-                    )}
-                  </div>
-                  <span className={`text-[10px] font-semibold truncate ${d.isToday || d.isYesterday ? 'font-bold underline' : ''}`}>
-                    {d.isToday ? 'Today' : d.isYesterday ? 'Y\'day' : d.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Curated High-Frequency CAT Genres on Aeon */}
-          <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-2">
-              Browse Aeon by High-Frequency CAT Genres:
-            </div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              {[
-                { label: '🧠 Philosophy & Mind', url: 'https://aeon.co/philosophy' },
-                { label: '🧬 Science & Cognition', url: 'https://aeon.co/science' },
-                { label: '🏛️ History & Anthropology', url: 'https://aeon.co/history' },
-                { label: '🌐 Society & Politics', url: 'https://aeon.co/society' },
-                { label: '🎨 Culture & Arts', url: 'https://aeon.co/culture' }
-              ].map((genre) => (
-                <a
-                  key={genre.label}
-                  href={genre.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-amber-200/70 bg-white/80 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-amber-400 hover:text-amber-800 dark:border-amber-900/50 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-amber-700 dark:hover:text-amber-200 transition-colors"
-                >
-                  <span>{genre.label}</span>
-                  <ExternalLink className="h-2.5 w-2.5 text-slate-400" />
-                </a>
-              ))}
-            </div>
           </div>
         </div>
 
-        {/* DEDICATED CARD FOR DAILY MBA VOCABULARY LEARNING */}
+        {/* DEDICATED CARD FOR VOCAB LEARNING */}
         <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/50 p-6 shadow-sm dark:border-blue-900/40 dark:from-blue-950/20 dark:via-[#121826] dark:to-indigo-950/20 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
@@ -757,7 +720,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    Daily MBA Vocabulary Learning
+                    Vocab Learning
                   </h3>
                   <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                     CAT · XAT · GRE
@@ -775,89 +738,64 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                 <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400 fill-amber-500" />
                 <span>{vocabProgress.currentStreak} Day Streak</span>
               </div>
-              <div className="flex items-center gap-1.5 rounded-xl border border-blue-300/80 bg-blue-100/60 px-3 py-1.5 text-xs font-bold text-blue-900 dark:border-blue-800/80 dark:bg-blue-950/50 dark:text-blue-200 shadow-2xs">
-                <CheckCircle2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <div className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold shadow-2xs ${
+                totalVocabReviewed >= 10
+                  ? 'border-emerald-300/80 bg-emerald-100/60 text-emerald-900 dark:border-emerald-800/80 dark:bg-emerald-950/50 dark:text-emerald-200'
+                  : 'border-blue-300/80 bg-blue-100/60 text-blue-900 dark:border-blue-800/80 dark:bg-blue-950/50 dark:text-blue-200'
+              }`}>
+                <CheckCircle2 className={`h-4 w-4 ${totalVocabReviewed >= 10 ? 'text-emerald-600 dark:text-emerald-400' : 'text-blue-600 dark:text-blue-400'}`} />
                 <span>{totalVocabReviewed}/10 Today</span>
               </div>
             </div>
           </div>
 
-          {/* Prompt & Selection Options: Root Words vs High-Frequency Words */}
-          <div className="space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Select What You Want to Practice Today:
+          {/* Action Row: Open Vocab Practice (Choose Root Words or High-Frequency Words inside) */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-blue-200/70 dark:border-blue-900/50 bg-white/80 dark:bg-slate-900/60">
+            <div className="space-y-1">
+              <span className="text-xs font-bold text-blue-900 dark:text-blue-200">
+                Daily Words &amp; Root Families Practice
+              </span>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Open Vocab Practice to choose between Root Words ({vocabRootsReviewed}/5) or High-Frequency Words ({vocabWordsReviewed}/5).
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {/* Option 1: Practice Root Words */}
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => navigate('/vocabulary?mode=roots')}
-                className="group relative flex flex-col justify-between p-4 rounded-2xl border border-indigo-200/90 dark:border-indigo-900/60 bg-white/90 dark:bg-slate-900/80 hover:border-indigo-500 dark:hover:border-indigo-600 hover:shadow-md transition-all text-left cursor-pointer"
+                onClick={() => navigate('/vocabulary')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="flex items-center gap-2 text-sm font-extrabold text-indigo-700 dark:text-indigo-400">
-                      <Layers className="h-4 w-4" />
-                      Practice Root Words
-                    </span>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                      {vocabRootsReviewed}/5 Done
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Decode Latin & Greek root words, etymological origins, and multi-word family trees.
-                  </p>
-                </div>
-
-                <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
-                  <span>Start Root Words (5/day)</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </div>
-              </button>
-
-              {/* Option 2: Practice High-Frequency Words */}
-              <button
-                type="button"
-                onClick={() => navigate('/vocabulary?mode=words')}
-                className="group relative flex flex-col justify-between p-4 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 bg-white/90 dark:bg-slate-900/80 hover:border-blue-500 dark:hover:border-blue-600 hover:shadow-md transition-all text-left cursor-pointer"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="flex items-center gap-2 text-sm font-extrabold text-blue-700 dark:text-blue-400">
-                      <BookOpen className="h-4 w-4" />
-                      Practice High-Frequency Words
-                    </span>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                      {vocabWordsReviewed}/5 Done
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Master exam-curated words with definitions, contextual sentences, synonyms, and antonyms.
-                  </p>
-                </div>
-
-                <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                  <span>Start High-Frequency Words (5/day)</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </div>
+                <span>Open Vocab Practice</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Quick Hub Navigation & Level Summary */}
-          <div className="pt-2 border-t border-blue-200/60 dark:border-blue-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+          {/* 7-Day Habit Tracker Circles & Level Info */}
+          <div className="pt-2 border-t border-blue-200/60 dark:border-blue-900/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">7-Day Habit:</span>
+              <div className="flex items-center gap-1.5">
+                {vocabRecentDays.map((d, i) => (
+                  <div
+                    key={i}
+                    title={`${d.dayName} (${d.label}): ${d.completed ? 'Vocab Practiced' : 'Missed'}`}
+                    className={`flex items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all ${
+                      d.completed
+                        ? 'border-blue-500/40 bg-blue-500/20 text-blue-800 dark:text-blue-200'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400'
+                    }`}
+                  >
+                    <span>{d.dayName[0]}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <span className="text-slate-500 dark:text-slate-400">
-              Current Levels: <strong className="text-slate-800 dark:text-slate-200 capitalize">Words ({vocabProgress.currentWordLevel})</strong> · <strong className="text-slate-800 dark:text-slate-200 capitalize">Roots ({vocabProgress.currentRootLevel})</strong>
+              Levels: <strong className="text-slate-800 dark:text-slate-200 capitalize">Words ({vocabProgress.currentWordLevel})</strong> · <strong className="text-slate-800 dark:text-slate-200 capitalize">Roots ({vocabProgress.currentRootLevel})</strong>
             </span>
-            <button
-              type="button"
-              onClick={() => navigate('/vocabulary')}
-              className="text-blue-600 dark:text-blue-400 hover:underline font-bold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <span>Open Full Daily Vocabulary Center & SRS</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
           </div>
         </div>
 
@@ -946,7 +884,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                   <div
                     key={i}
                     title={`${d.dayName} (${d.label}): ${d.completed ? 'Puzzle Solved' : 'Missed'}`}
-                    className={`flex flex-col items-center justify-center w-7 h-7 rounded-lg text-[10px] font-bold border transition-all ${
+                    className={`flex flex-col items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all ${
                       d.completed
                         ? 'border-teal-500/40 bg-teal-500/20 text-teal-800 dark:text-teal-200'
                         : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400'
@@ -1056,7 +994,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                   <div
                     key={i}
                     title={`${d.dayName} (${d.label}): ${d.completed ? 'Speed Math Done' : 'Missed'}`}
-                    className={`flex flex-col items-center justify-center w-7 h-7 rounded-lg text-[10px] font-bold border transition-all ${
+                    className={`flex flex-col items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all ${
                       d.completed
                         ? 'border-amber-500/40 bg-amber-500/20 text-amber-800 dark:text-amber-200'
                         : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400'

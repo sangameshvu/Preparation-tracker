@@ -481,7 +481,6 @@ export const WeeklyPlannerPage: React.FC = () => {
 
   // Days of week for the 7-day grid view
   const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const isOddWeek = selectedPlan.weekNumber % 2 !== 0;
 
   const PRESET_DAY_BADGES = [
     { label: 'All 3 (QA+DILR+VARC)', class: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20' },
@@ -807,97 +806,6 @@ export const WeeklyPlannerPage: React.FC = () => {
 
       {/* Daily Goals Vertical List & Intake Prompt */}
         <div className="flex flex-col gap-2.5 pt-4">
-          {/* 7-Day Grid Scheduled Targets & Quick Add Bar */}
-          <div className="rounded-xl border border-blue-200/80 dark:border-blue-900/40 bg-white/70 dark:bg-slate-900/40 p-3.5 space-y-2.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  7-Day Grid Focus ({todaySchedule.dayName}):
-                </span>
-                <span className="text-xs font-bold text-blue-700 dark:text-blue-300">
-                  {todaySchedule.primarySubjects}
-                </span>
-                <span className="text-[10px] text-muted-foreground">
-                  ({todaySchedule.formattedDate})
-                </span>
-              </div>
-              {todaySchedule.suggestedGoals.some(
-                (sg) => !todayGoals.some((g) => g.title.toLowerCase() === sg.title.toLowerCase())
-              ) && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    const toAdd = todaySchedule.suggestedGoals.filter(
-                      (sg) => !todayGoals.some((g) => g.title.toLowerCase() === sg.title.toLowerCase())
-                    );
-                    if (toAdd.length > 0) addMultipleDailyGoals(toAdd);
-                  }}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg h-7 px-3 shrink-0 self-start sm:self-auto flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Sparkles className="h-3 w-3 text-amber-300" />
-                  <span>Add Scheduled Grid Targets</span>
-                </Button>
-              )}
-            </div>
-
-            {/* Quick Add Pills */}
-            <div className="flex items-center gap-2 flex-wrap pt-0.5">
-              <span className="text-[11px] font-semibold text-muted-foreground mr-1">
-                Scheduled Targets:
-              </span>
-              {todaySchedule.suggestedGoals.map((sg, idx) => {
-                const isAlreadyAdded = todayGoals.some(
-                  (g) => g.title.toLowerCase() === sg.title.toLowerCase()
-                );
-                const chipClass =
-                  sg.section === 'Quant'
-                    ? 'chip-quant'
-                    : sg.section === 'DILR'
-                    ? 'chip-dilr'
-                    : sg.section === 'VARC'
-                    ? 'chip-varc'
-                    : 'chip-general';
-
-                return (
-                  <RadixTooltip key={idx}>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        disabled={isAlreadyAdded}
-                        onClick={() =>
-                          addDailyGoal({
-                            date: todayDateStr,
-                            title: sg.title,
-                            section: sg.section,
-                            targetMinutes: sg.targetMinutes,
-                            completed: false
-                          })
-                        }
-                        className={cn(
-                          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-bold transition-all shadow-2xs',
-                          isAlreadyAdded
-                            ? 'opacity-60 cursor-not-allowed border-slate-300 bg-slate-100 dark:border-slate-800 dark:bg-slate-900 text-slate-500'
-                            : `${chipClass} cursor-pointer hover:scale-105 active:scale-95`
-                        )}
-                      >
-                        {isAlreadyAdded ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3 stroke-[2.5]" />}
-                        <span>{sg.shortTitle || sg.section}</span>
-                        <span className="opacity-70 font-mono text-[10px] font-semibold">({sg.targetMinutes}m)</span>
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" className="max-w-xs text-xs p-2.5 leading-relaxed">
-                      <p className="font-semibold text-foreground">{sg.title}</p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
-                        {isAlreadyAdded ? 'Already added to today’s goals' : `Click to add target (${sg.targetMinutes}m in ${sg.section})`}
-                      </p>
-                    </TooltipContent>
-                  </RadixTooltip>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Daily Goals Cards List */}
           {todayGoals.length === 0 ? (
             <div className="text-center py-6 text-xs text-muted-foreground border border-dashed rounded-xl">
@@ -1380,45 +1288,6 @@ export const WeeklyPlannerPage: React.FC = () => {
       {/* VIEW 2: 7-DAY CALENDAR GRID (MONDAY TO SUNDAY WITH EDIT ACCESS) */}
       {viewMode === 'calendar' && (
         <div className="space-y-4">
-          <div className="p-3.5 rounded-2xl glass-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="font-bold text-foreground">
-                Week {selectedPlan.weekNumber} Alternating Schedule:
-              </span>
-              <span className="text-muted-foreground">
-                {isOddWeek
-                  ? 'Cycle A (Mon/Wed/Fri QA • Tue/Thu DI)'
-                  : 'Cycle B (Mon/Wed/Fri DI • Tue/Thu QA)'}
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => handleOpenEditDay(0)}
-                className="h-7 px-2.5 text-xs font-semibold gap-1.5 rounded-lg border-blue-300 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer shadow-xs"
-              >
-                <Edit2 className="h-3 w-3" />
-                <span>Edit 7-Day Grid</span>
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => setTimetableModalWeek(selectedPlan.weekNumber)}
-                className="h-7 px-2.5 text-xs font-semibold gap-1.5 rounded-lg border-indigo-300 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer shadow-xs"
-              >
-                <Clock className="h-3 w-3" />
-                <span>Week {selectedPlan.weekNumber} Class Timetable</span>
-              </Button>
-            </div>
-            <div className="flex items-center gap-3 text-[11px] text-muted-foreground font-mono flex-wrap">
-              <span className="font-bold text-amber-600 dark:text-amber-400">Daily VARC</span>
-              <span>•</span>
-              <span className="font-bold text-purple-600 dark:text-purple-400">Sat & Sun Revision</span>
-              <span>•</span>
-              <span>Target: {selectedPlan.hoursTarget} hrs</span>
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
             {daysOfWeek.map((day, idx) => {
               const allocation = getDailyAllocation(idx);
@@ -2417,16 +2286,6 @@ export const WeeklyPlannerPage: React.FC = () => {
                 <span className="text-[11px] font-mono text-muted-foreground">
                   Day {editingDayIdx + 1} of 7
                 </span>
-              </div>
-
-              {/* Informative Guidance Banner */}
-              <div className="p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 text-[11px] text-blue-900 dark:text-blue-200 space-y-1">
-                <p className="font-semibold">
-                  🎯 Three-Section Daily Syllabus Topics:
-                </p>
-                <p className="text-[10px] text-blue-800/80 dark:text-blue-300/80 leading-relaxed">
-                  Enter your planned topics for <strong>Quants</strong>, <strong>DILR</strong>, and <strong>VARC</strong>. When this day arrives, these topics will automatically update in <strong>Today's Goals</strong> alongside your 4 default daily goals.
-                </p>
               </div>
 
               {/* SECTION 1: QUANTS TOPIC */}
