@@ -125,7 +125,7 @@ export const VocabFlashcard: React.FC<VocabFlashcardProps> = ({
         >
           {/* ================= CARD FRONT ================= */}
           <div
-            className="absolute inset-0 w-full h-full rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-[#121826]/95 glass-thick p-6 sm:p-8 flex flex-col justify-between shadow-xl hover:shadow-2xl transition-all"
+            className="absolute inset-0 w-full h-full rounded-3xl border border-slate-200/90 dark:border-white/15 bg-white/95 dark:bg-transparent glass-thick p-6 sm:p-8 flex flex-col justify-between shadow-xl hover:shadow-2xl transition-all"
             style={{
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden'
@@ -203,7 +203,7 @@ export const VocabFlashcard: React.FC<VocabFlashcardProps> = ({
 
           {/* ================= CARD BACK ================= */}
           <div
-            className="absolute inset-0 w-full h-full rounded-3xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-white via-blue-50/20 to-indigo-50/20 dark:from-[#121826] dark:via-[#151c2e] dark:to-[#1a1c30] glass-thick p-5 sm:p-7 flex flex-col justify-between shadow-xl overflow-y-auto"
+            className="absolute inset-0 w-full h-full rounded-3xl border border-blue-200/80 dark:border-white/15 bg-gradient-to-br from-white via-blue-50/20 to-indigo-50/20 dark:from-[#0A0A0A]/90 dark:via-[#080808]/90 dark:to-black/95 glass-thick p-5 sm:p-7 flex flex-col justify-between shadow-xl overflow-y-auto"
             style={{
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',

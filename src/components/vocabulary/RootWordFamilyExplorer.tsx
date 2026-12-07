@@ -107,7 +107,7 @@ export const RootWordFamilyExplorer: React.FC<RootWordFamilyExplorerProps> = ({
       {/* Master Detail View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Root Word List (5 Cols) */}
-        <div className="lg:col-span-5 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826] p-4 shadow-xs max-h-[600px] overflow-y-auto space-y-2">
+        <div className="lg:col-span-5 rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 p-4 shadow-xs max-h-[600px] overflow-y-auto space-y-2">
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 pb-2 border-b border-slate-100 dark:border-slate-800">
             Available Roots ({filteredRoots.length})
           </div>
@@ -158,7 +158,7 @@ export const RootWordFamilyExplorer: React.FC<RootWordFamilyExplorerProps> = ({
 
         {/* Right: Active Root Deep-Dive & Word Family (7 Cols) */}
         {activeRoot && (
-          <div className="lg:col-span-7 rounded-3xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-br from-white via-indigo-50/20 to-purple-50/20 dark:from-[#121826] dark:via-[#161c2e] dark:to-[#1b1933] p-6 sm:p-7 shadow-sm space-y-6">
+          <div className="lg:col-span-7 rounded-3xl border border-indigo-200/80 dark:border-white/15 bg-gradient-to-br from-white via-indigo-50/20 to-purple-50/20 dark:from-[#0A0A0A] dark:via-[#080808] dark:to-black p-6 sm:p-7 shadow-sm space-y-6">
             {/* Top Bar */}
             <div className="flex items-start justify-between gap-4 border-b border-indigo-100 dark:border-indigo-950 pb-4">
               <div>

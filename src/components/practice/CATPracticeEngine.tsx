@@ -365,7 +365,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
   if (!sessionActive && !sessionFinished) {
     return (
       <div className="space-y-6">
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#121826]">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-white/15 dark:bg-[#0A0A0A]/85 glass-regular">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -373,8 +373,8 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
               </h2>
             </div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                <Sparkles className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-white/10 dark:text-zinc-200">
+                <Sparkles className="h-3.5 w-3.5 text-blue-600 dark:text-zinc-200" />
                 3-Tier Sourcing Engine
               </span>
             </div>
@@ -393,7 +393,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                   className={`flex items-center justify-center gap-2 rounded-2xl border p-3 text-xs sm:text-sm font-semibold transition-all ${
                     section === 'Quant'
                       ? 'border-blue-500 bg-blue-50/80 text-blue-700 shadow-sm dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800/80'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]'
                   }`}
                 >
                   <span className="h-2 w-2 rounded-full bg-blue-600"></span>
@@ -405,7 +405,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                   className={`flex items-center justify-center gap-2 rounded-2xl border p-3 text-xs sm:text-sm font-semibold transition-all ${
                     section === 'DILR'
                       ? 'border-teal-500 bg-teal-50/80 text-teal-800 shadow-sm dark:border-teal-500 dark:bg-teal-950/40 dark:text-teal-300'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800/80'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]'
                   }`}
                 >
                   <span className="h-2 w-2 rounded-full bg-teal-600"></span>
@@ -417,7 +417,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                   className={`flex items-center justify-center gap-2 rounded-2xl border p-3 text-xs sm:text-sm font-semibold transition-all ${
                     section === 'VARC'
                       ? 'border-amber-500 bg-amber-50/80 text-amber-800 shadow-sm dark:border-amber-500 dark:bg-amber-950/40 dark:text-amber-300'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800/80'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]'
                   }`}
                 >
                   <span className="h-2 w-2 rounded-full bg-amber-600"></span>
@@ -539,7 +539,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                     className={`flex flex-col items-center justify-center rounded-2xl border p-3 text-center transition-all ${
                       drillMode === item.mode
                         ? 'border-blue-500 bg-blue-50/80 font-bold text-blue-700 shadow-sm dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300'
-                        : 'border-slate-200 bg-white font-medium text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800/80'
+                        : 'border-slate-200 bg-white font-medium text-slate-700 hover:border-slate-300 dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]'
                     }`}
                   >
                     <span className="text-xs sm:text-sm">{item.mode}</span>
@@ -562,7 +562,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                       className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
                         difficulty === lvl
                           ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800/80'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]'
                       }`}
                     >
                       {lvl === 'Foundational' ? '80th %ile' : lvl === 'Moderate' ? '90th %ile' : '99th %ile (Hard)'}
@@ -599,7 +599,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
         </div>
 
         {/* DEDICATED SECTION FOR AEON ESSAY & DAILY READING HABIT */}
-        <div className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50/70 via-white to-orange-50/40 p-6 shadow-sm dark:border-amber-900/40 dark:from-amber-950/20 dark:via-[#121826] dark:to-orange-950/20 space-y-5">
+        <div className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50/70 via-white to-orange-50/40 p-6 shadow-sm dark:border-white/15 dark:from-amber-950/15 dark:via-[#080808] dark:to-black space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300 font-bold shrink-0 mt-0.5">
@@ -638,7 +638,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
           </div>
 
           {/* Action Row & External Link */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 bg-white/80 dark:bg-slate-900/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 bg-white/80 dark:bg-white/[0.04]">
             <div className="space-y-1">
               <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
                 Today&apos;s Long-Form Essay on Aeon
@@ -688,7 +688,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                     className={`flex items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
                       d.completed
                         ? 'border-amber-500/50 bg-amber-500/20 text-amber-800 dark:text-amber-200'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400 hover:border-amber-400'
+                        : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500 hover:border-amber-400'
                     }`}
                   >
                     <span>{d.dayName[0]}</span>
@@ -711,7 +711,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
         </div>
 
         {/* DEDICATED CARD FOR VOCAB LEARNING */}
-        <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/50 p-6 shadow-sm dark:border-blue-900/40 dark:from-blue-950/20 dark:via-[#121826] dark:to-indigo-950/20 space-y-5">
+        <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/50 p-6 shadow-sm dark:border-white/15 dark:from-white/[0.04] dark:via-[#080808] dark:to-black space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-700 dark:bg-blue-500/25 dark:text-blue-300 font-bold shrink-0 mt-0.5">
@@ -750,12 +750,12 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
           </div>
 
           {/* Action Row: Open Vocab Practice (Choose Root Words or High-Frequency Words inside) */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-blue-200/70 dark:border-blue-900/50 bg-white/80 dark:bg-slate-900/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-blue-200/70 dark:border-white/15 bg-white/80 dark:bg-white/[0.04]">
             <div className="space-y-1">
-              <span className="text-xs font-bold text-blue-900 dark:text-blue-200">
+              <span className="text-xs font-bold text-blue-900 dark:text-white">
                 Daily Words &amp; Root Families Practice
               </span>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-zinc-400">
                 Open Vocab Practice to choose between Root Words ({vocabRootsReviewed}/5) or High-Frequency Words ({vocabWordsReviewed}/5).
               </p>
             </div>
@@ -764,7 +764,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
               <button
                 type="button"
                 onClick={() => navigate('/vocabulary')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-white/15 dark:hover:bg-white/25 dark:border dark:border-white/20 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
                 <span>Open Vocab Practice</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -773,9 +773,9 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
           </div>
 
           {/* 7-Day Habit Tracker Circles & Level Info */}
-          <div className="pt-2 border-t border-blue-200/60 dark:border-blue-900/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="pt-2 border-t border-blue-200/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">7-Day Habit:</span>
+              <span className="text-slate-500 dark:text-zinc-400 font-semibold mr-1">7-Day Habit:</span>
               <div className="flex items-center gap-1.5">
                 {vocabRecentDays.map((d, i) => (
                   <div
@@ -783,8 +783,8 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                     title={`${d.dayName} (${d.label}): ${d.completed ? 'Vocab Practiced' : 'Missed'}`}
                     className={`flex items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all ${
                       d.completed
-                        ? 'border-blue-500/40 bg-blue-500/20 text-blue-800 dark:text-blue-200'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400'
+                        ? 'border-blue-500/40 bg-blue-500/20 text-blue-800 dark:border-white/30 dark:bg-white/15 dark:text-white'
+                        : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500'
                     }`}
                   >
                     <span>{d.dayName[0]}</span>
@@ -800,7 +800,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
         </div>
 
         {/* DEDICATED CARD FOR DAILY DILR PUZZLE (BRAINBASHERS) */}
-        <div className="rounded-3xl border border-teal-200/90 bg-gradient-to-br from-teal-50/80 via-white to-emerald-50/50 p-6 shadow-sm dark:border-teal-900/40 dark:from-teal-950/20 dark:via-[#121826] dark:to-emerald-950/20 space-y-5">
+        <div className="rounded-3xl border border-teal-200/90 bg-gradient-to-br from-teal-50/80 via-white to-emerald-50/50 p-6 shadow-sm dark:border-white/15 dark:from-teal-950/15 dark:via-[#080808] dark:to-black space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-500/15 text-teal-700 dark:bg-teal-500/25 dark:text-teal-300 font-bold shrink-0 mt-0.5">
@@ -839,7 +839,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
           </div>
 
           {/* Action Row & External Link */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-teal-200/70 dark:border-teal-900/50 bg-white/80 dark:bg-slate-900/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-teal-200/70 dark:border-teal-900/50 bg-white/80 dark:bg-white/[0.04]">
             <div className="space-y-1">
               <span className="text-xs font-bold text-teal-900 dark:text-teal-200">
                 Today's Daily Puzzle on BrainBashers
@@ -887,7 +887,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                     className={`flex flex-col items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all ${
                       d.completed
                         ? 'border-teal-500/40 bg-teal-500/20 text-teal-800 dark:text-teal-200'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400'
+                        : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500'
                     }`}
                   >
                     <span>{d.dayName[0]}</span>
@@ -910,7 +910,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
         </div>
 
         {/* DEDICATED CARD FOR VEDIC MATH & SPEED CALCULATION (QUANT) */}
-        <div className="rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-50/80 via-white to-orange-50/50 p-6 shadow-sm dark:border-amber-900/40 dark:from-amber-950/20 dark:via-[#121826] dark:to-orange-950/20 space-y-5">
+        <div className="rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-50/80 via-white to-orange-50/50 p-6 shadow-sm dark:border-white/15 dark:from-amber-950/15 dark:via-[#080808] dark:to-black space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300 font-bold shrink-0 mt-0.5">
@@ -949,7 +949,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
           </div>
 
           {/* Action Row & External Link */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 bg-white/80 dark:bg-slate-900/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 bg-white/80 dark:bg-white/[0.04]">
             <div className="space-y-1">
               <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
                 Curated Vedic Math Video Series
@@ -997,7 +997,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                     className={`flex flex-col items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all ${
                       d.completed
                         ? 'border-amber-500/40 bg-amber-500/20 text-amber-800 dark:text-amber-200'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400'
+                        : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500'
                     }`}
                   >
                     <span>{d.dayName[0]}</span>
@@ -1021,7 +1021,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
 
         {/* Previous Practice History */}
         {history.length > 0 && (
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#121826]">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-white/15 dark:bg-[#0A0A0A]/85 glass-regular">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Award className="h-4 w-4 text-amber-500" />
@@ -1134,7 +1134,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
 
         {/* On-Screen Calculator Floating Modal */}
         {showCalculator && (
-          <div className="fixed bottom-6 right-6 z-50 w-64 rounded-2xl border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-[#121826]">
+          <div className="fixed bottom-6 right-6 z-50 w-64 rounded-2xl border border-slate-300 bg-white p-4 shadow-2xl dark:border-white/20 dark:bg-[#0A0A0A]">
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">CAT On-Screen Calculator</span>
               <button
@@ -1274,7 +1274,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                       className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
                         isSelected
                           ? 'border-blue-600 bg-blue-50/80 shadow-sm dark:border-blue-500 dark:bg-blue-950/40'
-                          : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:bg-slate-800/80'
+                          : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-white/[0.04] dark:hover:bg-slate-800/80'
                       }`}
                     >
                       <span
@@ -1434,7 +1434,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
     return (
       <div className="space-y-6">
         {/* Results Banner */}
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#121826]">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-white/15 dark:bg-[#0A0A0A]/85 glass-regular">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
@@ -1517,8 +1517,8 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                 key={q.id}
                 className={`rounded-3xl border p-6 transition-all ${
                   isCorrect
-                    ? 'border-emerald-200 bg-white dark:border-emerald-900/60 dark:bg-[#121826]'
-                    : 'border-rose-200 bg-white dark:border-rose-900/60 dark:bg-[#121826]'
+                    ? 'border-emerald-200 bg-white dark:border-emerald-900/60 dark:bg-[#0A0A0A]'
+                    : 'border-rose-200 bg-white dark:border-rose-900/60 dark:bg-[#0A0A0A]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4 dark:border-slate-800">
@@ -1594,7 +1594,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                 </div>
 
                 {/* Comprehensive Explanation & Shortcut */}
-                <div className="mt-4 rounded-2xl bg-slate-50/80 p-4 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800 space-y-2 text-xs">
+                <div className="mt-4 rounded-2xl bg-slate-50/80 p-4 dark:bg-white/[0.04] border border-slate-200/60 dark:border-slate-800 space-y-2 text-xs">
                   <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                     Step-by-Step Solution:
@@ -1692,7 +1692,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                   />
                 </div>
 
-                <div className="rounded-xl bg-slate-50 p-2.5 text-slate-600 dark:bg-slate-900/60 dark:text-slate-400">
+                <div className="rounded-xl bg-slate-50 p-2.5 text-slate-600 dark:bg-white/[0.04] dark:text-slate-400">
                   <span className="font-semibold text-slate-800 dark:text-slate-200">Spaced Repetition: </span>
                   This mistake will be scheduled for revision in exactly 7 days.
                 </div>

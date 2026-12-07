@@ -157,7 +157,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className={cn(
                   'flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium transition-all duration-200 ease-out group',
                   active
-                    ? 'glass-thin bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold border border-blue-400/40 shadow-xs'
+                    ? 'glass-thin bg-blue-500/15 text-blue-700 border border-blue-400/40 dark:bg-white/[0.11] dark:text-white dark:border-white/25 font-bold shadow-xs'
                     : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5'
                 )}
                 title={collapsed ? item.name : undefined}
@@ -165,7 +165,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Icon
                   className={cn(
                     'h-4 w-4 shrink-0 transition-colors',
-                    active ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground group-hover:text-foreground'
+                    active ? 'text-blue-600 dark:text-white' : 'text-muted-foreground group-hover:text-foreground'
                   )}
                 />
                 {!collapsed && (
@@ -177,7 +177,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       'ml-auto text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums',
                       item.badgeVariant === 'rose'
                         ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                        : 'bg-slate-200/80 dark:bg-slate-800 text-muted-foreground'
+                        : 'bg-slate-200/80 dark:bg-white/10 text-muted-foreground'
                     )}
                   >
                     {item.badge}
@@ -204,7 +204,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className={cn(
                   'w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium transition-all duration-200 ease-out cursor-pointer',
                   isLibraryActive
-                    ? 'glass-thin bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold border border-blue-400/40 shadow-xs'
+                    ? 'glass-thin bg-blue-500/15 text-blue-700 border border-blue-400/40 dark:bg-white/[0.11] dark:text-white dark:border-white/25 font-bold shadow-xs'
                     : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5'
                 )}
                 title={collapsed ? 'Library' : undefined}
@@ -238,9 +238,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         }}
                         className="w-full flex items-start gap-2.5 p-2 rounded-xl text-left hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer group"
                       >
-                        <SubIcon className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" />
+                        <SubIcon className="h-4 w-4 text-blue-600 dark:text-zinc-200 mt-0.5 shrink-0" />
                         <div>
-                          <span className="text-xs font-semibold text-foreground block group-hover:text-blue-600 transition-colors">
+                          <span className="text-xs font-semibold text-foreground block group-hover:text-blue-600 dark:group-hover:text-white transition-colors">
                             {sub.name}
                           </span>
                           <span className="text-[10px] text-muted-foreground leading-tight block">
@@ -261,7 +261,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className={cn(
               'flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium transition-all duration-200 ease-out group',
               isRouteActive('/settings')
-                ? 'glass-thin bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold border border-blue-400/40 shadow-xs'
+                ? 'glass-thin bg-blue-500/15 text-blue-700 border border-blue-400/40 dark:bg-white/[0.11] dark:text-white dark:border-white/25 font-bold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5'
             )}
             title={collapsed ? 'Settings' : undefined}
@@ -290,7 +290,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!collapsed && (
               <div className="flex flex-col min-w-0">
                 <span className="text-xs font-bold truncate text-white">Study Coach</span>
-                <span className="text-[10px] text-blue-100 truncate">Strategy Copilot</span>
+                <span className="text-[10px] text-blue-100 dark:text-zinc-300 truncate">Strategy Copilot</span>
               </div>
             )}
           </div>

@@ -198,7 +198,7 @@ export const AnalyticsPage: React.FC = () => {
                   <YAxis tick={{ fontSize: 11, fill: isDark ? '#94A3B8' : '#334155' }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#1E293B',
+                      backgroundColor: '#0A0A0A',
                       borderColor: '#334155',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -248,7 +248,7 @@ export const AnalyticsPage: React.FC = () => {
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#1E293B',
+                        backgroundColor: '#0A0A0A',
                         borderColor: '#334155',
                         borderRadius: '8px',
                         fontSize: '12px',
@@ -287,7 +287,7 @@ export const AnalyticsPage: React.FC = () => {
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#1E293B',
+                      backgroundColor: '#0A0A0A',
                       borderColor: '#334155',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -337,7 +337,7 @@ export const AnalyticsPage: React.FC = () => {
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#1E293B',
+                        backgroundColor: '#0A0A0A',
                         borderColor: '#334155',
                         borderRadius: '8px',
                         fontSize: '12px',

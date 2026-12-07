@@ -48,7 +48,7 @@ export const AppShell: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen text-foreground antialiased font-sans relative selection:bg-blue-500/20">
+    <div className="flex min-h-screen text-foreground antialiased font-sans relative selection:bg-blue-500/20 dark:selection:bg-white/20">
       {/* ONE fixed full-viewport ambient background layer */}
       <AmbientBackground />
 
@@ -82,7 +82,7 @@ export const AppShell: React.FC = () => {
           onClick={handleOpenCoach}
           className="hidden md:flex fixed bottom-8 right-8 z-50 items-center gap-2 px-4 py-2.5 rounded-full glass-tint font-bold text-xs shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer group"
         >
-          <Sparkles className="h-4 w-4 text-blue-200 group-hover:rotate-12 transition-transform" />
+          <Sparkles className="h-4 w-4 text-blue-200 dark:text-zinc-200 group-hover:rotate-12 transition-transform" />
           <span>Ask Coach</span>
         </button>
       )}

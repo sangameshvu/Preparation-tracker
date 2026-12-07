@@ -148,7 +148,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           </span>
           {isPipActive && (
             <span
-              className="text-[9px] font-mono px-1 rounded bg-blue-500/20 text-blue-600 dark:text-blue-300 ml-0.5"
+              className="text-[9px] font-mono px-1 rounded bg-blue-500/20 dark:bg-white/15 text-blue-600 dark:text-zinc-200 ml-0.5"
               title="Picture-in-Picture active"
             >
               PiP
@@ -163,7 +163,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           className={`inline-flex items-center justify-center gap-1.5 h-8 px-2 sm:px-3 rounded-full text-xs font-semibold transition-all shadow-xs cursor-pointer ${
             location.pathname.startsWith('/ai-coach') || location.pathname.startsWith('/coach')
               ? 'glass-tint text-white'
-              : 'glass-thin hover:bg-black/5 dark:hover:bg-white/10 text-blue-600 dark:text-blue-400'
+              : 'glass-thin hover:bg-black/5 dark:hover:bg-white/10 text-blue-600 dark:text-zinc-200'
           }`}
           title="Open AI Study Coach & Assistant"
         >
@@ -200,7 +200,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={() => setAuthModalOpen(true)}
-            className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 text-white font-bold text-xs shadow-sm hover:ring-2 hover:ring-blue-500/40 transition-all overflow-hidden shrink-0 cursor-pointer"
+            className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 dark:from-zinc-700 dark:via-neutral-800 dark:to-black dark:border dark:border-white/25 text-white font-bold text-xs shadow-sm hover:ring-2 hover:ring-blue-500/40 dark:hover:ring-white/30 transition-all overflow-hidden shrink-0 cursor-pointer"
             title={`Profile: ${profile.displayName || 'Sangamesh V U'} (${profile.email || ''}) - Click to manage`}
           >
             {profile.avatarUrl ? (
@@ -227,7 +227,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={() => setAuthModalOpen(true)}
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-full text-xs font-semibold glass-thin hover:bg-blue-500/10 hover:border-blue-500/40 text-blue-600 dark:text-blue-400 transition-all shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-full text-xs font-semibold glass-thin hover:bg-blue-500/10 dark:hover:bg-white/10 hover:border-blue-500/40 dark:hover:border-white/25 text-blue-600 dark:text-zinc-200 transition-all shadow-xs cursor-pointer"
             title="Sign In or Register Profile"
           >
             <User className="h-3.5 w-3.5" />

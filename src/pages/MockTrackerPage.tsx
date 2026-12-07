@@ -420,7 +420,7 @@ export const MockTrackerPage: React.FC = () => {
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#1E293B',
+                          backgroundColor: '#0A0A0A',
                           borderColor: '#334155',
                           borderRadius: '8px',
                           fontSize: '12px',

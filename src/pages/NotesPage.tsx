@@ -233,7 +233,7 @@ export const NotesPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 font-bold">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600 dark:bg-white/10 dark:text-white font-bold">
               <FileText className="h-5 w-5" />
             </div>
             <div>
@@ -253,7 +253,7 @@ export const NotesPage: React.FC = () => {
             onClick={handleOpenCreateModal}
             variant="default"
             size="sm"
-            className="h-9 gap-1.5 text-xs shadow-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+            className="h-9 gap-1.5 text-xs shadow-xs font-semibold"
           >
             <Plus className="h-4 w-4" />
             <span>Create New Note</span>
@@ -263,23 +263,23 @@ export const NotesPage: React.FC = () => {
 
       {/* Quick Metrics Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="p-3.5 rounded-xl border border-border/70 bg-card shadow-xs">
+        <div className="p-3.5 rounded-xl glass-thin shadow-xs">
           <span className="text-[11px] text-muted-foreground font-medium block">All Documents</span>
           <span className="text-2xl font-bold font-mono text-foreground mt-0.5 block">{counts.total}</span>
         </div>
-        <div className="p-3.5 rounded-xl border border-purple-200/70 dark:border-purple-900/40 bg-purple-50/40 dark:bg-purple-950/20 shadow-xs">
+        <div className="p-3.5 rounded-xl glass-thin border-purple-200/70 dark:border-white/15 bg-purple-50/40 dark:bg-white/[0.03] shadow-xs">
           <span className="text-[11px] text-purple-700 dark:text-purple-300 font-medium block">General Notes</span>
           <span className="text-2xl font-bold font-mono text-purple-700 dark:text-purple-300 mt-0.5 block">{counts.general}</span>
         </div>
-        <div className="p-3.5 rounded-xl border border-border/70 bg-card shadow-xs">
+        <div className="p-3.5 rounded-xl glass-thin shadow-xs">
           <span className="text-[11px] text-muted-foreground font-medium block">Solved Q&As</span>
-          <span className="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400 mt-0.5 block">{counts.qa}</span>
+          <span className="text-2xl font-bold font-mono text-blue-600 dark:text-white mt-0.5 block">{counts.qa}</span>
         </div>
-        <div className="p-3.5 rounded-xl border border-border/70 bg-card shadow-xs">
+        <div className="p-3.5 rounded-xl glass-thin shadow-xs">
           <span className="text-[11px] text-muted-foreground font-medium block">Concept Notes</span>
           <span className="text-2xl font-bold font-mono text-foreground mt-0.5 block">{counts.concepts}</span>
         </div>
-        <div className="p-3.5 rounded-xl border border-border/70 bg-card shadow-xs">
+        <div className="p-3.5 rounded-xl glass-thin shadow-xs">
           <span className="text-[11px] text-muted-foreground font-medium block">Quick Ref Matrices</span>
           <span className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 block">{counts.quickRef}</span>
         </div>
@@ -316,7 +316,7 @@ export const NotesPage: React.FC = () => {
                 className={cn(
                   'px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer',
                   sectionFilter === sec
-                    ? 'bg-blue-600 text-white shadow-xs'
+                    ? 'bg-blue-600 text-white dark:bg-white/15 dark:text-white dark:border dark:border-white/25 shadow-xs'
                     : 'text-muted-foreground hover:text-foreground hover:bg-background/80'
                 )}
               >
@@ -336,7 +336,7 @@ export const NotesPage: React.FC = () => {
               className={cn(
                 'px-2.5 py-1 rounded-md text-xs font-medium border transition-colors',
                 typeFilter === t
-                  ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 font-semibold'
+                  ? 'border-blue-600 bg-blue-50 text-blue-700 dark:border-white/30 dark:bg-white/15 dark:text-white font-semibold'
                   : 'border-border/60 hover:bg-muted/60 text-muted-foreground'
               )}
             >
@@ -389,7 +389,7 @@ export const NotesPage: React.FC = () => {
           <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1 mb-4">
             No documents match the current filter selection. Create your first note or link a Google Doc to build your CAT knowledge base!
           </p>
-          <Button onClick={handleOpenCreateModal} variant="default" size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+          <Button onClick={handleOpenCreateModal} variant="default" size="sm">
             <Plus className="h-4 w-4 mr-1.5" />
             Create New Note
           </Button>
@@ -402,7 +402,7 @@ export const NotesPage: React.FC = () => {
                 key={note.id}
                 className={cn(
                   'flex flex-col glass-thick rounded-2xl overflow-hidden cursor-pointer group transition-all duration-200 hover:-translate-y-1 hover:shadow-xl border',
-                  note.isPinned && 'ring-2 ring-blue-500/50'
+                  note.isPinned && 'ring-2 ring-blue-500/50 dark:ring-white/30'
                 )}
                 onClick={() => handleReadNote(note)}
               >
@@ -435,7 +435,7 @@ export const NotesPage: React.FC = () => {
                       )}
 
                       {note.isPinned && (
-                        <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-0.5">
+                        <span className="text-[10px] font-semibold text-blue-600 dark:text-zinc-200 flex items-center gap-0.5">
                           <Pin className="h-3 w-3 fill-current rotate-45" /> Pinned
                         </span>
                       )}
@@ -443,7 +443,7 @@ export const NotesPage: React.FC = () => {
 
                     {/* Google Docs Tag */}
                     <div
-                      className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 group-hover:bg-blue-600 group-hover:text-white transition-colors"
+                      className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-blue-600 bg-blue-50 dark:bg-white/[0.07] dark:text-zinc-200 border border-blue-200 dark:border-white/15 group-hover:bg-blue-600 dark:group-hover:bg-white/15 group-hover:text-white transition-colors"
                       title="Open directly in Google Docs"
                     >
                       <FolderSync className="h-3 w-3" />
@@ -452,7 +452,7 @@ export const NotesPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <CardTitle className="text-sm font-bold text-foreground leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors pt-1">
+                  <CardTitle className="text-sm font-bold text-foreground leading-snug line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-white transition-colors pt-1">
                     {note.title}
                   </CardTitle>
 
@@ -473,7 +473,7 @@ export const NotesPage: React.FC = () => {
                     </div>
                   ) : (
                     <div className="text-[11px] text-muted-foreground italic flex items-center gap-1">
-                      <LinkIcon className="h-3 w-3 text-blue-500" />
+                      <LinkIcon className="h-3 w-3 text-blue-500 dark:text-zinc-300" />
                       <span>Drafted directly in Google Docs. Click to read.</span>
                     </div>
                   )}
@@ -488,7 +488,7 @@ export const NotesPage: React.FC = () => {
                     variant="ghost"
                     size="sm"
                     onClick={() => handleReadNote(note)}
-                    className="h-7 px-2 text-xs text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 font-semibold gap-1"
+                    className="h-7 px-2 text-xs text-blue-600 dark:text-zinc-200 hover:bg-blue-50 dark:hover:bg-white/10 font-semibold gap-1"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     <span>Open in Google Docs</span>
@@ -528,7 +528,7 @@ export const NotesPage: React.FC = () => {
         <DialogContent className="max-w-lg p-6">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+              <div className="h-8 w-8 rounded-lg bg-blue-600 dark:bg-white/15 text-white flex items-center justify-center">
                 <FileText className="h-4 w-4" />
               </div>
               <DialogTitle className="text-base font-bold text-foreground">
@@ -652,9 +652,9 @@ export const NotesPage: React.FC = () => {
             </div>
 
             {/* 4. Draft in Google Docs Shortcut Banner */}
-            <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 flex items-center justify-between gap-3">
+            <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-white/[0.05] border border-blue-200 dark:border-white/15 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <FolderCheck className="h-4 w-4 text-blue-600 shrink-0" />
+                <FolderCheck className="h-4 w-4 text-blue-600 dark:text-zinc-200 shrink-0" />
                 <div className="text-[11px]">
                   <span className="font-bold text-foreground block">Draft in Google Docs</span>
                   <span className="text-muted-foreground text-[10px]">Opens a new Google Doc in a new tab to write and format</span>
@@ -665,7 +665,7 @@ export const NotesPage: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleDraftInGoogleDocs}
-                className="h-7 text-xs bg-white dark:bg-slate-900 border-blue-300 dark:border-blue-700 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 shrink-0 font-semibold gap-1"
+                className="h-7 text-xs bg-white dark:bg-white/[0.08] border-blue-300 dark:border-white/20 text-blue-600 dark:text-white hover:bg-blue-50 dark:hover:bg-white/15 shrink-0 font-semibold gap-1"
               >
                 <span>Open Google Docs</span>
                 <ExternalLink className="h-3 w-3" />
@@ -711,7 +711,7 @@ export const NotesPage: React.FC = () => {
                 className="h-3.5 w-3.5 rounded border-border text-blue-600 focus:ring-blue-500 cursor-pointer"
               />
               <label htmlFor="pinNoteCheck" className="text-xs text-foreground font-medium cursor-pointer flex items-center gap-1">
-                <Pin className="h-3 w-3 text-blue-600" />
+                <Pin className="h-3 w-3 text-blue-600 dark:text-zinc-200" />
                 Pin this note to the top of your dashboard
               </label>
             </div>
@@ -730,7 +730,7 @@ export const NotesPage: React.FC = () => {
                 type="submit"
                 variant="default"
                 size="sm"
-                className="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-1.5 shadow-xs"
+                className="text-xs font-semibold gap-1.5 shadow-xs"
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>Save Note</span>

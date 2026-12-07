@@ -21,7 +21,7 @@ export const VocabQuiz: React.FC<VocabQuizProps> = ({
 
   if (!questions || questions.length === 0) {
     return (
-      <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121826] p-8 text-center max-w-lg mx-auto shadow-sm">
+      <div className="rounded-3xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 p-8 text-center max-w-lg mx-auto shadow-sm">
         <HelpCircle className="h-10 w-10 text-slate-400 mx-auto mb-3" />
         <h3 className="text-base font-bold text-slate-900 dark:text-white">
           No Daily Session Active
@@ -65,7 +65,7 @@ export const VocabQuiz: React.FC<VocabQuizProps> = ({
     const percentage = Math.round((finalScore / questions.length) * 100);
 
     return (
-      <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826] p-8 text-center max-w-lg mx-auto shadow-lg space-y-5">
+      <div className="rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 p-8 text-center max-w-lg mx-auto shadow-lg space-y-5">
         <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-blue-500/15 text-blue-600 dark:text-blue-400 mx-auto">
           <Award className="h-8 w-8" />
         </div>
@@ -108,7 +108,7 @@ export const VocabQuiz: React.FC<VocabQuizProps> = ({
   }
 
   return (
-    <div className="max-w-xl mx-auto rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#121826] p-6 sm:p-8 shadow-md space-y-6">
+    <div className="max-w-xl mx-auto rounded-3xl border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 p-6 sm:p-8 shadow-md space-y-6">
       {/* Top Header & Progress */}
       <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
         <div className="flex items-center gap-2">

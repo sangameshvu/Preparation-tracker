@@ -6,39 +6,39 @@
 :root {
   /* Ambient canvas base */
   --ambient-bg-light: #F3F5FB;
-  --ambient-bg-dark: #0B0F19;
+  --ambient-bg-dark: #000000;
 
   /* Specular edges */
   --glass-border-light: rgba(255, 255, 255, 0.65);
-  --glass-border-dark: rgba(255, 255, 255, 0.12);
+  --glass-border-dark: rgba(255, 255, 255, 0.13);
 
   --glass-specular-top-light: rgba(255, 255, 255, 0.75);
   --glass-specular-bottom-light: rgba(255, 255, 255, 0.18);
   --glass-shadow-light: 0 8px 32px 0 rgba(31, 38, 80, 0.08);
 
-  --glass-specular-top-dark: rgba(255, 255, 255, 0.18);
-  --glass-specular-bottom-dark: rgba(255, 255, 255, 0.04);
-  --glass-shadow-dark: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+  --glass-specular-top-dark: rgba(255, 255, 255, 0.22);
+  --glass-specular-bottom-dark: rgba(255, 255, 255, 0.05);
+  --glass-shadow-dark: 0 8px 32px 0 rgba(0, 0, 0, 0.80);
 
   /* Tier 1: Glass Thin */
   --glass-thin-bg-light: rgba(255, 255, 255, 0.38);
-  --glass-thin-bg-dark: rgba(24, 32, 50, 0.40);
+  --glass-thin-bg-dark: rgba(22, 22, 22, 0.48);
   --glass-thin-blur: 12px;
   --glass-thin-saturate: 160%;
 
   /* Tier 2: Glass Regular */
   --glass-regular-bg-light: rgba(255, 255, 255, 0.58);
-  --glass-regular-bg-dark: rgba(18, 24, 38, 0.55);
+  --glass-regular-bg-dark: rgba(12, 12, 12, 0.66);
   --glass-regular-blur: 20px;
   --glass-regular-saturate: 180%;
 
   /* Tier 3: Glass Thick */
   --glass-thick-bg-light: rgba(255, 255, 255, 0.80);
-  --glass-thick-bg-dark: rgba(14, 19, 31, 0.82);
+  --glass-thick-bg-dark: rgba(8, 8, 8, 0.85);
   --glass-thick-blur: 28px;
   --glass-thick-saturate: 180%;
 
-  /* Tier 4: Glass Tint (Brand Blue) */
+  /* Tier 4: Glass Tint (Light Mode Brand Blue; Dark Mode Obsidian Smoked Chrome via .dark .glass-tint) */
   --glass-tint-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.78), rgba(96, 165, 250, 0.62));
   --glass-tint-blur: 16px;
   --glass-tint-saturate: 180%;
@@ -159,25 +159,25 @@ html[data-glass="off"] .ambient-blob-container {
   filter: blur(60px);
 }
 
-/* Dark Mode Luminous Blobs: blue #2563EB, violet #7C3AED, teal #0D9488 at 25-35% */
+/* Dark Mode Achromatic Specular Blobs: subtle monochrome silver/graphite glow on #000000 (zero blue cast) */
 .dark .blob-1 {
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.32) 0%, rgba(37, 99, 235, 0) 70%);
-  filter: blur(75px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 70%);
+  filter: blur(80px);
 }
 
 .dark .blob-2 {
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.30) 0%, rgba(124, 58, 237, 0) 70%);
-  filter: blur(80px);
+  background: radial-gradient(circle, rgba(212, 212, 216, 0.042) 0%, rgba(212, 212, 216, 0) 70%);
+  filter: blur(85px);
 }
 
 .dark .blob-3 {
-  background: radial-gradient(circle, rgba(13, 148, 136, 0.28) 0%, rgba(13, 148, 136, 0) 70%);
-  filter: blur(80px);
+  background: radial-gradient(circle, rgba(161, 161, 170, 0.032) 0%, rgba(161, 161, 170, 0) 70%);
+  filter: blur(85px);
 }
 
 .dark .blob-4 {
-  background: radial-gradient(circle, rgba(67, 56, 202, 0.25) 0%, rgba(67, 56, 202, 0) 70%);
-  filter: blur(75px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 70%);
+  filter: blur(80px);
 }
 
 /* ========================================================================= */
@@ -298,11 +298,12 @@ html[data-glass="off"] .ambient-blob-container {
 }
 
 .dark .glass-tint {
-  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, rgba(64, 64, 68, 0.82), rgba(26, 26, 28, 0.72));
+  border-color: rgba(255, 255, 255, 0.28);
   box-shadow: 
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25),
-    0 8px 28px -4px rgba(37, 99, 235, 0.50);
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.45),
+    0 8px 28px -4px rgba(0, 0, 0, 0.80);
 }
 
 /* Glass Checkbox & Switch state styles */
@@ -315,6 +316,15 @@ html[data-glass="off"] .ambient-blob-container {
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45), 0 2px 8px rgba(37, 99, 235, 0.4) !important;
 }
 
+.dark .glass-checkbox[data-state="checked"],
+.dark [data-state="checked"].glass-checkbox {
+  background: linear-gradient(135deg, rgba(82, 82, 86, 0.92), rgba(46, 46, 50, 0.88)) !important;
+  background-color: #3F3F46 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45), 0 2px 8px rgba(0, 0, 0, 0.65) !important;
+}
+
 .glass-checkbox[data-state="unchecked"],
 [data-state="unchecked"].glass-checkbox {
   background-color: rgba(255, 255, 255, 0.5) !important;
@@ -324,7 +334,7 @@ html[data-glass="off"] .ambient-blob-container {
 .dark .glass-checkbox[data-state="unchecked"],
 .dark [data-state="unchecked"].glass-checkbox {
   background-color: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
 }
 
 .glass-switch[data-state="checked"],
@@ -335,6 +345,14 @@ html[data-glass="off"] .ambient-blob-container {
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45), 0 2px 8px rgba(37, 99, 235, 0.4) !important;
 }
 
+.dark .glass-switch[data-state="checked"],
+.dark [data-state="checked"].glass-switch {
+  background: linear-gradient(135deg, rgba(110, 110, 118, 0.90), rgba(64, 64, 70, 0.85)) !important;
+  background-color: #52525B !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45), 0 2px 8px rgba(0, 0, 0, 0.65) !important;
+}
+
 .glass-switch[data-state="unchecked"],
 [data-state="unchecked"].glass-switch {
   background-color: rgba(203, 213, 225, 0.7) !important;
@@ -343,7 +361,7 @@ html[data-glass="off"] .ambient-blob-container {
 
 .dark .glass-switch[data-state="unchecked"],
 .dark [data-state="unchecked"].glass-switch {
-  background-color: rgba(30, 41, 59, 0.8) !important;
+  background-color: rgba(38, 38, 38, 0.85) !important;
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
@@ -382,15 +400,15 @@ html[data-glass="off"] .ambient-blob-container {
 html[data-glass="reduced"] {
   --glass-thin-blur: 4px;
   --glass-thin-bg-light: rgba(255, 255, 255, 0.65);
-  --glass-thin-bg-dark: rgba(24, 32, 50, 0.70);
+  --glass-thin-bg-dark: rgba(22, 22, 22, 0.74);
 
   --glass-regular-blur: 8px;
   --glass-regular-bg-light: rgba(255, 255, 255, 0.82);
-  --glass-regular-bg-dark: rgba(18, 24, 38, 0.80);
+  --glass-regular-bg-dark: rgba(12, 12, 12, 0.84);
 
   --glass-thick-blur: 8px;
   --glass-thick-bg-light: rgba(255, 255, 255, 0.92);
-  --glass-thick-bg-dark: rgba(14, 19, 31, 0.92);
+  --glass-thick-bg-dark: rgba(8, 8, 8, 0.94);
 
   --glass-tint-blur: 6px;
 }
@@ -406,15 +424,19 @@ html[data-glass="off"] .glass-tint {
 
 html[data-glass="off"] {
   --glass-thin-bg-light: #FFFFFF;
-  --glass-thin-bg-dark: #1E2738;
+  --glass-thin-bg-dark: #141414;
 
   --glass-regular-bg-light: #FFFFFF;
-  --glass-regular-bg-dark: #121826;
+  --glass-regular-bg-dark: #0C0C0C;
 
   --glass-thick-bg-light: #FFFFFF;
-  --glass-thick-bg-dark: #0E131F;
+  --glass-thick-bg-dark: #080808;
 
   --glass-tint-bg: #2563EB;
+}
+
+html.dark[data-glass="off"] .glass-tint {
+  background: #242426 !important;
 }
 
 /* ========================================================================= */
@@ -434,22 +456,25 @@ html[data-glass="off"] {
     background-color: rgba(255, 255, 255, 0.94) !important;
   }
   .dark .glass-thin {
-    background-color: rgba(24, 32, 50, 0.94) !important;
+    background-color: rgba(22, 22, 22, 0.94) !important;
   }
   .glass-regular {
     background-color: rgba(255, 255, 255, 0.96) !important;
   }
   .dark .glass-regular {
-    background-color: rgba(18, 24, 38, 0.96) !important;
+    background-color: rgba(12, 12, 12, 0.96) !important;
   }
   .glass-thick {
     background-color: rgba(255, 255, 255, 0.98) !important;
   }
   .dark .glass-thick {
-    background-color: rgba(14, 19, 31, 0.98) !important;
+    background-color: rgba(8, 8, 8, 0.98) !important;
   }
   .glass-tint {
     background: #2563EB !important;
+  }
+  .dark .glass-tint {
+    background: #242426 !important;
   }
 }
 
@@ -467,7 +492,7 @@ html[data-glass="off"] {
     border-color: rgba(0, 0, 0, 0.25) !important;
   }
   .dark .glass-thin {
-    background-color: rgba(24, 32, 50, 0.95) !important;
+    background-color: rgba(22, 22, 22, 0.95) !important;
     border-color: rgba(255, 255, 255, 0.3) !important;
   }
   .glass-regular {
@@ -475,7 +500,7 @@ html[data-glass="off"] {
     border-color: rgba(0, 0, 0, 0.35) !important;
   }
   .dark .glass-regular {
-    background-color: rgba(18, 24, 38, 0.98) !important;
+    background-color: rgba(12, 12, 12, 0.98) !important;
     border-color: rgba(255, 255, 255, 0.4) !important;
   }
   .glass-thick {
@@ -483,7 +508,7 @@ html[data-glass="off"] {
     border-color: rgba(0, 0, 0, 0.4) !important;
   }
   .dark .glass-thick {
-    background-color: #0E131F !important;
+    background-color: #080808 !important;
     border-color: rgba(255, 255, 255, 0.45) !important;
   }
 }
@@ -510,7 +535,7 @@ html[data-glass="off"] {
   background: #FFFFFF !important;
 }
 .dark[data-glass="off"] [data-sonner-toaster] [data-sonner-toast] {
-  background: #121826 !important;
+  background: #0C0C0C !important;
 }
 
 /* Glass Destructive (Rose/Red tinted glass) */

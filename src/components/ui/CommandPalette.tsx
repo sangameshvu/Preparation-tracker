@@ -71,7 +71,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 className="flex h-6 w-full rounded-md bg-transparent text-sm outline-hidden placeholder:text-muted-foreground text-foreground"
                 autoFocus
               />
-              <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-md border border-border bg-slate-100 dark:bg-slate-800 px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+              <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-md border border-border bg-slate-100 dark:bg-white/10 px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
                 ESC
               </kbd>
             </div>
@@ -90,7 +90,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 {onOpenCoach && (
                   <Command.Item
                     onSelect={() => runCommand(onOpenCoach)}
-                    className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-blue-950/40 dark:data-[selected=true]:text-blue-300 transition-colors"
+                    className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-white/10 dark:data-[selected=true]:text-white transition-colors"
                   >
                     <Bot className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     <span>Ask AI Study Coach</span>
@@ -103,7 +103,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 {onOpenQuickAdd && (
                   <Command.Item
                     onSelect={() => runCommand(onOpenQuickAdd)}
-                    className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-blue-950/40 dark:data-[selected=true]:text-blue-300 transition-colors"
+                    className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-white/10 dark:data-[selected=true]:text-white transition-colors"
                   >
                     <Plus className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     <span>Quick Add (Task, Mistake, Mock, Note)</span>
@@ -112,7 +112,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(openTimerModal)}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-blue-950/40 dark:data-[selected=true]:text-blue-300 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-white/10 dark:data-[selected=true]:text-white transition-colors"
                 >
                   <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Open Study Focus Timer</span>
@@ -123,7 +123,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(() => togglePip())}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-blue-950/40 dark:data-[selected=true]:text-blue-300 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-white/10 dark:data-[selected=true]:text-white transition-colors"
                 >
                   <ExternalLink className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                   <span>Launch Timer in Picture-in-Picture (Float Over Other Websites)</span>
@@ -136,7 +136,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   onSelect={() =>
                     runCommand(() => window.open('https://docs.google.com/document/create', '_blank'))
                   }
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-blue-950/40 dark:data-[selected=true]:text-blue-300 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700 dark:data-[selected=true]:bg-white/10 dark:data-[selected=true]:text-white transition-colors"
                 >
                   <ExternalLink className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                   <span>Draft New Note in Google Docs</span>
@@ -150,7 +150,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               >
                 <Command.Item
                   onSelect={() => runCommand(() => navigate('/'))}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   <Calendar className="h-4 w-4 text-muted-foreground" />
                   <span>Dashboard</span>
@@ -158,7 +158,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(() => navigate('/plan'))}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   <Layers className="h-4 w-4 text-muted-foreground" />
                   <span>Plan (Weekly Roadmap & Topics)</span>
@@ -166,7 +166,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(() => navigate('/practice'))}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   <Target className="h-4 w-4 text-muted-foreground" />
                   <span>Practice (Topic Practice, Mocks & Mistakes)</span>
@@ -174,7 +174,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(() => navigate('/insights'))}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   <BarChart3 className="h-4 w-4 text-muted-foreground" />
                   <span>Insights (Analytics & Study History)</span>
@@ -182,7 +182,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(() => navigate('/notes'))}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   <FileText className="h-4 w-4 text-muted-foreground" />
                   <span>Notes (Study Notes & Sticky Board)</span>
@@ -190,7 +190,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(() => navigate('/guide'))}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   <BookOpen className="h-4 w-4 text-muted-foreground" />
                   <span>Library: Preparation Guide</span>
@@ -198,7 +198,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(() => navigate('/resources'))}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   <Sparkles className="h-4 w-4 text-muted-foreground" />
                   <span>Library: Free Resources</span>
@@ -206,7 +206,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(() => navigate('/routines'))}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   <Clock className="h-4 w-4 text-muted-foreground" />
                   <span>Library: Daily Routines</span>
@@ -214,7 +214,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 <Command.Item
                   onSelect={() => runCommand(() => navigate('/settings'))}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   <Settings className="h-4 w-4 text-muted-foreground" />
                   <span>Settings & Preferences</span>
@@ -228,7 +228,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               >
                 <Command.Item
                   onSelect={() => runCommand(toggleTheme)}
-                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800 transition-colors"
+                  className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground outline-hidden data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/10 transition-colors"
                 >
                   {theme === 'dark' ? (
                     <Sun className="h-4 w-4 text-amber-500" />
@@ -241,19 +241,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             </Command.List>
 
             {/* Footer with Keyboard Hints */}
-            <div className="flex items-center justify-between border-t border-border/70 px-4 py-2 bg-slate-50/50 dark:bg-slate-900/40 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between border-t border-border/70 px-4 py-2 bg-slate-50/50 dark:bg-black/40 text-[11px] text-muted-foreground">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <kbd className="rounded border border-border bg-slate-100 dark:bg-slate-800 px-1 py-0.5 font-mono text-[9px]">
+                  <kbd className="rounded border border-border bg-slate-100 dark:bg-white/10 px-1 py-0.5 font-mono text-[9px]">
                     ↑
                   </kbd>
-                  <kbd className="rounded border border-border bg-slate-100 dark:bg-slate-800 px-1 py-0.5 font-mono text-[9px]">
+                  <kbd className="rounded border border-border bg-slate-100 dark:bg-white/10 px-1 py-0.5 font-mono text-[9px]">
                     ↓
                   </kbd>{' '}
                   Navigate
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="rounded border border-border bg-slate-100 dark:bg-slate-800 px-1 py-0.5 font-mono text-[9px]">
+                  <kbd className="rounded border border-border bg-slate-100 dark:bg-white/10 px-1 py-0.5 font-mono text-[9px]">
                     ↵
                   </kbd>{' '}
                   Select

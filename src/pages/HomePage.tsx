@@ -225,9 +225,9 @@ export const HomePage: React.FC = () => {
               <span className="text-4xl sm:text-5xl font-black tracking-tight font-mono text-white">
                 {stats.daysRemaining}
               </span>
-              <span className="text-base sm:text-lg font-medium text-blue-100">days to CAT 2027</span>
+              <span className="text-base sm:text-lg font-medium text-blue-100 dark:text-zinc-300">days to CAT 2027</span>
             </div>
-            <p className="text-xs sm:text-sm text-blue-100/80 mt-1 max-w-md leading-relaxed">
+            <p className="text-xs sm:text-sm text-blue-100/80 dark:text-zinc-400 mt-1 max-w-md leading-relaxed">
               Consistency is the key to 99+ percentile. Maintain deliberate practice and review your error log.
             </p>
           </div>
@@ -263,31 +263,31 @@ export const HomePage: React.FC = () => {
             className="card-stat-topics rounded-3xl p-5 cursor-pointer hover:shadow-xs transition-all flex flex-col justify-between min-h-[96px]"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+              <span className="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-zinc-300">
                 Topics Mastered
               </span>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 tabular-nums">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-white/10 text-blue-800 dark:text-white tabular-nums">
                 {stats.overallCompletionPct}%
               </span>
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-black font-mono tracking-tight text-blue-950 dark:text-blue-100">
+              <span className="text-2xl font-black font-mono tracking-tight text-blue-950 dark:text-white">
                 {stats.completedTopics}
               </span>
-              <span className="text-xs text-blue-800/80 dark:text-blue-300 font-medium">of 53 Topics complete</span>
+              <span className="text-xs text-blue-800/80 dark:text-zinc-400 font-medium">of 53 Topics complete</span>
             </div>
           </div>
 
-          {/* Tile 2: Mocks Completed (Neutral Slate Tint, never green) */}
+          {/* Tile 2: Mocks Completed (Neutral Tint, never green) */}
           <div
             onClick={() => navigate('/practice?tab=mocks')}
             className="card-stat-mocks rounded-3xl p-5 cursor-pointer hover:shadow-xs transition-all flex flex-col justify-between min-h-[96px]"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
                 Mocks Taken
               </span>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-zinc-300">
                 {stats.totalMocksAttempted > 0 ? `Avg: ${stats.averageMockScore?.toFixed(1) || '–'}` : 'No Mocks'}
               </span>
             </div>
@@ -328,7 +328,7 @@ export const HomePage: React.FC = () => {
 
       {/* 2.5 STREAK SAVER / YESTERDAY RECOVERY BANNER */}
       {!aeonHabit.isYesterdayDone ? (
-        <div className="rounded-3xl border border-amber-300/80 dark:border-amber-700/70 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/50 dark:from-amber-950/40 dark:via-orange-950/30 dark:to-slate-900/60 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+        <div className="rounded-3xl border border-amber-300/80 dark:border-amber-700/70 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/50 dark:from-amber-950/40 dark:via-orange-950/25 dark:to-black/60 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
           <div className="flex items-start sm:items-center gap-3.5">
             <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-xs">
               <Flame className="h-6 w-6 fill-white animate-pulse" />
@@ -708,7 +708,7 @@ export const HomePage: React.FC = () => {
                         <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme === 'dark' ? '#1E2638' : '#E8EBF3'} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme === 'dark' ? '#222222' : '#E8EBF3'} />
                     <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94A3B8' }} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94A3B8' }} domain={[0, 6]} />
                     <Tooltip

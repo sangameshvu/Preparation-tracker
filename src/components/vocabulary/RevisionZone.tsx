@@ -66,7 +66,7 @@ export const RevisionZone: React.FC<RevisionZoneProps> = ({
           className={`p-4 rounded-3xl border transition-all cursor-pointer ${
             activeFilter === 'due'
               ? 'border-amber-500 bg-amber-50/60 dark:bg-amber-950/40'
-              : 'border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826]'
+              : 'border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -86,7 +86,7 @@ export const RevisionZone: React.FC<RevisionZoneProps> = ({
           className={`p-4 rounded-3xl border transition-all cursor-pointer ${
             activeFilter === 'struggled'
               ? 'border-rose-500 bg-rose-50/60 dark:bg-rose-950/40'
-              : 'border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826]'
+              : 'border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -106,7 +106,7 @@ export const RevisionZone: React.FC<RevisionZoneProps> = ({
           className={`p-4 rounded-3xl border transition-all cursor-pointer ${
             activeFilter === 'mastered'
               ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40'
-              : 'border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826]'
+              : 'border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -126,7 +126,7 @@ export const RevisionZone: React.FC<RevisionZoneProps> = ({
           className={`p-4 rounded-3xl border transition-all cursor-pointer ${
             activeFilter === 'all'
               ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40'
-              : 'border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826]'
+              : 'border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -143,7 +143,7 @@ export const RevisionZone: React.FC<RevisionZoneProps> = ({
       </div>
 
       {/* Cards List */}
-      <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826] p-6 shadow-sm space-y-4">
+      <div className="rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
             {activeFilter === 'due'

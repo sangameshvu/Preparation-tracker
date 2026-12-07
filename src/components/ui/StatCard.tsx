@@ -30,19 +30,19 @@ export const StatCard: React.FC<StatCardProps> = ({
   className
 }) => {
   const badgeClasses = {
-    default: 'glass-thin text-slate-700 dark:text-slate-300',
+    default: 'glass-thin text-slate-700 dark:text-zinc-300',
     success: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30',
     warning: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30',
     destructive: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30',
-    info: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+    info: 'bg-blue-500/15 text-blue-700 dark:bg-white/10 dark:text-zinc-200 border border-blue-500/30 dark:border-white/15'
   };
 
   const tintOverlays = {
-    quant: 'bg-blue-500/8 dark:bg-blue-500/12 border-blue-500/30 hover:border-blue-500/50',
+    quant: 'bg-blue-500/8 dark:bg-white/[0.04] border-blue-500/30 dark:border-white/15 hover:border-blue-500/50 dark:hover:border-white/25',
     dilr: 'bg-teal-500/8 dark:bg-teal-500/12 border-teal-500/30 hover:border-teal-500/50',
     varc: 'bg-amber-500/8 dark:bg-amber-500/12 border-amber-500/30 hover:border-amber-500/50',
     rose: 'bg-rose-500/8 dark:bg-rose-500/12 border-rose-500/30 hover:border-rose-500/50',
-    slate: 'bg-slate-500/8 dark:bg-slate-500/12 border-slate-500/30 hover:border-slate-500/50',
+    slate: 'bg-slate-500/8 dark:bg-white/[0.03] border-slate-500/30 dark:border-white/15 hover:border-slate-500/50 dark:hover:border-white/25',
     neutral: ''
   };
 
@@ -59,7 +59,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-semibold text-muted-foreground tracking-normal">{title}</span>
         {icon && (
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl glass-subtier text-slate-700 dark:text-slate-200 transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl glass-subtier text-slate-700 dark:text-zinc-200 transition-colors group-hover:text-blue-600 dark:group-hover:text-white">
             {icon}
           </div>
         )}

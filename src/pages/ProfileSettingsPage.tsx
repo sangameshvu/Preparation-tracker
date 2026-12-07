@@ -400,7 +400,7 @@ export const ProfileSettingsPage: React.FC = () => {
                   Color Theme
                 </span>
                 <span className="text-[11px] text-slate-600 dark:text-slate-400">
-                  Currently using {theme === 'dark' ? 'Dark Mode (#0B0F19)' : 'Light Mode (#F3F5FB pale canvas)'}
+                  Currently using {theme === 'dark' ? 'Black Liquid Glass (#000000)' : 'Light Mode (#F3F5FB pale canvas)'}
                 </span>
               </div>
               <Button

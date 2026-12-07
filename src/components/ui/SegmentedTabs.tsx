@@ -67,7 +67,7 @@ export const SegmentedTabs: React.FC<SegmentedTabsProps> = ({
             )}
           >
             {option.icon && (
-              <span className={cn('shrink-0', isActive ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground')}>
+              <span className={cn('shrink-0', isActive ? 'text-blue-600 dark:text-white' : 'text-muted-foreground')}>
                 {option.icon}
               </span>
             )}
@@ -77,8 +77,8 @@ export const SegmentedTabs: React.FC<SegmentedTabsProps> = ({
                 className={cn(
                   'ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums',
                   isActive
-                    ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200'
-                    : 'bg-slate-300/60 dark:bg-slate-700 text-muted-foreground'
+                    ? 'bg-blue-100 text-blue-800 dark:bg-white/20 dark:text-white'
+                    : 'bg-slate-300/60 dark:bg-white/10 text-muted-foreground'
                 )}
               >
                 {option.badge}

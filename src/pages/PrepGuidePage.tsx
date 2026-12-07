@@ -83,7 +83,7 @@ export const PrepGuidePage: React.FC = () => {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Sticky Table of Contents Sidebar */}
         <div className="hidden lg:block lg:col-span-3">
-          <div className="sticky top-20 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#121826]">
+          <div className="sticky top-20 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/15 dark:bg-[#0A0A0A]/90 glass-regular">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-3 flex items-center gap-2">
               <ListOrdered className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
               Table of Contents
@@ -113,7 +113,7 @@ export const PrepGuidePage: React.FC = () => {
             <div
               key={sec.id}
               id={sec.id}
-              className="scroll-mt-24 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition-colors dark:border-slate-800 dark:bg-[#121826]"
+              className="scroll-mt-24 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition-colors dark:border-white/15 dark:bg-[#0A0A0A]/90 glass-regular"
             >
               <div className="flex flex-row items-center justify-between border-b border-slate-100 pb-4 mb-4 dark:border-slate-800">
                 <div>
@@ -146,7 +146,7 @@ export const PrepGuidePage: React.FC = () => {
 
       {/* Edit Section Modal */}
       <Dialog open={Boolean(editingSection)} onOpenChange={(open) => !open && setEditingSection(null)}>
-        <DialogContent className="sm:max-w-2xl rounded-3xl border-slate-200 bg-white dark:border-slate-800 dark:bg-[#121826]">
+        <DialogContent className="sm:max-w-2xl rounded-3xl border-slate-200 bg-white dark:border-white/15 dark:bg-[#0A0A0A]/90 glass-regular">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900 dark:text-white">
               Edit Preparation Guide Section

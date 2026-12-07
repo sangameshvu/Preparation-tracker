@@ -662,20 +662,20 @@ export const WeeklyPlannerPage: React.FC = () => {
         {/* View Switcher Tabs */}
         <div className="flex items-center gap-2">
           <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as any)}>
-            <TabsList className="grid grid-cols-4 h-9 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-              <TabsTrigger value="weekly" className="text-xs gap-1.5 rounded-md data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400">
+            <TabsList className="grid grid-cols-4 h-9 bg-slate-100 dark:bg-white/[0.06] rounded-lg p-1">
+              <TabsTrigger value="weekly" className="text-xs gap-1.5 rounded-md data-[state=active]:bg-white dark:data-[state=active]:bg-white/15 data-[state=active]:text-blue-600 dark:data-[state=active]:text-white">
                 <CalendarDays className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Sprint</span>
               </TabsTrigger>
-              <TabsTrigger value="calendar" className="text-xs gap-1.5 rounded-md data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400">
+              <TabsTrigger value="calendar" className="text-xs gap-1.5 rounded-md data-[state=active]:bg-white dark:data-[state=active]:bg-white/15 data-[state=active]:text-blue-600 dark:data-[state=active]:text-white">
                 <CalendarIcon className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">7-Day Grid</span>
               </TabsTrigger>
-              <TabsTrigger value="kanban" className="text-xs gap-1.5 rounded-md data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400">
+              <TabsTrigger value="kanban" className="text-xs gap-1.5 rounded-md data-[state=active]:bg-white dark:data-[state=active]:bg-white/15 data-[state=active]:text-blue-600 dark:data-[state=active]:text-white">
                 <Columns className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Kanban</span>
               </TabsTrigger>
-              <TabsTrigger value="table" className="text-xs gap-1.5 rounded-md data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400">
+              <TabsTrigger value="table" className="text-xs gap-1.5 rounded-md data-[state=active]:bg-white dark:data-[state=active]:bg-white/15 data-[state=active]:text-blue-600 dark:data-[state=active]:text-white">
                 <List className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">52 Weeks</span>
               </TabsTrigger>
@@ -685,10 +685,10 @@ export const WeeklyPlannerPage: React.FC = () => {
       </div>
 
       {/* 2. DEDICATED TODAY'S GOALS SECTION */}
-      <Card className="rounded-2xl border border-blue-200/80 dark:border-blue-900/40 bg-gradient-to-r from-blue-50/50 via-white to-indigo-50/30 dark:from-slate-900 dark:via-card dark:to-blue-950/20 p-5 shadow-xs">
+      <Card className="rounded-2xl border border-blue-200/80 dark:border-white/15 bg-gradient-to-r from-blue-50/50 via-white to-indigo-50/30 dark:from-white/[0.04] dark:via-black/40 dark:to-white/[0.02] p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border/60">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 dark:bg-white/15 text-white shadow-xs">
               <Flame className="h-5 w-5 text-amber-300" />
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -708,19 +708,19 @@ export const WeeklyPlannerPage: React.FC = () => {
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 cursor-help inline-flex items-center gap-1 hover:bg-blue-200/80 transition-colors"
+                    className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-white/15 dark:text-zinc-200 cursor-help inline-flex items-center gap-1 hover:bg-blue-200/80 dark:hover:bg-white/20 transition-colors"
                   >
                     <span>Today: {todaySchedule.primarySubjects}</span>
                     <Info className="h-3 w-3 opacity-60" />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="max-w-xs text-xs p-2.5 leading-relaxed">
-                  <p className="font-bold mb-0.5 text-blue-600 dark:text-blue-400">{todaySchedule.subjectTitle}</p>
+                  <p className="font-bold mb-0.5 text-blue-600 dark:text-white">{todaySchedule.subjectTitle}</p>
                   <p className="text-foreground/90">{todaySchedule.description}</p>
                 </TooltipContent>
               </RadixTooltip>
               {todayGoals.length > 0 && (
-                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-zinc-300">
                   {completedGoalsCount} of {todayGoals.length} Done ({dailyGoalsPct}%)
                 </span>
               )}
@@ -1312,7 +1312,7 @@ export const WeeklyPlannerPage: React.FC = () => {
                   key={day}
                   className={cn(
                     'flex flex-col rounded-2xl glass-card p-3 shadow-xs min-h-[250px] transition-all relative group',
-                    isToday ? 'ring-2 ring-blue-500/70 bg-blue-50/20 dark:bg-blue-950/20' : ''
+                    isToday ? 'ring-2 ring-blue-500/70 bg-blue-50/20 dark:ring-white/40 dark:bg-white/[0.04]' : ''
                   )}
                 >
                   {/* Day Header */}

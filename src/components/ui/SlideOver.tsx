@@ -50,7 +50,7 @@ export const SlideOver: React.FC<SlideOverProps> = ({
           )}
         >
           {/* Mobile Sheet Grabber Handle */}
-          <div className="sm:hidden mx-auto mt-3 mb-1 h-1.5 w-12 shrink-0 rounded-full bg-slate-300/80 dark:bg-slate-600/80" />
+          <div className="sm:hidden mx-auto mt-3 mb-1 h-1.5 w-12 shrink-0 rounded-full bg-slate-300/80 dark:bg-white/25" />
 
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-5 border-b border-border/70 shrink-0">
@@ -68,7 +68,7 @@ export const SlideOver: React.FC<SlideOverProps> = ({
             </div>
             <div className="flex items-center gap-1.5">
               {headerActions}
-              <DialogPrimitive.Close className="rounded-full p-2 text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary/40 cursor-pointer">
+              <DialogPrimitive.Close className="rounded-full p-2 text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-white/10 transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary/40 cursor-pointer">
                 <X className="h-4 w-4" />
                 <span className="sr-only">Close</span>
               </DialogPrimitive.Close>
@@ -82,7 +82,7 @@ export const SlideOver: React.FC<SlideOverProps> = ({
 
           {/* Optional Footer */}
           {footer && (
-            <div className="border-t border-border/70 px-6 py-4 bg-slate-50/50 dark:bg-slate-900/40 shrink-0 sm:rounded-bl-3xl">
+            <div className="border-t border-border/70 px-6 py-4 bg-slate-50/50 dark:bg-black/40 shrink-0 sm:rounded-bl-3xl">
               {footer}
             </div>
           )}

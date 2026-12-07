@@ -56,9 +56,9 @@ const config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        'card-dark': '#121826',
-        'canvas-dark': '#0B0F19',
-        'border-dark': '#1E2638',
+        'card-dark': '#0A0A0A',
+        'canvas-dark': '#000000',
+        'border-dark': '#222222',
         sidebar: {
           DEFAULT: 'hsl(var(--sidebar-background))',
           foreground: 'hsl(var(--sidebar-foreground))',

@@ -369,7 +369,7 @@ export const VocabularyPage: React.FC = () => {
               className={`p-5 rounded-3xl border transition-all cursor-pointer ${
                 activeDeck === 'words'
                   ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30 shadow-md ring-2 ring-blue-500/20'
-                  : 'border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826] hover:border-blue-300'
+                  : 'border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 hover:border-blue-300'
               }`}
             >
               <div className="flex items-center justify-between mb-3">
@@ -422,7 +422,7 @@ export const VocabularyPage: React.FC = () => {
               className={`p-5 rounded-3xl border transition-all cursor-pointer ${
                 activeDeck === 'roots'
                   ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30 shadow-md ring-2 ring-indigo-500/20'
-                  : 'border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826] hover:border-indigo-300'
+                  : 'border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 hover:border-indigo-300'
               }`}
             >
               <div className="flex items-center justify-between mb-3">
@@ -630,7 +630,7 @@ export const VocabularyPage: React.FC = () => {
           </div>
 
           {/* Results: Words */}
-          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826] p-6 shadow-sm space-y-4">
+          <div className="rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 p-6 shadow-sm space-y-4">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Matching High-Frequency Words ({filteredSearchWords.length})
             </div>
@@ -684,7 +684,7 @@ export const VocabularyPage: React.FC = () => {
           </div>
 
           {/* Results: Roots */}
-          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826] p-6 shadow-sm space-y-4">
+          <div className="rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 p-6 shadow-sm space-y-4">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Matching Roots ({filteredSearchRoots.length})
             </div>
@@ -766,7 +766,7 @@ export const VocabularyPage: React.FC = () => {
 
           {/* Big Stat Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826]">
+            <div className="p-5 rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90">
               <span className="text-xs text-slate-400 font-bold uppercase">Total Words Learned</span>
               <div className="text-3xl font-black text-blue-600 dark:text-blue-400 mt-2">
                 {progress.totalWordsLearned}
@@ -774,7 +774,7 @@ export const VocabularyPage: React.FC = () => {
               <span className="text-xs text-slate-500 mt-1 block">out of 396 high-frequency words</span>
             </div>
 
-            <div className="p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826]">
+            <div className="p-5 rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90">
               <span className="text-xs text-slate-400 font-bold uppercase">Total Roots Learned</span>
               <div className="text-3xl font-black text-indigo-600 dark:text-indigo-400 mt-2">
                 {progress.totalRootsLearned}
@@ -782,7 +782,7 @@ export const VocabularyPage: React.FC = () => {
               <span className="text-xs text-slate-500 mt-1 block">out of 101 Greek/Latin roots</span>
             </div>
 
-            <div className="p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826]">
+            <div className="p-5 rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90">
               <span className="text-xs text-slate-400 font-bold uppercase">Mastered in SRS</span>
               <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-2">
                 {progress.spacedRepetitionCards.filter((c) => c.masteryStatus === 'mastered').length}
@@ -790,7 +790,7 @@ export const VocabularyPage: React.FC = () => {
               <span className="text-xs text-slate-500 mt-1 block">reached 30-day retention</span>
             </div>
 
-            <div className="p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826]">
+            <div className="p-5 rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90">
               <span className="text-xs text-slate-400 font-bold uppercase">Learning Streak</span>
               <div className="text-3xl font-black text-amber-500 mt-2">
                 {progress.currentStreak} days
@@ -801,7 +801,7 @@ export const VocabularyPage: React.FC = () => {
 
           {/* Difficulty Level Progression Overview */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826] space-y-3">
+            <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-slate-900 dark:text-white">
                   High-Frequency Word Progression
@@ -821,7 +821,7 @@ export const VocabularyPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#121826] space-y-3">
+            <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white dark:bg-[#0A0A0A]/90 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-slate-900 dark:text-white">
                   Root Word Progression
