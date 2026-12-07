@@ -93,6 +93,15 @@ export const WeeklyPlannerPage: React.FC = () => {
   const [selectedWeekNum, setSelectedWeekNum] = useState<number>(
     Number.isFinite(urlWeek) && urlWeek >= 1 && urlWeek <= 52 ? urlWeek : stats.currentWeek
   );
+  const prevCurrentWeekRef = useRef(stats.currentWeek);
+  useEffect(() => {
+    if (prevCurrentWeekRef.current !== stats.currentWeek) {
+      if (selectedWeekNum === prevCurrentWeekRef.current && !(Number.isFinite(urlWeek) && urlWeek >= 1 && urlWeek <= 52)) {
+        setSelectedWeekNum(stats.currentWeek);
+      }
+      prevCurrentWeekRef.current = stats.currentWeek;
+    }
+  }, [stats.currentWeek, selectedWeekNum, urlWeek]);
   const [timetableModalWeek, setTimetableModalWeek] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'weekly' | 'calendar' | 'kanban' | 'table'>('weekly');
   const [phaseFilter, setPhaseFilter] = useState<string>('all');

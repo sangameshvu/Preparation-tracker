@@ -325,12 +325,12 @@ export function ensureDefaultGoalsForDate(
   return [...migratedGoals, ...toAdd];
 }
 
-const MIGRATED_DEC1_KEY = 'cat2027_migrated_dec1_2026';
+const MIGRATED_DEC1_KEY = 'cat2027_migrated_dec1_2026_v2';
 
 function migrateLegacyPrepStart(u: UserProfile, forceCheckCloud = false): UserProfile {
   try {
     const alreadyMigrated = !forceCheckCloud && typeof localStorage !== 'undefined' && localStorage.getItem(MIGRATED_DEC1_KEY) === 'true';
-    if (!alreadyMigrated && (!u.prepStartDate || u.prepStartDate === '2026-11-16')) {
+    if (!alreadyMigrated && (!u.prepStartDate || u.prepStartDate < '2026-12-01')) {
       return { ...u, prepStartDate: '2026-12-01' };
     }
   } catch {
@@ -782,6 +782,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     return {
       vaultVersion: '2.1.0',
       migratedPrepDec2026: true,
+      migratedPrepDec2026v2: true,
       exportedAt: new Date().toISOString(),
       owner: {
         id: profile.id,
@@ -855,11 +856,22 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     try {
       if (data.profile) {
         const migratedProfile =
-          !data.migratedPrepDec2026
+          !data.migratedPrepDec2026v2
             ? migrateLegacyPrepStart(data.profile, true)
             : data.profile;
         setProfile(migratedProfile);
         data.profile = migratedProfile;
+        data.migratedPrepDec2026v2 = true;
+        // Also persist updated prepStartDate in active auth_session & registeredProfiles
+        setAuthSession((prev) => {
+          if (!prev.isAuthenticated) return prev;
+          const nextSession = { ...prev, user: migratedProfile };
+          localStorage.setItem(STORAGE_PREFIX + 'auth_session', JSON.stringify(nextSession));
+          return nextSession;
+        });
+        setRegisteredProfiles((prev) =>
+          prev.map((p) => (p.id === migratedProfile.id ? migratedProfile : p))
+        );
       }
       if (data.weeklyPlans && Array.isArray(data.weeklyPlans)) setWeeklyPlans(data.weeklyPlans);
       if (data.classTimetable && Array.isArray(data.classTimetable)) {

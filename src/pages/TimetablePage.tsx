@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { addDays, format, parseISO, isSameDay } from 'date-fns';
 import {
@@ -51,14 +51,20 @@ export const TimetablePage: React.FC = () => {
 
   const [selectedWeekNum, setSelectedWeekNum] = useState<number>(initialWeek);
   const [isWeekModalOpen, setIsWeekModalOpen] = useState<boolean>(false);
+  const prevCurrentWeekRef = useRef(stats.currentWeek);
 
-  // Sync week if URL query param updates
+  // Sync week if URL query param updates or active week recalculates on cloud sync
   useEffect(() => {
     const paramWeek = Number(searchParams.get('week'));
     if (Number.isFinite(paramWeek) && paramWeek >= 1 && paramWeek <= 52) {
       setSelectedWeekNum(paramWeek);
+    } else if (prevCurrentWeekRef.current !== stats.currentWeek) {
+      if (selectedWeekNum === prevCurrentWeekRef.current) {
+        setSelectedWeekNum(stats.currentWeek);
+      }
+      prevCurrentWeekRef.current = stats.currentWeek;
     }
-  }, [searchParams]);
+  }, [searchParams, stats.currentWeek, selectedWeekNum]);
 
   const selectedPlan = useMemo(
     () => weeklyPlans.find((w) => w.weekNumber === selectedWeekNum) || weeklyPlans[0],
@@ -174,11 +180,11 @@ export const TimetablePage: React.FC = () => {
   return (
     <div className="space-y-6 pb-12 font-sans">
       {/* 1. Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Class Timetable</h1>
-            <Badge variant="blue" className="font-mono text-xs font-semibold">
+            <Badge variant="blue" className="font-mono text-xs font-semibold shrink-0">
               Week {selectedWeekNum} • {weekClasses.length} {weekClasses.length === 1 ? 'Class' : 'Classes'}
             </Badge>
           </div>
@@ -191,9 +197,9 @@ export const TimetablePage: React.FC = () => {
         <Button
           type="button"
           onClick={() => setIsWeekModalOpen(true)}
-          className="h-9 px-4 gap-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs cursor-pointer self-start sm:self-auto"
+          className="h-9 px-4 gap-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
         >
-          <Eye className="h-4 w-4" />
+          <Eye className="h-4 w-4 shrink-0" />
           <span>Show Week {selectedWeekNum} Timetable</span>
         </Button>
       </div>
@@ -217,21 +223,20 @@ export const TimetablePage: React.FC = () => {
               <label className="text-xs font-semibold text-foreground block">
                 Day of the Week
               </label>
-              <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {TIMETABLE_DAYS.map((dayLabel, idx) => (
                   <button
                     key={dayLabel}
                     type="button"
                     onClick={() => setDayIndex(idx)}
                     className={cn(
-                      'py-2 px-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer',
+                      'py-2 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex-1 min-w-[78px] text-center whitespace-nowrap',
                       dayIndex === idx
                         ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                         : 'bg-slate-50 dark:bg-slate-900/50 text-muted-foreground border-border/70 hover:text-foreground hover:border-blue-400'
                     )}
                   >
-                    <span className="hidden sm:inline">{dayLabel}</span>
-                    <span className="sm:hidden">{dayLabel.slice(0, 3)}</span>
+                    <span>{dayLabel}</span>
                   </button>
                 ))}
               </div>
@@ -360,13 +365,13 @@ export const TimetablePage: React.FC = () => {
       </Card>
 
       {/* 3. Week Selector Bar + View Week Timetable Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border/80 bg-card shadow-xs">
-        <div className="flex items-center justify-between sm:justify-start gap-2">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border/80 bg-card shadow-xs">
+        <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
           <Button
             type="button"
             variant="outline"
             size="icon"
-            className="h-8 w-8 rounded-lg cursor-pointer"
+            className="h-8 w-8 rounded-lg cursor-pointer shrink-0"
             disabled={selectedWeekNum <= 1}
             onClick={() => setSelectedWeekNum((w) => Math.max(1, w - 1))}
             title="Previous Week"
@@ -378,7 +383,7 @@ export const TimetablePage: React.FC = () => {
             value={String(selectedWeekNum)}
             onValueChange={(val) => setSelectedWeekNum(Number(val))}
           >
-            <SelectTrigger className="h-8 text-xs font-semibold min-w-[210px] sm:w-[270px] rounded-lg">
+            <SelectTrigger className="h-8 text-xs font-semibold min-w-0 flex-1 sm:flex-initial sm:w-[250px] rounded-lg">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="max-h-72">
@@ -394,7 +399,7 @@ export const TimetablePage: React.FC = () => {
             type="button"
             variant="outline"
             size="icon"
-            className="h-8 w-8 rounded-lg cursor-pointer"
+            className="h-8 w-8 rounded-lg cursor-pointer shrink-0"
             disabled={selectedWeekNum >= 52}
             onClick={() => setSelectedWeekNum((w) => Math.min(52, w + 1))}
             title="Next Week"
@@ -405,7 +410,7 @@ export const TimetablePage: React.FC = () => {
 
         <div className="flex items-center gap-2 flex-wrap justify-end">
           {selectedWeekNum === stats.currentWeek && (
-            <Badge variant="blue" className="text-[11px]">Active Week</Badge>
+            <Badge variant="blue" className="text-[11px] shrink-0">Active Week</Badge>
           )}
 
           <Button
@@ -413,7 +418,7 @@ export const TimetablePage: React.FC = () => {
             variant="ghost"
             size="sm"
             onClick={() => setSelectedWeekNum(stats.currentWeek)}
-            className="h-8 text-xs text-blue-600 hover:text-blue-700 font-semibold cursor-pointer"
+            className="h-8 text-xs text-blue-600 hover:text-blue-700 font-semibold cursor-pointer shrink-0"
           >
             Jump to Current
           </Button>
@@ -423,16 +428,16 @@ export const TimetablePage: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => setIsWeekModalOpen(true)}
-            className="h-8 text-xs font-semibold gap-1.5 border-blue-200 dark:border-blue-900/60 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg cursor-pointer"
+            className="h-8 text-xs font-semibold gap-1.5 border-blue-200 dark:border-blue-900/60 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <CalendarDays className="h-3.5 w-3.5" />
-            <span>Open Week {selectedWeekNum} Timetable View</span>
+            <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+            <span>Week {selectedWeekNum} Timetable</span>
           </Button>
         </div>
       </div>
 
       {/* 4. Selected Week Monday–Sunday Class Timetable Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
         {TIMETABLE_DAYS.map((dayName, idx) => {
           const dayDate = addDays(weekStartDate, idx);
           const isToday = isSameDay(dayDate, new Date());
