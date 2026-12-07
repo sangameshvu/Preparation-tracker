@@ -10,12 +10,9 @@ import {
   Trash2,
   Edit2,
   Repeat,
-  ExternalLink,
-  CalendarDays,
-  Eye
+  ExternalLink
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
@@ -27,8 +24,7 @@ import {
   TIMETABLE_DAYS,
   formatClassTime,
   getClassesForWeek,
-  getSectionStyle,
-  WeekTimetableModal
+  getSectionStyle
 } from '../components/plan/WeekTimetableModal';
 import { cn } from '../lib/utils';
 import { toast } from 'sonner';
@@ -50,7 +46,7 @@ export const TimetablePage: React.FC = () => {
     Number.isFinite(urlWeek) && urlWeek >= 1 && urlWeek <= 52 ? urlWeek : stats.currentWeek;
 
   const [selectedWeekNum, setSelectedWeekNum] = useState<number>(initialWeek);
-  const [isWeekModalOpen, setIsWeekModalOpen] = useState<boolean>(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const prevCurrentWeekRef = useRef(stats.currentWeek);
 
   // Sync week if URL query param updates or active week recalculates on cloud sync
@@ -71,7 +67,7 @@ export const TimetablePage: React.FC = () => {
     [weeklyPlans, selectedWeekNum]
   );
 
-  // Add Class Form State
+  // Add Class Form State (inside Add Timetable dialog)
   const todayDayIdx = (new Date().getDay() + 6) % 7;
   const [dayIndex, setDayIndex] = useState<number>(todayDayIdx);
   const [startTime, setStartTime] = useState<string>('19:00');
@@ -111,6 +107,14 @@ export const TimetablePage: React.FC = () => {
     }
   }, [selectedPlan?.startDate]);
 
+  const openAddTimetableForDay = (targetDayIdx?: number) => {
+    if (typeof targetDayIdx === 'number') {
+      setDayIndex(targetDayIdx);
+    }
+    setFormWeekNum(selectedWeekNum);
+    setIsAddModalOpen(true);
+  };
+
   const handleAddClass = (e: React.FormEvent) => {
     e.preventDefault();
     if (!startTime) {
@@ -141,6 +145,7 @@ export const TimetablePage: React.FC = () => {
     );
     setTitle('');
     setInstructorOrLink('');
+    setIsAddModalOpen(false);
   };
 
   const handleOpenEdit = (entry: ClassTimetableEntry) => {
@@ -178,46 +183,218 @@ export const TimetablePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 font-sans">
-      {/* 1. Header */}
+    <div className="space-y-5 pb-12 font-sans">
+      {/* 1. Header with compact "+ Add Timetable" button */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Class Timetable</h1>
-            <Badge variant="blue" className="font-mono text-xs font-semibold shrink-0">
-              Week {selectedWeekNum} • {weekClasses.length} {weekClasses.length === 1 ? 'Class' : 'Classes'}
-            </Badge>
-          </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            Specify the day of the week and exact timestamp when each class is organized, then view any week&apos;s timetable on demand.
-          </p>
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Class Timetable</h1>
+          <Badge variant="blue" className="font-mono text-xs font-semibold shrink-0">
+            Week {selectedWeekNum} • {weekClasses.length} {weekClasses.length === 1 ? 'Class' : 'Classes'}
+          </Badge>
         </div>
 
-        {/* Prominent Show Week Timetable Button */}
         <Button
           type="button"
-          onClick={() => setIsWeekModalOpen(true)}
-          className="h-9 px-4 gap-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
+          size="sm"
+          onClick={() => openAddTimetableForDay()}
+          className="h-8 px-3 gap-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
         >
-          <Eye className="h-4 w-4 shrink-0" />
-          <span>Show Week {selectedWeekNum} Timetable</span>
+          <Plus className="h-3.5 w-3.5 shrink-0" />
+          <span>Add Timetable</span>
         </Button>
       </div>
 
-      {/* 2. Add Class Form Card (Day of the Week & Timestamp) */}
-      <Card className="rounded-2xl border border-blue-200/70 dark:border-blue-900/40 bg-card shadow-xs">
-        <CardHeader className="pb-3 border-b border-border/60">
-          <CardTitle className="text-sm font-bold flex items-center gap-2 text-foreground">
-            <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            <span>Organize Class Session</span>
-          </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground">
-            Choose the day of the week and class timestamp. Add it to a specific preparation week or repeat weekly.
-          </CardDescription>
-        </CardHeader>
+      {/* 2. Week Selector Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border/80 bg-card shadow-xs">
+        <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 rounded-lg cursor-pointer shrink-0"
+            disabled={selectedWeekNum <= 1}
+            onClick={() => setSelectedWeekNum((w) => Math.max(1, w - 1))}
+            title="Previous Week"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
 
-        <CardContent className="pt-4">
-          <form onSubmit={handleAddClass} className="space-y-4">
+          <Select
+            value={String(selectedWeekNum)}
+            onValueChange={(val) => setSelectedWeekNum(Number(val))}
+          >
+            <SelectTrigger className="h-8 text-xs font-semibold min-w-0 flex-1 sm:flex-initial sm:w-[250px] rounded-lg">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="max-h-72">
+              {weeklyPlans.map((w) => (
+                <SelectItem key={w.id} value={String(w.weekNumber)} className="text-xs">
+                  Week {w.weekNumber} ({w.startDate} to {w.endDate})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 rounded-lg cursor-pointer shrink-0"
+            disabled={selectedWeekNum >= 52}
+            onClick={() => setSelectedWeekNum((w) => Math.min(52, w + 1))}
+            title="Next Week"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap justify-end">
+          {selectedWeekNum === stats.currentWeek && (
+            <Badge variant="blue" className="text-[11px] shrink-0">Active Week</Badge>
+          )}
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setSelectedWeekNum(stats.currentWeek)}
+            className="h-8 text-xs text-blue-600 hover:text-blue-700 font-semibold cursor-pointer shrink-0"
+          >
+            Jump to Current
+          </Button>
+        </div>
+      </div>
+
+      {/* 3. Default Screen: Selected Week Monday–Sunday Class Timetable Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+        {TIMETABLE_DAYS.map((dayName, idx) => {
+          const dayDate = addDays(weekStartDate, idx);
+          const isToday = isSameDay(dayDate, new Date());
+          const dayClasses = weekClasses.filter((c) => c.dayIndex === idx);
+
+          return (
+            <div
+              key={dayName}
+              className={cn(
+                'flex flex-col rounded-2xl glass-card p-3 shadow-xs min-h-[240px] transition-all',
+                isToday ? 'ring-2 ring-blue-500/70 bg-blue-50/20 dark:bg-blue-950/20' : ''
+              )}
+            >
+              {/* Day Header */}
+              <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-border/50">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-foreground">{dayName.slice(0, 3)}</span>
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    {format(dayDate, 'MMM d')}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1">
+                  {isToday && (
+                    <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-blue-600 text-white">
+                      Today
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => openAddTimetableForDay(idx)}
+                    className="h-5 w-5 rounded-md flex items-center justify-center text-muted-foreground hover:text-blue-600 hover:bg-blue-500/10 cursor-pointer"
+                    title={`Add class for ${dayName}`}
+                  >
+                    <Plus className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Day Classes List */}
+              <div className="space-y-2 flex-1">
+                {dayClasses.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-8 text-center">
+                    <span className="text-[11px] text-muted-foreground/70 italic">No classes</span>
+                  </div>
+                ) : (
+                  dayClasses.map((cls) => {
+                    const style = getSectionStyle(cls.section);
+                    const formattedRange = cls.endTime
+                      ? `${formatClassTime(cls.startTime, profile.timeFormat)} – ${formatClassTime(
+                          cls.endTime,
+                          profile.timeFormat
+                        )}`
+                      : formatClassTime(cls.startTime, profile.timeFormat);
+
+                    return (
+                      <div
+                        key={cls.id}
+                        className={cn('p-2.5 rounded-xl border text-[11px] space-y-1.5 relative group', style.card)}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className={cn('text-[9px] font-bold px-1.5 py-0.2 rounded border', style.badge)}>
+                            {cls.section}
+                          </span>
+                          <div className="flex items-center gap-0.5 opacity-70 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEdit(cls)}
+                              className="p-0.5 text-muted-foreground hover:text-blue-600 cursor-pointer"
+                              title="Edit class"
+                            >
+                              <Edit2 className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(cls)}
+                              className="p-0.5 text-muted-foreground hover:text-rose-600 cursor-pointer"
+                              title="Delete class"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-foreground">
+                          <Clock className="h-3 w-3 text-blue-600 dark:text-blue-400 shrink-0" />
+                          <span>{formattedRange}</span>
+                        </div>
+
+                        <p className="font-semibold text-foreground leading-snug break-words">
+                          {cls.title}
+                        </p>
+
+                        <div className="flex items-center justify-between text-[9px] text-muted-foreground pt-0.5">
+                          {cls.isRecurring ? (
+                            <span className="inline-flex items-center gap-0.5 font-medium">
+                              <Repeat className="h-2.5 w-2.5" /> Weekly
+                            </span>
+                          ) : (
+                            <span className="font-mono">Week {cls.weekNumber}</span>
+                          )}
+                          {cls.instructorOrLink && (
+                            <span className="truncate max-w-[90px] inline-flex items-center gap-0.5" title={cls.instructorOrLink}>
+                              <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                              {cls.instructorOrLink}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Modal 1: Add Timetable / Organize Class Session */}
+      <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold flex items-center gap-2">
+              <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <span>Organize Class Session</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          <form onSubmit={handleAddClass} className="space-y-4 pt-2">
             {/* Day of the Week Selector Pills */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground block">
@@ -243,7 +420,7 @@ export const TimetablePage: React.FC = () => {
             </div>
 
             {/* Timestamp, Section, Week & Class Details */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label htmlFor="tt-start-time" className="text-xs font-semibold text-foreground block">
                   Class Start Timestamp *
@@ -342,7 +519,7 @@ export const TimetablePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/60">
               <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
                 <Checkbox
                   checked={isRecurring}
@@ -351,222 +528,29 @@ export const TimetablePage: React.FC = () => {
                 <span>Repeat this class every week on {TIMETABLE_DAYS[dayIndex]}</span>
               </label>
 
-              <Button
-                type="submit"
-                size="sm"
-                className="h-9 px-4 gap-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add to Timetable</span>
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="h-9 rounded-xl text-xs cursor-pointer"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="h-9 px-4 gap-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add to Timetable</span>
+                </Button>
+              </div>
             </div>
           </form>
-        </CardContent>
-      </Card>
-
-      {/* 3. Week Selector Bar + View Week Timetable Button */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border/80 bg-card shadow-xs">
-        <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 rounded-lg cursor-pointer shrink-0"
-            disabled={selectedWeekNum <= 1}
-            onClick={() => setSelectedWeekNum((w) => Math.max(1, w - 1))}
-            title="Previous Week"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-
-          <Select
-            value={String(selectedWeekNum)}
-            onValueChange={(val) => setSelectedWeekNum(Number(val))}
-          >
-            <SelectTrigger className="h-8 text-xs font-semibold min-w-0 flex-1 sm:flex-initial sm:w-[250px] rounded-lg">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-h-72">
-              {weeklyPlans.map((w) => (
-                <SelectItem key={w.id} value={String(w.weekNumber)} className="text-xs">
-                  Week {w.weekNumber} ({w.startDate} to {w.endDate})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 rounded-lg cursor-pointer shrink-0"
-            disabled={selectedWeekNum >= 52}
-            onClick={() => setSelectedWeekNum((w) => Math.min(52, w + 1))}
-            title="Next Week"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap justify-end">
-          {selectedWeekNum === stats.currentWeek && (
-            <Badge variant="blue" className="text-[11px] shrink-0">Active Week</Badge>
-          )}
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setSelectedWeekNum(stats.currentWeek)}
-            className="h-8 text-xs text-blue-600 hover:text-blue-700 font-semibold cursor-pointer shrink-0"
-          >
-            Jump to Current
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIsWeekModalOpen(true)}
-            className="h-8 text-xs font-semibold gap-1.5 border-blue-200 dark:border-blue-900/60 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            <CalendarDays className="h-3.5 w-3.5 shrink-0" />
-            <span>Week {selectedWeekNum} Timetable</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* 4. Selected Week Monday–Sunday Class Timetable Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
-        {TIMETABLE_DAYS.map((dayName, idx) => {
-          const dayDate = addDays(weekStartDate, idx);
-          const isToday = isSameDay(dayDate, new Date());
-          const dayClasses = weekClasses.filter((c) => c.dayIndex === idx);
-
-          return (
-            <div
-              key={dayName}
-              className={cn(
-                'flex flex-col rounded-2xl glass-card p-3 shadow-xs min-h-[220px] transition-all',
-                isToday ? 'ring-2 ring-blue-500/70 bg-blue-50/20 dark:bg-blue-950/20' : ''
-              )}
-            >
-              {/* Day Header */}
-              <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-border/50">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-foreground">{dayName.slice(0, 3)}</span>
-                  <span className="text-[11px] font-mono text-muted-foreground">
-                    {format(dayDate, 'MMM d')}
-                  </span>
-                </div>
-                {isToday ? (
-                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-blue-600 text-white">
-                    Today
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDayIndex(idx);
-                      document.getElementById('tt-start-time')?.focus();
-                    }}
-                    className="h-5 w-5 rounded-md flex items-center justify-center text-muted-foreground hover:text-blue-600 hover:bg-blue-500/10 cursor-pointer"
-                    title={`Quick select ${dayName} in scheduler`}
-                  >
-                    <Plus className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
-
-              {/* Day Classes List */}
-              <div className="space-y-2 flex-1">
-                {dayClasses.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-8 text-center">
-                    <span className="text-[11px] text-muted-foreground/70 italic">No classes</span>
-                  </div>
-                ) : (
-                  dayClasses.map((cls) => {
-                    const style = getSectionStyle(cls.section);
-                    const formattedRange = cls.endTime
-                      ? `${formatClassTime(cls.startTime, profile.timeFormat)} – ${formatClassTime(
-                          cls.endTime,
-                          profile.timeFormat
-                        )}`
-                      : formatClassTime(cls.startTime, profile.timeFormat);
-
-                    return (
-                      <div
-                        key={cls.id}
-                        className={cn('p-2.5 rounded-xl border text-[11px] space-y-1.5 relative group', style.card)}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className={cn('text-[9px] font-bold px-1.5 py-0.2 rounded border', style.badge)}>
-                            {cls.section}
-                          </span>
-                          <div className="flex items-center gap-0.5 opacity-70 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenEdit(cls)}
-                              className="p-0.5 text-muted-foreground hover:text-blue-600 cursor-pointer"
-                              title="Edit class"
-                            >
-                              <Edit2 className="h-3 w-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(cls)}
-                              className="p-0.5 text-muted-foreground hover:text-rose-600 cursor-pointer"
-                              title="Delete class"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-foreground">
-                          <Clock className="h-3 w-3 text-blue-600 dark:text-blue-400 shrink-0" />
-                          <span>{formattedRange}</span>
-                        </div>
-
-                        <p className="font-semibold text-foreground leading-snug break-words">
-                          {cls.title}
-                        </p>
-
-                        <div className="flex items-center justify-between text-[9px] text-muted-foreground pt-0.5">
-                          {cls.isRecurring ? (
-                            <span className="inline-flex items-center gap-0.5 font-medium">
-                              <Repeat className="h-2.5 w-2.5" /> Weekly
-                            </span>
-                          ) : (
-                            <span className="font-mono">Week {cls.weekNumber}</span>
-                          )}
-                          {cls.instructorOrLink && (
-                            <span className="truncate max-w-[90px] inline-flex items-center gap-0.5" title={cls.instructorOrLink}>
-                              <ExternalLink className="h-2.5 w-2.5 shrink-0" />
-                              {cls.instructorOrLink}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Modal 1: Dedicated "Show Week Timetable" View for That Particular Week */}
-      <WeekTimetableModal
-        open={isWeekModalOpen}
-        onOpenChange={setIsWeekModalOpen}
-        weekPlan={selectedPlan}
-        weekNumber={selectedWeekNum}
-        entries={classTimetable}
-        timeFormat={profile.timeFormat}
-        onDeleteEntry={(id) => deleteClassTimetableEntry(id)}
-      />
+        </DialogContent>
+      </Dialog>
 
       {/* Modal 2: Edit Scheduled Class */}
       {editingEntry && (

@@ -1,11 +1,9 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { format, parseISO } from 'date-fns';
 import { SegmentedTabs } from '../components/ui/SegmentedTabs';
 import { WeeklyPlannerPage } from './WeeklyPlannerPage';
 import { TopicTrackerPage } from './TopicTrackerPage';
 import { TimetablePage } from './TimetablePage';
-import { useAppData } from '../context/AppDataContext';
 import { Calendar, CheckSquare, Clock } from 'lucide-react';
 
 interface PlanPageProps {
@@ -14,7 +12,6 @@ interface PlanPageProps {
 
 export const PlanPage: React.FC<PlanPageProps> = ({ defaultTab = 'planner' }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { profile, stats } = useAppData();
   const rawTab = searchParams.get('tab');
   const currentTab =
     rawTab === 'timetable' || rawTab === 'topics' || rawTab === 'planner' ? rawTab : defaultTab;
@@ -26,13 +23,6 @@ export const PlanPage: React.FC<PlanPageProps> = ({ defaultTab = 'planner' }) =>
     setSearchParams(nextParams);
   };
 
-  let formattedPrepStart = 'Dec 1, 2026';
-  try {
-    formattedPrepStart = format(parseISO(profile.prepStartDate || '2026-12-01'), 'MMM d, yyyy');
-  } catch {
-    formattedPrepStart = 'Dec 1, 2026';
-  }
-
   return (
     <div className="space-y-6">
       {/* Plan Hub Header & Segmented Switcher */}
@@ -41,9 +31,6 @@ export const PlanPage: React.FC<PlanPageProps> = ({ defaultTab = 'planner' }) =>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Plan & Preparation Roadmap
           </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Preparation Calendar started {formattedPrepStart} • Week {stats.currentWeek} of 52
-          </p>
         </div>
 
         <div className="w-full sm:w-auto">

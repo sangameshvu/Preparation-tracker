@@ -987,7 +987,20 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
                 // If local data is newer than cloud data by more than 5 seconds, don't overwrite! Instead push local to cloud!
                 if (localTime > cloudTime + 5000) {
                   shouldHydrate = false;
-                  pushCloudVault(authSession.user.id, authSession.user.email || '', localVault).then(() => {
+                  const normalizedLocalProfile = !localVault.migratedPrepDec2026v2
+                    ? migrateLegacyPrepStart(localVault.profile || profile, true)
+                    : (localVault.profile || profile);
+                  const syncedLocalVault = {
+                    ...localVault,
+                    migratedPrepDec2026v2: true,
+                    profile: normalizedLocalProfile,
+                    weeklyPlans: recalculateWeeklyPlansDates(
+                      localVault.weeklyPlans || weeklyPlans,
+                      normalizedLocalProfile.prepStartDate
+                    )
+                  };
+                  localStorage.setItem(`cat2027_vault_${authSession.user.id}`, JSON.stringify(syncedLocalVault));
+                  pushCloudVault(authSession.user.id, authSession.user.email || '', syncedLocalVault).then(() => {
                     setCloudSyncStatus({
                       status: 'synced',
                       lastSyncedAt: new Date().toISOString()

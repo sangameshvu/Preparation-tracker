@@ -509,15 +509,18 @@ test('Dec 1 2026 Prep Calendar Restart, Topic Drag-and-Drop Reordering, Nav Clea
   const ttIndex = planPage.indexOf("id: 'timetable'");
   const plannerIndex = planPage.indexOf("id: 'planner'");
   assert(ttIndex !== -1 && plannerIndex !== -1 && ttIndex < plannerIndex, 'Timetable tab must appear to the left of Weekly Planner in PlanPage');
+  assert(!planPage.includes('Preparation Calendar started'), 'Removed PlanPage highlighted subtitle should not be present');
 
   const timetablePage = fs.readFileSync(path.join(__dirname, 'src/pages/TimetablePage.tsx'), 'utf8');
   assert(timetablePage.includes('Day of the Week'), 'Day of the Week prompt missing in TimetablePage');
   assert(timetablePage.includes('type="time"'), 'Timestamp input missing in TimetablePage');
-  assert(timetablePage.includes('WeekTimetableModal'), 'WeekTimetableModal missing in TimetablePage');
+  assert(timetablePage.includes('Add Timetable'), 'Add Timetable button missing in TimetablePage');
+  assert(timetablePage.includes('isAddModalOpen'), 'Add Timetable modal state missing in TimetablePage');
 
   const weeklyPlanner = fs.readFileSync(path.join(__dirname, 'src/pages/WeeklyPlannerPage.tsx'), 'utf8');
   assert(weeklyPlanner.includes('Class Timetable'), 'Class Timetable button missing in WeeklyPlannerPage');
   assert(weeklyPlanner.includes('WeekTimetableModal'), 'WeekTimetableModal missing in WeeklyPlannerPage');
+  assert(!weeklyPlanner.includes('Alternating Schedule Distribution Banner'), 'Highlighted Alternating Schedule banner should be removed from WeeklyPlannerPage');
 });
 
 console.log(`\n📊 Test Results: ${passedTests}/${totalTests} Passed (${Math.round((passedTests/totalTests)*100)}%)\n`);
