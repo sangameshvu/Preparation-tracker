@@ -1266,8 +1266,8 @@ export const StickyBoardPage: React.FC = () => {
               <Sparkles className="h-4 w-4 text-purple-600 dark:text-purple-400" />
               <span>{editingNoteId ? 'Edit Sticky Note Metadata' : 'New Sticky Board Note Setup'}</span>
             </DialogTitle>
-            <DialogDescription className="text-xs">
-              Configure the note's name, purpose, date, section, and color theme before opening the Word canvas.
+            <DialogDescription className="sr-only">
+              {editingNoteId ? 'Edit Sticky Note Metadata' : 'New Sticky Board Note Setup'}
             </DialogDescription>
           </DialogHeader>
 

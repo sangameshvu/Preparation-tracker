@@ -93,9 +93,6 @@ export const AccessManagementPanel: React.FC = () => {
               <CardTitle className="text-lg font-bold text-foreground">
                 Access Management — Main Admin Only
               </CardTitle>
-              <CardDescription className="text-xs mt-0.5">
-                Sign in with the sole Main Admin account to review, approve, or reject user signup requests.
-              </CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -253,9 +250,6 @@ export const AccessManagementPanel: React.FC = () => {
                     Main Admin: {MAIN_ADMIN_EMAIL}
                   </Badge>
                 </div>
-                <CardDescription className="text-xs mt-1">
-                  Every new signup request is queued here. Users can access the application only after you approve their request.
-                </CardDescription>
               </div>
             </div>
 

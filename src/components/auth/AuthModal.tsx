@@ -200,9 +200,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
                   Live Synced
                 </span>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                All preparation parameters, syllabus progress, 52-week plan, mock test records, mistake logs, study notes, and Sticky Board notes are stored under this profile.
-              </p>
               <div className="grid grid-cols-4 gap-2 pt-1 text-center font-mono text-[10px]">
                 <div className="p-1.5 rounded-lg bg-card border border-border/60">
                   <span className="text-muted-foreground block">CAT Target</span>
@@ -262,11 +259,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
             {/* Cross-Device Cloud Sync Actions */}
             <div className="space-y-2">
               <span className="text-xs font-semibold text-foreground block">
-                Cross-Device Cloud Vault Access
+                Vault Backup & Restore
               </span>
-              <p className="text-[11px] text-muted-foreground">
-                Export your database snapshot to open on another laptop or phone, or restore an existing backup file.
-              </p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <Button
                   onClick={syncDataToCloudVault}
@@ -360,10 +354,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
                     <DialogTitle className="text-base font-bold text-foreground">
                       {authMode === 'signin' ? 'Sign In to Your CAT Profile' : 'Create a New CAT Profile'}
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-muted-foreground">
-                      {authMode === 'signin'
-                        ? 'Enter your email ID and password to access your personal profile.'
-                        : 'Register a fresh profile to start your personalized CAT prep.'}
+                    <DialogDescription className="sr-only">
+                      {authMode === 'signin' ? 'Sign in to profile' : 'Create profile'}
                     </DialogDescription>
                   </div>
                 </div>
@@ -438,10 +430,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
                       {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     </button>
                   </div>
-                </div>
-
-                <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[11px] text-muted-foreground leading-relaxed">
-                  🔒 <strong className="text-foreground">Profile Security:</strong> Each profile stores its own topics, weekly plans, notes, and mock tests. Enter your credentials to unlock your profile.
                 </div>
 
                 <div className="pt-1">
@@ -522,8 +510,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-muted-foreground leading-relaxed">
-                  🛡️ <strong className="text-foreground">Admin Approval Required:</strong> New signup requests are redirected to Admin Access Management (<span className="font-mono">/admin/accessmanagement</span>). You will have access only after approval.
+                <div className="px-2.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-muted-foreground">
+                  Requires Main Admin approval (<span className="font-mono">/admin/accessmanagement</span>).
                 </div>
 
                 {signupPendingEmail && (

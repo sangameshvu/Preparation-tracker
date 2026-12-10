@@ -606,18 +606,13 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300 font-bold shrink-0 mt-0.5">
                 <BookOpen className="h-5 w-5" />
               </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    Daily Aeon Essay Reading Section
-                  </h3>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                    VARC · 1 Essay / Day
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Develop reading endurance, unfamiliar topic tolerance, and argument-tracking agility for CAT VARC.
-                </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Daily Aeon Essay Reading Section
+                </h3>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  VARC · 1 Essay / Day
+                </span>
               </div>
             </div>
 
@@ -640,13 +635,10 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
 
           {/* Action Row & External Link */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 bg-white/80 dark:bg-white/[0.04]">
-            <div className="space-y-1">
+            <div>
               <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
                 Today&apos;s Long-Form Essay on Aeon
               </span>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Read today&apos;s featured 2,500–4,000 word essay across philosophy, science, history, or society.
-              </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -718,18 +710,13 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-700 dark:bg-blue-500/25 dark:text-blue-300 font-bold shrink-0 mt-0.5">
                 <Sparkles className="h-5 w-5" />
               </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    Vocab Learning
-                  </h3>
-                  <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                    CAT · XAT · GRE
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  10 Learning Cards Daily: 5 High-Frequency Words + 5 Root Words with 3D flashcards and spaced repetition.
-                </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Vocab Learning
+                </h3>
+                <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                  CAT · XAT · GRE
+                </span>
               </div>
             </div>
 
@@ -752,12 +739,12 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
 
           {/* Action Row: Open Vocab Practice (Choose Root Words or High-Frequency Words inside) */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-blue-200/70 dark:border-white/15 bg-white/80 dark:bg-white/[0.04]">
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               <span className="text-xs font-bold text-blue-900 dark:text-white">
-                Daily Words &amp; Root Families Practice
+                Daily Words &amp; Root Families
               </span>
-              <p className="text-xs text-slate-600 dark:text-zinc-400">
-                Open Vocab Practice to choose between Root Words ({vocabRootsReviewed}/5) or High-Frequency Words ({vocabWordsReviewed}/5).
+              <p className="text-xs text-slate-600 dark:text-zinc-400 font-mono">
+                Roots {vocabRootsReviewed}/5 · Words {vocabWordsReviewed}/5
               </p>
             </div>
 
@@ -807,18 +794,13 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-500/15 text-teal-700 dark:bg-teal-500/25 dark:text-teal-300 font-bold shrink-0 mt-0.5">
                 <Puzzle className="h-5 w-5" />
               </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    Daily DILR Logic Puzzle
-                  </h3>
-                  <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-[10px] font-bold text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-                    BrainBashers · 1 Puzzle / Day
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Train non-linear deductive reasoning, grid mapping, and lateral logic sets essential for CAT DILR.
-                </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Daily DILR Logic Puzzle
+                </h3>
+                <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-[10px] font-bold text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                  BrainBashers · 1 Puzzle / Day
+                </span>
               </div>
             </div>
 
@@ -841,13 +823,10 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
 
           {/* Action Row & External Link */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-teal-200/70 dark:border-teal-900/50 bg-white/80 dark:bg-white/[0.04]">
-            <div className="space-y-1">
+            <div>
               <span className="text-xs font-bold text-teal-900 dark:text-teal-200">
                 Today's Daily Puzzle on BrainBashers
               </span>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Complete today's featured puzzle (logic grids, number blocks, or deduction puzzles) to sharpen analytical stamina.
-              </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -917,18 +896,13 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300 font-bold shrink-0 mt-0.5">
                 <Zap className="h-5 w-5" />
               </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    Vedic Math & Speed Calculation Drills
-                  </h3>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                    Quant & DI Calculation Stamina
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Master reciprocal fractions, cross-multiplications, squares, and fast mental arithmetic to save critical time in QA & DI.
-                </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Vedic Math & Speed Calculation Drills
+                </h3>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  Quant & DI Calculation Stamina
+                </span>
               </div>
             </div>
 
@@ -951,13 +925,10 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
 
           {/* Action Row & External Link */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 bg-white/80 dark:bg-white/[0.04]">
-            <div className="space-y-1">
+            <div>
               <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
                 Curated Vedic Math Video Series
               </span>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Practice daily short-cut techniques: base multiplication, squaring tricks, fraction-to-percentage conversions, and cube roots.
-              </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">

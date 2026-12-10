@@ -135,8 +135,8 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ open, onOpenChange
           <DialogTitle className="text-base font-bold flex items-center gap-2">
             <span>Quick-Add Entry</span>
           </DialogTitle>
-          <DialogDescription className="text-xs">
-            Quickly log study tasks, mistake reviews, mock exams, or sticky notes without leaving your current workspace.
+          <DialogDescription className="sr-only">
+            Quick-Add Entry
           </DialogDescription>
         </DialogHeader>
 

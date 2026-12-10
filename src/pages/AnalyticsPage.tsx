@@ -185,9 +185,6 @@ export const AnalyticsPage: React.FC = () => {
         <Card className="rounded-xl border border-border/80 shadow-xs">
           <CardHeader className="pb-3 border-b border-border/60">
             <CardTitle className="text-sm font-bold">Subject-Wise Completion (53 Topics)</CardTitle>
-            <CardDescription className="text-xs">
-              Completed vs remaining canonical topics across QA, DILR, and VARC.
-            </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
             <div className="h-64 w-full p-2.5 rounded-2xl bg-slate-100/70 dark:bg-slate-900/40 border border-border/40">
@@ -225,9 +222,6 @@ export const AnalyticsPage: React.FC = () => {
         <Card className="rounded-xl border border-border/80 shadow-xs">
           <CardHeader className="pb-3 border-b border-border/60">
             <CardTitle className="text-sm font-bold">Mock Test Score Evolution</CardTitle>
-            <CardDescription className="text-xs">
-              Total & sectional score trajectory across attempted full-length tests.
-            </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
             <div className="h-64 w-full">
@@ -274,9 +268,6 @@ export const AnalyticsPage: React.FC = () => {
         <Card className="rounded-xl border border-border/80 shadow-xs">
           <CardHeader className="pb-3 border-b border-border/60">
             <CardTitle className="text-sm font-bold">Confidence Distribution (5 Levels)</CardTitle>
-            <CardDescription className="text-xs">
-              Count of topics classified by self-assessed mastery level.
-            </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
             <div className="h-64 w-full">
@@ -309,9 +300,6 @@ export const AnalyticsPage: React.FC = () => {
         <Card className="rounded-xl border border-border/80 shadow-xs">
           <CardHeader className="pb-3 border-b border-border/60">
             <CardTitle className="text-sm font-bold">Mistake Root-Cause Categorization</CardTitle>
-            <CardDescription className="text-xs">
-              Distribution of test errors: concept gap, calculation, time sinks, etc.
-            </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
             <div className="h-64 w-full flex items-center justify-center">
@@ -361,9 +349,6 @@ export const AnalyticsPage: React.FC = () => {
               <AlertTriangle className="h-4 w-4 text-rose-500" />
               <span>Priority Improvement Topics (Confidence ≤ 2)</span>
             </CardTitle>
-            <CardDescription className="text-xs">
-              Focus next study sessions on these topics to raise your percentile floor.
-            </CardDescription>
           </div>
           <Button
             variant="outline"

@@ -670,8 +670,8 @@ export const FreeResourcesPage: React.FC = () => {
                 </Badge>
               )}
             </div>
-            <DialogDescription className="text-xs text-muted-foreground">
-              View and edit this resource's name, URL, section, and study notes. You can also delete it from here.
+            <DialogDescription className="sr-only">
+              Resource Details &amp; Edit
             </DialogDescription>
           </DialogHeader>
 
@@ -902,10 +902,8 @@ export const FreeResourcesPage: React.FC = () => {
               <AlertTriangle className="h-5 w-5" />
               <DialogTitle className="text-base font-bold text-foreground">Delete Free Resource?</DialogTitle>
             </div>
-            <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-              Are you sure you want to remove <strong>"{deleteConfirmResource?.resourceName}"</strong> from your library?
-              <br /><br />
-              This item will be deleted from your active resources. You can always restore the 29 original curated resources anytime using the <em>Reset Defaults</em> button.
+            <DialogDescription className="text-xs text-muted-foreground">
+              Remove <strong>"{deleteConfirmResource?.resourceName}"</strong> from your library?
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="pt-2 gap-2">
@@ -940,8 +938,8 @@ export const FreeResourcesPage: React.FC = () => {
               <RotateCcw className="h-5 w-5" />
               <DialogTitle className="text-base font-bold text-foreground">Reset to Default Curated Resources?</DialogTitle>
             </div>
-            <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-              This will reset your Resources library back to the 29 master preparation guide resources in their original canonical order. Any custom additions or edits will be reset.
+            <DialogDescription className="text-xs text-muted-foreground">
+              Restores the 29 curated resources and clears custom additions.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="pt-2 gap-2">
@@ -976,8 +974,8 @@ export const FreeResourcesPage: React.FC = () => {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold">Add Custom Study Resource</DialogTitle>
-            <DialogDescription className="text-xs">
-              Bookmark an external playlist, article series, test portal or discussion community.
+            <DialogDescription className="sr-only">
+              Add Custom Study Resource
             </DialogDescription>
           </DialogHeader>
 

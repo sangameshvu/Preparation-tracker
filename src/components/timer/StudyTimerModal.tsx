@@ -104,8 +104,8 @@ export const StudyTimerModal: React.FC = () => {
                   </Badge>
                 )}
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Track and log your active CAT study hours across subjects.
+              <DialogDescription className="sr-only">
+                CAT Study Focus Timer
               </DialogDescription>
             </div>
           </div>

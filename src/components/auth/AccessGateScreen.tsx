@@ -161,19 +161,12 @@ export const AccessGateScreen: React.FC = () => {
         {pendingAccessEmail && requestStatus && requestStatus !== 'not_found' ? (
           <div className="space-y-4">
             {requestStatus === 'pending' && (
-              <div className="p-4 rounded-2xl glass-thin border border-amber-500/35 bg-amber-500/10 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant="warning" className="text-[11px] gap-1">
-                    <Clock className="h-3 w-3" />
-                    Pending Main Admin Approval
-                  </Badge>
-                </div>
-                <p className="text-xs text-foreground leading-relaxed">
-                  Your signup request for <strong className="font-mono">{pendingAccessEmail}</strong> has been sent to the Admin Panel inside <strong>Access Management</strong> (<span className="font-mono">/admin/accessmanagement</span>).
-                </p>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  You will receive access to the application only after the Main Admin approves your request.
-                </p>
+              <div className="p-4 rounded-2xl glass-thin border border-amber-500/35 bg-amber-500/10 space-y-2">
+                <Badge variant="warning" className="text-[11px] gap-1">
+                  <Clock className="h-3 w-3" />
+                  Pending Approval
+                </Badge>
+                <p className="text-xs text-foreground font-mono">{pendingAccessEmail}</p>
               </div>
             )}
 
@@ -183,9 +176,7 @@ export const AccessGateScreen: React.FC = () => {
                   <CheckCircle2 className="h-3 w-3" />
                   Access Approved
                 </Badge>
-                <p className="text-xs text-foreground leading-relaxed">
-                  <strong className="font-mono">{pendingAccessEmail}</strong> has been approved! Click below to sign in and enter CAT 2027 HQ.
-                </p>
+                <p className="text-xs text-foreground font-mono">{pendingAccessEmail}</p>
               </div>
             )}
 
@@ -195,12 +186,10 @@ export const AccessGateScreen: React.FC = () => {
                   <XCircle className="h-3 w-3" />
                   Request Rejected
                 </Badge>
-                <p className="text-xs text-foreground leading-relaxed">
-                  Your signup request for <strong className="font-mono">{pendingAccessEmail}</strong> was rejected by the Main Admin.
-                </p>
+                <p className="text-xs text-foreground font-mono">{pendingAccessEmail}</p>
                 {rejectionReason && (
                   <p className="text-[11px] text-rose-400">
-                    Note: {rejectionReason}
+                    {rejectionReason}
                   </p>
                 )}
               </div>
@@ -405,8 +394,8 @@ export const AccessGateScreen: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-xl glass-thin border border-border/60 text-[11px] text-muted-foreground leading-relaxed">
-                  Signup requests are routed to <strong className="text-foreground">Admin Access Management</strong> for review. Access is granted once approved by the Main Admin.
+                <div className="px-3 py-2 rounded-xl glass-thin border border-border/60 text-[11px] text-muted-foreground">
+                  Requires Main Admin approval before sign-in.
                 </div>
 
                 <Button

@@ -292,9 +292,6 @@ export const TopicTrackerPage: React.FC = () => {
               {topics.length} Topics
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            Drag and drop any topic row (⋮⋮) to any position, or edit topics and weekly distribution to update the 52-Week Study Planner.
-          </p>
         </div>
 
         {/* Section Metrics & Action Buttons */}
@@ -743,9 +740,6 @@ export const TopicTrackerPage: React.FC = () => {
                                   onChange={(e) => updateTopicProgress(topic.id, { notes: e.target.value })}
                                   className="text-xs"
                                 />
-                                <span className="text-[10px] text-muted-foreground block">
-                                  Changes automatically saved to topic record.
-                                </span>
                               </div>
                             </div>
                           </td>

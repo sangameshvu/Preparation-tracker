@@ -125,8 +125,8 @@ export const WeekTimetableModal: React.FC<WeekTimetableModalProps> = ({
               {weekClasses.length} {weekClasses.length === 1 ? 'Class' : 'Classes'} Scheduled
             </Badge>
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Organized class schedule (Monday to Sunday) for Week {weekNumber}, including recurring weekly sessions.
+          <DialogDescription className="sr-only">
+            Week {weekNumber} Class Timetable
           </DialogDescription>
         </DialogHeader>
 
@@ -136,9 +136,6 @@ export const WeekTimetableModal: React.FC<WeekTimetableModalProps> = ({
             <div>
               <p className="text-sm font-semibold text-foreground">
                 No classes scheduled for Week {weekNumber} yet
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Add class days and timestamps in the Timetable tab to populate Week {weekNumber}&apos;s class schedule.
               </p>
             </div>
             {onOpenTimetableEditor && (

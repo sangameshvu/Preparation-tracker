@@ -400,9 +400,6 @@ export const MockTrackerPage: React.FC = () => {
           <Card className="rounded-xl border border-border/80 shadow-xs">
             <CardHeader className="pb-3 border-b border-border/60">
               <CardTitle className="text-sm font-bold">Score Trajectory Across Attempted Tests</CardTitle>
-              <CardDescription className="text-xs">
-                Total and sectional breakdown (Quant, DILR, VARC).
-              </CardDescription>
             </CardHeader>
             <CardContent className="pt-4">
               <div className="h-64 w-full">
@@ -726,8 +723,8 @@ export const MockTrackerPage: React.FC = () => {
                   <Award className="h-5 w-5 text-amber-500" />
                   <span>Exam Performance Report</span>
                 </DialogTitle>
-                <DialogDescription className="text-xs">
-                  Evaluation based on official CAT scoring rules (+3 correct, -1 negative mark).
+                <DialogDescription className="sr-only">
+                  Exam Performance Report
                 </DialogDescription>
               </DialogHeader>
 
@@ -773,8 +770,8 @@ export const MockTrackerPage: React.FC = () => {
             <DialogTitle className="text-base font-bold">
               {editingMock ? `Edit Mock #${editingMock.mockNumber}` : 'Log New Mock Test'}
             </DialogTitle>
-            <DialogDescription className="text-xs">
-              Record sectional performance, percentile scores, and critical post-mortem takeaways.
+            <DialogDescription className="sr-only">
+              {editingMock ? `Edit Mock #${editingMock.mockNumber}` : 'Log New Mock Test'}
             </DialogDescription>
           </DialogHeader>
 

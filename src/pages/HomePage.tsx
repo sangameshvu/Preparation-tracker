@@ -227,9 +227,6 @@ export const HomePage: React.FC = () => {
               </span>
               <span className="text-base sm:text-lg font-medium text-blue-100 dark:text-zinc-300">days to CAT 2027</span>
             </div>
-            <p className="text-xs sm:text-sm text-blue-100/80 dark:text-zinc-400 mt-1 max-w-md leading-relaxed">
-              Consistency is the key to 99+ percentile. Maintain deliberate practice and review your error log.
-            </p>
           </div>
 
           {/* Bottom: Phase and Streak Badges (retained at bottom, identical styling from original) */}
@@ -342,9 +339,6 @@ export const HomePage: React.FC = () => {
                   Grace Period Active
                 </span>
               </div>
-              <p className="text-xs text-amber-900/80 dark:text-amber-300/80 mt-0.5">
-                Forgot to log yesterday's Aeon essay? Mark it completed now to protect your daily study streak without breaking it.
-              </p>
             </div>
           </div>
           <Button

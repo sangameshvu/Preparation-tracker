@@ -385,10 +385,7 @@ export const NotesPage: React.FC = () => {
       {filteredNotes.length === 0 ? (
         <div className="p-12 text-center rounded-2xl border border-dashed border-border/80 bg-card/50">
           <FileText className="h-12 w-12 text-muted-foreground/40 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-foreground">No Study Notes Found</h3>
-          <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1 mb-4">
-            No documents match the current filter selection. Create your first note or link a Google Doc to build your CAT knowledge base!
-          </p>
+          <h3 className="text-base font-bold text-foreground mb-4">No Study Notes Found</h3>
           <Button onClick={handleOpenCreateModal} variant="default" size="sm">
             <Plus className="h-4 w-4 mr-1.5" />
             Create New Note
@@ -474,7 +471,7 @@ export const NotesPage: React.FC = () => {
                   ) : (
                     <div className="text-[11px] text-muted-foreground italic flex items-center gap-1">
                       <LinkIcon className="h-3 w-3 text-blue-500 dark:text-zinc-300" />
-                      <span>Drafted directly in Google Docs. Click to read.</span>
+                      <span>Google Docs</span>
                     </div>
                   )}
                 </CardContent>
@@ -535,8 +532,8 @@ export const NotesPage: React.FC = () => {
                 {editingNoteId ? 'Edit Study Note' : 'Create New Study Note'}
               </DialogTitle>
             </div>
-            <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-              Draft your note directly in Google Docs, then save its metadata and link here for 1-click access.
+            <DialogDescription className="sr-only">
+              {editingNoteId ? 'Edit Study Note' : 'Create New Study Note'}
             </DialogDescription>
           </DialogHeader>
 
@@ -655,10 +652,7 @@ export const NotesPage: React.FC = () => {
             <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-white/[0.05] border border-blue-200 dark:border-white/15 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <FolderCheck className="h-4 w-4 text-blue-600 dark:text-zinc-200 shrink-0" />
-                <div className="text-[11px]">
-                  <span className="font-bold text-foreground block">Draft in Google Docs</span>
-                  <span className="text-muted-foreground text-[10px]">Opens a new Google Doc in a new tab to write and format</span>
-                </div>
+                <span className="text-[11px] font-bold text-foreground">Draft in Google Docs</span>
               </div>
               <Button
                 type="button"

@@ -974,14 +974,9 @@ export const WeeklyPlannerPage: React.FC = () => {
 
           {/* Buffer Notice */}
           {selectedPlan.isBufferWeek && (
-            <div className="p-4 rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-3">
-              <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-              <div>
-                <strong className="font-bold text-sm block">Designated Buffer Week (Catch-Up Sprint)</strong>
-                <p className="mt-1 leading-relaxed opacity-90">
-                  "Life happens. Use this week to catch up, not to rest. Re-solve mistake questions, finish pending problem sets, and review tough DILR sets."
-                </p>
-              </div>
+            <div className="px-4 py-3 rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2.5">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <strong className="font-bold">Buffer / Catch-Up Week</strong>
             </div>
           )}
 
@@ -1057,21 +1052,13 @@ export const WeeklyPlannerPage: React.FC = () => {
                   </Button>
                 </div>
               </div>
-              <CardDescription className="text-xs">
-                These topics are automatically assigned to this week based on each topic's weekly distribution. You can edit any topic or reassign its week below.
-              </CardDescription>
             </CardHeader>
             {!isAssignedTopicsCollapsed && (
               <CardContent className="pt-4 space-y-2.5">
                 {assignedTopics.length === 0 ? (
                   <div className="text-center py-6 border border-dashed rounded-xl space-y-2">
                     <p className="text-xs font-semibold text-foreground">
-                      No syllabus topics specifically assigned to Week {selectedPlan.weekNumber}
-                    </p>
-                    <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                      {selectedPlan.isBufferWeek
-                        ? 'This is a designated Buffer / Catch-up week. Use it to consolidate mistake problems and review past topics.'
-                        : 'You can assign topics to this week by adding a new topic or editing the weekly distribution of existing topics.'}
+                      No topics assigned to Week {selectedPlan.weekNumber}
                     </p>
                     <Button
                       size="sm"
@@ -2172,9 +2159,6 @@ export const WeeklyPlannerPage: React.FC = () => {
                   required
                   className="text-xs font-mono"
                 />
-                <p className="text-[10px] text-muted-foreground">
-                  Changing this updates which week in the Weekly Planner displays this topic!
-                </p>
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-border/60">
                 <Button type="button" variant="outline" size="sm" onClick={() => setEditingTopic(null)}>

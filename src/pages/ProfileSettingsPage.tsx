@@ -161,9 +161,6 @@ export const ProfileSettingsPage: React.FC = () => {
               <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               <span>Aspirant Profile & Timeline Parameters</span>
             </CardTitle>
-            <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
-              Updating the preparation start date automatically recalculates the 52-week study plan schedule.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSaveProfile} className="space-y-4">
@@ -228,9 +225,6 @@ export const ProfileSettingsPage: React.FC = () => {
                     onChange={(e) => setDailyHours(Number(e.target.value))}
                     className="text-xs rounded-xl"
                   />
-                  <span className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 block">
-                    Recommended: 2.5 to 3.5 hrs on weekdays, 5.0 to 6.0 hrs on weekends.
-                  </span>
                 </div>
               </div>
 
@@ -242,11 +236,6 @@ export const ProfileSettingsPage: React.FC = () => {
                       <KeyRound className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                       <span>Account Credentials & Cloud Profile</span>
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {isAuthenticated
-                        ? 'Login on any device using your email and password to access your CAT 2027 dataset.'
-                        : 'Sign in to access your saved profile (including Sangamesh\'s profile) or register a new account.'}
-                    </p>
                   </div>
                   <Badge variant="purple" className="text-[10px] font-mono">
                     ID: {profile.id || 'user-guest'}
@@ -260,9 +249,6 @@ export const ProfileSettingsPage: React.FC = () => {
                         <User className="h-4 w-4 text-blue-600" />
                         Viewing as Guest Aspirant
                       </h4>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
-                        You are currently in guest mode. Sign in to load Sangamesh's profile or register a new profile.
-                      </p>
                     </div>
                     <Button
                       type="button"
@@ -338,9 +324,6 @@ export const ProfileSettingsPage: React.FC = () => {
                               Connected
                             </span>
                           </div>
-                          <p className="text-[11px] text-muted-foreground mt-0.5">
-                            All your tasks, syllabus progress, mock logs, notes, and vocabulary are automatically synchronized. Sign into <strong>{profile.email}</strong> on any phone, tablet, or PC to get the exact same data!
-                          </p>
                           {cloudSyncStatus.lastSyncedAt && (
                             <span className="text-[10px] text-blue-600 dark:text-blue-400 font-mono mt-1 block">
                               Last synchronized: {new Date(cloudSyncStatus.lastSyncedAt).toLocaleString()}
@@ -389,9 +372,6 @@ export const ProfileSettingsPage: React.FC = () => {
               <Palette className="h-4 w-4 text-purple-600 dark:text-purple-400" />
               <span>Appearance & Display Options</span>
             </CardTitle>
-            <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
-              Customize the visual theme and date formats to match your study preferences.
-            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
@@ -431,10 +411,10 @@ export const ProfileSettingsPage: React.FC = () => {
                 </span>
                 <span className="text-[11px] text-slate-600 dark:text-slate-400">
                   {glassEffect === 'full'
-                    ? 'Full liquid glassmorphism with 24px blur and ambient light blobs'
+                    ? 'Full glass & ambient glow'
                     : glassEffect === 'reduced'
-                    ? 'Reduced blur (8px), static background, and higher opacity for performance'
-                    : 'Glass disabled: Solid high-contrast surfaces without blur'}
+                    ? 'Reduced blur'
+                    : 'Solid surfaces'}
                 </span>
               </div>
               <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200/60 dark:border-slate-700">
@@ -461,9 +441,6 @@ export const ProfileSettingsPage: React.FC = () => {
                 <span className="text-xs font-semibold text-slate-900 dark:text-white block">
                   Time Format
                 </span>
-                <span className="text-[11px] text-slate-600 dark:text-slate-400">
-                  12-hour clock (AM/PM) vs 24-hour standard
-                </span>
               </div>
               <Badge variant="outline" className="text-xs rounded-lg">
                 12-Hour
@@ -474,9 +451,6 @@ export const ProfileSettingsPage: React.FC = () => {
               <div>
                 <span className="text-xs font-semibold text-slate-900 dark:text-white block">
                   Date Format
-                </span>
-                <span className="text-[11px] text-slate-600 dark:text-slate-400">
-                  Standard format for milestones and practice logs
                 </span>
               </div>
               <Badge variant="outline" className="text-xs rounded-lg font-mono">
@@ -496,9 +470,6 @@ export const ProfileSettingsPage: React.FC = () => {
                 <Download className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Export Offline Backup</span>
               </CardTitle>
-              <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
-                Download a complete JSON snapshot of all your topic progress, mock scores, mistake entries, and study notes.
-              </CardDescription>
             </CardHeader>
             <CardContent>
               <Button
@@ -520,9 +491,6 @@ export const ProfileSettingsPage: React.FC = () => {
                 <Upload className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 <span>Restore / Upload Data Vault JSON</span>
               </CardTitle>
-              <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
-                Upload your saved or recovery CAT 2027 Data Vault JSON file to immediately restore your study streaks, daily goals, notes, tasks, and syllabus progress.
-              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -566,9 +534,6 @@ export const ProfileSettingsPage: React.FC = () => {
                 <AlertTriangle className="h-4 w-4 text-rose-600" />
                 <span>Reset Application State</span>
               </CardTitle>
-              <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
-                Restore all topics, 52-week plan, and configuration to the default CAT 2027 seed data.
-              </CardDescription>
             </CardHeader>
             <CardContent>
               {!resetConfirmOpen ? (
@@ -620,9 +585,6 @@ export const ProfileSettingsPage: React.FC = () => {
                   <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                   <span>Admin Database Controls</span>
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
-                  Manage master syllabus, weekly plan seeds, and direct PDF blueprint sections.
-                </CardDescription>
               </CardHeader>
               <CardContent>
                 <Button

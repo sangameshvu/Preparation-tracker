@@ -399,9 +399,6 @@ export const HistoryPage: React.FC = () => {
                   <Target className="h-4 w-4 text-blue-600" />
                   <span>Goals for {selectedDate === todayDateStr ? "Today" : selectedDate === format(subDays(new Date(), 1), 'yyyy-MM-dd') ? "Yesterday" : format(parseISO(selectedDate), 'MMM d, yyyy')}</span>
                 </CardTitle>
-                <CardDescription className="text-xs mt-0.5">
-                  Displaying both completed and pending goals for this selected date.
-                </CardDescription>
               </div>
 
               {/* Progress Summary Pill */}
@@ -682,7 +679,7 @@ export const HistoryPage: React.FC = () => {
                   <span>Activity History Log on {selectedDate}</span>
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  {currentDayActivities.length} daily target completions recorded on this date.
+                  {currentDayActivities.length} logged
                 </CardDescription>
               </div>
 
@@ -778,9 +775,6 @@ export const HistoryPage: React.FC = () => {
                     <CalendarDays className="h-4 w-4 text-blue-600" />
                     <span>Study History Calendar</span>
                   </CardTitle>
-                  <CardDescription className="text-xs mt-0.5">
-                    Click any day to jump to that day's goals
-                  </CardDescription>
                 </div>
 
                 {/* Month Navigator */}
@@ -921,9 +915,6 @@ export const HistoryPage: React.FC = () => {
           <Card className="rounded-2xl border border-border/80 shadow-xs">
             <CardHeader className="pb-3 border-b border-border/60">
               <CardTitle className="text-sm font-bold">Past Recorded Dates Archive</CardTitle>
-              <CardDescription className="text-xs">
-                Jump directly to any date with recorded study goals or history.
-              </CardDescription>
             </CardHeader>
             <CardContent className="pt-3 space-y-1.5 max-h-[280px] overflow-y-auto">
               {activeDates.length === 0 ? (

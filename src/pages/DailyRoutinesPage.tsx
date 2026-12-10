@@ -114,9 +114,6 @@ export const DailyRoutinesPage: React.FC = () => {
                 ≈ {selectedRoutine.targetHours} hrs/day
               </Badge>
             </div>
-            <CardDescription className="text-xs mt-0.5">
-              Customize time ranges and activities. Changes persist in your personal database.
-            </CardDescription>
           </div>
 
           <div className="flex items-center gap-2">

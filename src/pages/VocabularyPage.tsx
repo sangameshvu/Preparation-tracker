@@ -256,9 +256,6 @@ export const VocabularyPage: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               Master 10 Cards Today: 5 Words + 5 Roots
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl mt-1.5 leading-relaxed">
-              Systematic vocabulary building for CAT, XAT and GRE. Practice daily high-frequency words, decode root families, and lock in concepts with spaced revision.
-            </p>
           </div>
 
           {/* Quick Metrics Pills */}
@@ -518,9 +515,6 @@ export const VocabularyPage: React.FC = () => {
               <h4 className="text-base font-bold text-slate-900 dark:text-white">
                 Ready for Today's Mini Assessment?
               </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Reinforce these 10 terms with a 5-question adaptive quiz.
-              </p>
               <button
                 type="button"
                 onClick={() => setActiveTab('quiz')}
@@ -570,9 +564,6 @@ export const VocabularyPage: React.FC = () => {
               <Search className="h-5 w-5 text-blue-500" />
               MBA Vocabulary Dictionary & Search
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Search all 390+ high-frequency vocabulary entries and 100+ Latin/Greek roots with real-time exam filtering.
-            </p>
           </div>
 
           {/* Search Filters Bar */}
@@ -759,9 +750,6 @@ export const VocabularyPage: React.FC = () => {
               <TrendingUp className="h-5 w-5 text-emerald-500" />
               Learning Progress & Retention Analytics
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Detailed tracking of words and roots learned, spaced repetition mastery, and difficulty level progression.
-            </p>
           </div>
 
           {/* Big Stat Cards */}

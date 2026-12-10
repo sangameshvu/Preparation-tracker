@@ -448,8 +448,8 @@ export const MistakeLogPage: React.FC = () => {
             <DialogTitle className="text-base font-bold">
               {editingMistake ? 'Edit Mistake Entry' : 'Record Mistake'}
             </DialogTitle>
-            <DialogDescription className="text-xs">
-              Root-cause analysis: categorize the error and set an actionable rule. Spaced repetition automatically sets revisit date to 7 days from now.
+            <DialogDescription className="sr-only">
+              {editingMistake ? 'Edit Mistake Entry' : 'Record Mistake'}
             </DialogDescription>
           </DialogHeader>
 

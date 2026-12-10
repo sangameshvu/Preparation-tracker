@@ -177,9 +177,6 @@ export const AdminPanelPage: React.FC = () => {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-bold">Manage 52 Weekly Study Plans</CardTitle>
-              <CardDescription className="text-xs">
-                Edit the master Quant, DILR, and VARC syllabus assignments, milestones, and test schedules for any week.
-              </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto max-h-[500px]">
@@ -227,9 +224,6 @@ export const AdminPanelPage: React.FC = () => {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-bold">Master Topics Registry (53 Topics)</CardTitle>
-              <CardDescription className="text-xs">
-                Inspect the system master topic catalog extracted from the workbook.
-              </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto max-h-[500px]">
@@ -271,9 +265,6 @@ export const AdminPanelPage: React.FC = () => {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-bold">Manage Resources & URLs</CardTitle>
-              <CardDescription className="text-xs">
-                Update URLs, names, or phase usage for all 28 curated study resources.
-              </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto max-h-[500px]">
@@ -309,9 +300,6 @@ export const AdminPanelPage: React.FC = () => {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-bold">Manage PDF Blueprint Sections</CardTitle>
-              <CardDescription className="text-xs">
-                Edit markdown text for any section of the preparation guide.
-              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {guideSections.map((sec) => (
@@ -338,9 +326,6 @@ export const AdminPanelPage: React.FC = () => {
                 <AlertTriangle className="h-4 w-4" />
                 <span>Database Administration & Factory Reset</span>
               </CardTitle>
-              <CardDescription className="text-xs">
-                Destructive operations. Resetting data restores the pristine initial state from the source Excel workbook and PDF.
-              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="p-4 rounded-xl border border-border/80 bg-background/50 space-y-2">
@@ -381,8 +366,8 @@ export const AdminPanelPage: React.FC = () => {
             <DialogTitle className="text-base font-bold">
               Edit Week {editingWeek?.weekNumber} Syllabus Plan
             </DialogTitle>
-            <DialogDescription className="text-xs">
-              Update the weekly subject assignments. Changes immediately reflect in the Weekly Planner and Home Dashboard.
+            <DialogDescription className="sr-only">
+              Edit Week {editingWeek?.weekNumber} Syllabus Plan
             </DialogDescription>
           </DialogHeader>
 

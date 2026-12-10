@@ -151,8 +151,8 @@ export const PrepGuidePage: React.FC = () => {
             <DialogTitle className="text-base font-bold text-slate-900 dark:text-white">
               Edit Preparation Guide Section
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-600 dark:text-slate-400">
-              Modify the blueprint instructions or add new study advice. Changes persist directly into your database.
+            <DialogDescription className="sr-only">
+              Edit Preparation Guide Section
             </DialogDescription>
           </DialogHeader>
 
