@@ -51,15 +51,17 @@ export const AdminPanelPage: React.FC = () => {
   } = useAppData();
 
   const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'access' ? 'access' : 'weeks';
+  const initialTab = searchParams.get('tab') === 'access' && isMainAdmin ? 'access' : 'weeks';
   const [activeTab, setActiveTab] = useState<'weeks' | 'topics' | 'resources' | 'guide' | 'database' | 'access'>(initialTab);
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam === 'access') {
+    if (tabParam === 'access' && isMainAdmin) {
       setActiveTab('access');
+    } else if (activeTab === 'access' && !isMainAdmin) {
+      setActiveTab('weeks');
     }
-  }, [searchParams]);
+  }, [searchParams, isMainAdmin, activeTab]);
   const [editingWeek, setEditingWeek] = useState<(typeof weeklyPlans)[0] | null>(null);
   const [editingGuide, setEditingGuide] = useState<(typeof guideSections)[0] | null>(null);
 
@@ -124,23 +126,25 @@ export const AdminPanelPage: React.FC = () => {
           </div>
         </div>
 
-        <Link to="/admin/accessmanagement">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs cursor-pointer">
-            <UserCheck className="h-3.5 w-3.5" />
-            <span>Access Management</span>
-            {isMainAdmin && pendingAccessCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-black text-[10px] font-bold">
-                {pendingAccessCount}
-              </span>
-            )}
-            <ExternalLink className="h-3 w-3 opacity-60" />
-          </Button>
-        </Link>
+        {isMainAdmin && (
+          <Link to="/admin/accessmanagement">
+            <Button variant="outline" size="sm" className="gap-1.5 text-xs cursor-pointer">
+              <UserCheck className="h-3.5 w-3.5" />
+              <span>Access Management</span>
+              {pendingAccessCount > 0 && (
+                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-black text-[10px] font-bold">
+                  {pendingAccessCount}
+                </span>
+              )}
+              <ExternalLink className="h-3 w-3 opacity-60" />
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* Main Admin Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid grid-cols-3 sm:grid-cols-6 h-auto sm:h-9 w-full gap-1">
+        <TabsList className={`grid ${isMainAdmin ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-3 sm:grid-cols-5'} h-auto sm:h-9 w-full gap-1`}>
           <TabsTrigger value="weeks" className="text-xs gap-1.5">
             <Calendar className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Weekly Plans (52)</span>
@@ -161,15 +165,17 @@ export const AdminPanelPage: React.FC = () => {
             <Database className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Maintenance</span>
           </TabsTrigger>
-          <TabsTrigger value="access" className="text-xs gap-1.5">
-            <UserCheck className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Access Management</span>
-            {isMainAdmin && pendingAccessCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500 text-black text-[10px] font-bold">
-                {pendingAccessCount}
-              </span>
-            )}
-          </TabsTrigger>
+          {isMainAdmin && (
+            <TabsTrigger value="access" className="text-xs gap-1.5">
+              <UserCheck className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Access Management</span>
+              {pendingAccessCount > 0 && (
+                <span className="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500 text-black text-[10px] font-bold">
+                  {pendingAccessCount}
+                </span>
+              )}
+            </TabsTrigger>
+          )}
         </TabsList>
 
         {/* TAB 1: WEEKLY PLANS */}
@@ -354,9 +360,11 @@ export const AdminPanelPage: React.FC = () => {
         </TabsContent>
 
         {/* TAB 6: ACCESS MANAGEMENT (MAIN ADMIN ONLY) */}
-        <TabsContent value="access" className="pt-4">
-          <AccessManagementPanel />
-        </TabsContent>
+        {isMainAdmin && (
+          <TabsContent value="access" className="pt-4">
+            <AccessManagementPanel />
+          </TabsContent>
+        )}
       </Tabs>
 
       {/* Edit Week Dialog */}

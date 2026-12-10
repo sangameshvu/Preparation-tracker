@@ -21,27 +21,27 @@
   --glass-shadow-dark: 0 8px 32px 0 rgba(0, 0, 0, 0.80);
 
   /* Tier 1: Glass Thin */
-  --glass-thin-bg-light: rgba(255, 255, 255, 0.38);
-  --glass-thin-bg-dark: rgba(22, 22, 22, 0.48);
-  --glass-thin-blur: 12px;
-  --glass-thin-saturate: 160%;
+  --glass-thin-bg-light: rgba(255, 255, 255, 0.42);
+  --glass-thin-bg-dark: rgba(22, 22, 22, 0.52);
+  --glass-thin-blur: 8px;
+  --glass-thin-saturate: 140%;
 
   /* Tier 2: Glass Regular */
-  --glass-regular-bg-light: rgba(255, 255, 255, 0.58);
-  --glass-regular-bg-dark: rgba(12, 12, 12, 0.66);
-  --glass-regular-blur: 20px;
-  --glass-regular-saturate: 180%;
+  --glass-regular-bg-light: rgba(255, 255, 255, 0.62);
+  --glass-regular-bg-dark: rgba(12, 12, 12, 0.70);
+  --glass-regular-blur: 12px;
+  --glass-regular-saturate: 150%;
 
   /* Tier 3: Glass Thick */
-  --glass-thick-bg-light: rgba(255, 255, 255, 0.80);
-  --glass-thick-bg-dark: rgba(8, 8, 8, 0.85);
-  --glass-thick-blur: 28px;
-  --glass-thick-saturate: 180%;
+  --glass-thick-bg-light: rgba(255, 255, 255, 0.84);
+  --glass-thick-bg-dark: rgba(8, 8, 8, 0.88);
+  --glass-thick-blur: 16px;
+  --glass-thick-saturate: 160%;
 
   /* Tier 4: Glass Tint (Light Mode Brand Blue; Dark Mode Obsidian Smoked Chrome via .dark .glass-tint) */
-  --glass-tint-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.78), rgba(96, 165, 250, 0.62));
-  --glass-tint-blur: 16px;
-  --glass-tint-saturate: 180%;
+  --glass-tint-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.82), rgba(96, 165, 250, 0.68));
+  --glass-tint-blur: 12px;
+  --glass-tint-saturate: 150%;
 }
 
 /* ========================================================================= */
@@ -64,7 +64,7 @@
   background-color: var(--ambient-bg-dark);
 }
 
-/* Floating colored ambient light blobs */
+/* Floating colored ambient light blobs (GPU-cheap multi-stop radial gradients, zero per-frame blur filter) */
 .ambient-blob-container {
   position: absolute;
   inset: 0;
@@ -72,112 +72,73 @@
   height: 100%;
   overflow: hidden;
   pointer-events: none;
-  transform: translateZ(0);
+  contain: strict;
 }
 
-/* Optional 60s slow drift transform loop (only for data-glass="full" and no reduced-motion) */
-@keyframes ambientDrift {
-  0% {
-    transform: rotate(0deg) scale(1) translate(0px, 0px);
-  }
-  33% {
-    transform: rotate(4deg) scale(1.05) translate(25px, -15px);
-  }
-  66% {
-    transform: rotate(-3deg) scale(0.96) translate(-20px, 20px);
-  }
-  100% {
-    transform: rotate(0deg) scale(1) translate(0px, 0px);
-  }
-}
-
-html[data-glass="full"]:not(.reduce-motion) .ambient-blob-container {
-  animation: ambientDrift 64s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ambient-blob-container {
-    animation: none !important;
-  }
-}
-
-html[data-glass="reduced"] .ambient-blob-container,
-html[data-glass="off"] .ambient-blob-container {
-  animation: none !important;
-}
-
-/* Light Mode Blobs: blue #93C5FD, violet #C4B5FD, teal #99F6E4, peach #FED7AA at 35-50% */
+/* Light Mode Blobs: blue #93C5FD, violet #C4B5FD, teal #99F6E4, peach #FED7AA */
 .blob-1 {
   position: absolute;
-  top: -8%;
-  left: -8%;
-  width: 52vw;
-  height: 52vw;
-  max-width: 650px;
-  max-height: 650px;
+  top: -12%;
+  left: -10%;
+  width: 58vw;
+  height: 58vw;
+  max-width: 720px;
+  max-height: 720px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(147, 197, 253, 0.45) 0%, rgba(147, 197, 253, 0) 70%);
-  filter: blur(60px);
+  background: radial-gradient(circle, rgba(147, 197, 253, 0.36) 0%, rgba(147, 197, 253, 0.14) 38%, rgba(147, 197, 253, 0) 70%);
 }
 
 .blob-2 {
   position: absolute;
-  top: 15%;
-  right: -10%;
-  width: 56vw;
-  height: 56vw;
-  max-width: 700px;
-  max-height: 700px;
+  top: 12%;
+  right: -12%;
+  width: 60vw;
+  height: 60vw;
+  max-width: 760px;
+  max-height: 760px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(196, 181, 253, 0.42) 0%, rgba(196, 181, 253, 0) 70%);
-  filter: blur(65px);
+  background: radial-gradient(circle, rgba(196, 181, 253, 0.32) 0%, rgba(196, 181, 253, 0.12) 40%, rgba(196, 181, 253, 0) 70%);
 }
 
 .blob-3 {
   position: absolute;
-  bottom: -10%;
-  left: 20%;
+  bottom: -14%;
+  left: 18%;
+  width: 54vw;
+  height: 54vw;
+  max-width: 680px;
+  max-height: 680px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(153, 246, 228, 0.30) 0%, rgba(153, 246, 228, 0.10) 40%, rgba(153, 246, 228, 0) 70%);
+}
+
+.blob-4 {
+  position: absolute;
+  bottom: 22%;
+  left: -14%;
   width: 50vw;
   height: 50vw;
   max-width: 620px;
   max-height: 620px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(153, 246, 228, 0.40) 0%, rgba(153, 246, 228, 0) 70%);
-  filter: blur(70px);
-}
-
-.blob-4 {
-  position: absolute;
-  bottom: 25%;
-  left: -12%;
-  width: 45vw;
-  height: 45vw;
-  max-width: 550px;
-  max-height: 550px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(254, 215, 170, 0.45) 0%, rgba(254, 215, 170, 0) 70%);
-  filter: blur(60px);
+  background: radial-gradient(circle, rgba(254, 215, 170, 0.34) 0%, rgba(254, 215, 170, 0.12) 38%, rgba(254, 215, 170, 0) 70%);
 }
 
 /* Dark Mode Achromatic Specular Blobs: subtle monochrome silver/graphite glow on #000000 (zero blue cast) */
 .dark .blob-1 {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 70%);
-  filter: blur(80px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 42%, rgba(255, 255, 255, 0) 72%);
 }
 
 .dark .blob-2 {
-  background: radial-gradient(circle, rgba(212, 212, 216, 0.042) 0%, rgba(212, 212, 216, 0) 70%);
-  filter: blur(85px);
+  background: radial-gradient(circle, rgba(212, 212, 216, 0.036) 0%, rgba(212, 212, 216, 0.012) 42%, rgba(212, 212, 216, 0) 72%);
 }
 
 .dark .blob-3 {
-  background: radial-gradient(circle, rgba(161, 161, 170, 0.032) 0%, rgba(161, 161, 170, 0) 70%);
-  filter: blur(85px);
+  background: radial-gradient(circle, rgba(161, 161, 170, 0.028) 0%, rgba(161, 161, 170, 0.008) 42%, rgba(161, 161, 170, 0) 72%);
 }
 
 .dark .blob-4 {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 70%);
-  filter: blur(80px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.022) 0%, rgba(255, 255, 255, 0.006) 42%, rgba(255, 255, 255, 0) 72%);
 }
 
 /* ========================================================================= */
@@ -233,6 +194,7 @@ html[data-glass="off"] .ambient-blob-container {
 /* TIER 2: .glass-regular (Cards, sidebar, header, popovers, chart cards, stat tiles, mobile bar) */
 .glass-regular {
   position: relative;
+  contain: layout style;
   background-color: var(--glass-regular-bg-light);
   border-width: 1px;
   border-style: solid;
@@ -258,6 +220,7 @@ html[data-glass="off"] .ambient-blob-container {
 /* TIER 3: .glass-thick (Drawers, modals, command palette, AI Coach, tables, forms, dense text) */
 .glass-thick {
   position: relative;
+  contain: layout style;
   background-color: var(--glass-thick-bg-light);
   border-width: 1px;
   border-style: solid;

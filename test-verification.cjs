@@ -581,6 +581,37 @@ test('Strict Per-Profile Data Isolation: blank workspace for new users, ownershi
   assert(coachPage.includes('getCoachKeysForUser'), 'User-scoped AI Coach sessions missing in AICoachPage.tsx');
 });
 
+// 33. VERIFY STRICT ADMIN-ONLY ACCESS MANAGEMENT, PERFORMANCE OPTIMIZATIONS & COMMUNITY FEATURE
+test('Strict Admin-Only Access Management, Performance Optimizations, and Community (User ID Search, Chat, Daily Progress)', () => {
+  // Non-admins must not see Access Management buttons or route
+  const accessGate = fs.readFileSync(path.join(__dirname, 'src/components/auth/AccessGateScreen.tsx'), 'utf8');
+  assert(!accessGate.includes('to="/admin/accessmanagement"'), 'AccessGateScreen must not expose Admin Access Management link to non-admins');
+
+  const accessMgmtPage = fs.readFileSync(path.join(__dirname, 'src/pages/AccessManagementPage.tsx'), 'utf8');
+  assert(accessMgmtPage.includes('!isAuthenticated || !isMainAdmin'), 'AccessManagementPage must redirect non-admins away');
+
+  const adminPage = fs.readFileSync(path.join(__dirname, 'src/pages/AdminPanelPage.tsx'), 'utf8');
+  assert(adminPage.includes('{isMainAdmin && ('), 'AdminPanelPage must strictly gate Access Management tab/button behind isMainAdmin');
+
+  // Performance: debounced vault write + lazy-loaded Home chart + blur-free ambient blobs
+  const appCtx = fs.readFileSync(path.join(__dirname, 'src/context/AppDataContext.tsx'), 'utf8');
+  assert(appCtx.includes('flushLocalVault'), 'Debounced flushLocalVault missing in AppDataContext');
+
+  const glassCss = fs.readFileSync(path.join(__dirname, 'src/styles/glass.css'), 'utf8');
+  assert(!glassCss.includes('filter: blur(80px)'), 'Heavy per-frame blur filter on ambient blobs should be removed');
+
+  // Community serverless function, service, page, and route
+  assert(fs.existsSync(path.join(__dirname, 'netlify/functions/community.ts')), 'netlify/functions/community.ts missing');
+  assert(fs.existsSync(path.join(__dirname, 'src/services/communityService.ts')), 'src/services/communityService.ts missing');
+  assert(fs.existsSync(path.join(__dirname, 'src/pages/CommunityPage.tsx')), 'src/pages/CommunityPage.tsx missing');
+
+  const appTsx = fs.readFileSync(path.join(__dirname, 'src/App.tsx'), 'utf8');
+  assert(appTsx.includes('path="community"'), '/community route missing in App.tsx');
+
+  const sidebar = fs.readFileSync(path.join(__dirname, 'src/components/layout/Sidebar.tsx'), 'utf8');
+  assert(sidebar.includes("path: '/community'"), 'Community link missing in Sidebar.tsx');
+});
+
 console.log(`\n📊 Test Results: ${passedTests}/${totalTests} Passed (${Math.round((passedTests/totalTests)*100)}%)\n`);
 
 if (passedTests === totalTests) {

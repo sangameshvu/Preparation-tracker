@@ -39,6 +39,7 @@ import { addDays, subDays, differenceInCalendarDays, parseISO, format, startOfWe
 import { calculateStreak } from '../utils/streakCalculator';
 import { loadUserVocabProgress, saveUserVocabProgress, createDefaultUserProgress } from '../services/vocabStorage';
 import { fetchCloudVault, pushCloudVault, queueCloudSync, cancelPendingCloudSync } from '../services/cloudSyncService';
+import { publishDailyProgressSnapshot } from '../services/communityService';
 import {
   MAIN_ADMIN_EMAIL,
   MAIN_ADMIN_PASSWORD,
@@ -1222,15 +1223,18 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       .catch((e) => console.warn('Could not fetch cloud vault on mount:', e));
   }, [authSession.isAuthenticated, authSession.user, todayDateStr, hydrateFromVault]);
 
-  // Continuous per-user local vault persistence + debounced cloud sync (NEVER leaks across users)
-  useEffect(() => {
+  const localPersistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestSnapshotRef = useRef<(() => any) | null>(null);
+  latestSnapshotRef.current = getVaultSnapshot;
+
+  const flushLocalVault = useCallback(() => {
     if (!authSession.isAuthenticated || !profile.id || profile.id === 'user-guest') return;
     if (activeVaultUserIdRef.current !== profile.id) return;
-
-    const snapshot = getVaultSnapshot();
+    const fn = latestSnapshotRef.current;
+    if (!fn) return;
     try {
+      const snapshot = fn();
       localStorage.setItem(`cat2027_vault_${profile.id}`, JSON.stringify(snapshot));
-      // Backward compatibility ONLY for Sangamesh's existing personal account
       if (profile.id === 'user-sangamesh-vu') {
         localStorage.setItem(STORAGE_PREFIX + 'aeon_reading', JSON.stringify(snapshot.aeonHabit));
         localStorage.setItem(STORAGE_PREFIX + 'puzzle_dates', JSON.stringify(snapshot.puzzleHabit.completedDates));
@@ -1239,6 +1243,38 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     } catch (e) {
       console.error('Error saving user-scoped vault to storage', e);
     }
+  }, [authSession.isAuthenticated, profile.id]);
+
+  // Flush pending local vault write on tab hide / page unload so debounced saves never drop data
+  useEffect(() => {
+    const handleFlush = () => {
+      if (localPersistTimerRef.current) {
+        clearTimeout(localPersistTimerRef.current);
+        localPersistTimerRef.current = null;
+        flushLocalVault();
+      }
+    };
+    window.addEventListener('pagehide', handleFlush);
+    window.addEventListener('beforeunload', handleFlush);
+    return () => {
+      handleFlush();
+      window.removeEventListener('pagehide', handleFlush);
+      window.removeEventListener('beforeunload', handleFlush);
+    };
+  }, [flushLocalVault]);
+
+  // Continuous per-user debounced local vault persistence + cloud sync (non-blocking & strictly isolated)
+  useEffect(() => {
+    if (!authSession.isAuthenticated || !profile.id || profile.id === 'user-guest') return;
+    if (activeVaultUserIdRef.current !== profile.id) return;
+
+    if (localPersistTimerRef.current) {
+      clearTimeout(localPersistTimerRef.current);
+    }
+    localPersistTimerRef.current = setTimeout(() => {
+      localPersistTimerRef.current = null;
+      flushLocalVault();
+    }, 300);
 
     queueCloudSync(profile.id, profile.email || '', getVaultSnapshot);
   }, [
@@ -1261,13 +1297,77 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     speedMathCompletedDates,
     activities,
     profile,
-    getVaultSnapshot
+    getVaultSnapshot,
+    flushLocalVault
   ]);
 
-  // Recalculate 52-week dates when prepStartDate changes (always normalized to Monday -> Sunday)
+  // Recalculate 52-week dates only when week 1 startDate actually diverges from prepStartDate
   useEffect(() => {
-    setWeeklyPlans((prev) => recalculateWeeklyPlansDates(prev, profile.prepStartDate || '2026-12-01'));
+    const expectedStart = profile.prepStartDate || '2026-12-01';
+    setWeeklyPlans((prev) => {
+      const firstWeek = prev[0];
+      const normalized = recalculateWeeklyPlansDates(prev, expectedStart);
+      if (firstWeek && normalized[0] && firstWeek.startDate === normalized[0].startDate && prev.length === normalized.length) {
+        return prev;
+      }
+      return normalized;
+    });
   }, [profile.prepStartDate]);
+
+  // Debounced publish of non-sensitive daily progress summary for Community friends
+  useEffect(() => {
+    if (!authSession.isAuthenticated || !profile.id || profile.id === 'user-guest') return;
+    if (activeVaultUserIdRef.current !== profile.id) return;
+
+    const timer = setTimeout(() => {
+      const vocab = loadUserVocabProgress(profile.id);
+      const todayVocabSession = vocab?.sessionsHistory?.[todayDateStr];
+      const vocabToday = todayVocabSession
+        ? Object.keys(todayVocabSession.wordReviews || {}).length +
+          Object.keys(todayVocabSession.rootReviews || {}).length
+        : 0;
+      const todayMinutes = activities
+        .filter((a) => a.date === todayDateStr && Number(a.durationMinutes) > 0)
+        .reduce((acc, a) => acc + Number(a.durationMinutes || 0), 0);
+      const streakDays = Math.max(
+        aeonHabit.streak,
+        puzzleHabit.streak,
+        speedMathHabit.streak,
+        vocab?.currentStreak || 0
+      );
+      publishDailyProgressSnapshot({
+        userId: profile.id,
+        displayName: profile.displayName || 'CAT Aspirant',
+        targetYear: profile.catTargetYear || 2027,
+        todayDate: todayDateStr,
+        dailyGoalsDone: todayGoals.filter((g) => g.completed).length,
+        dailyGoalsTotal: todayGoals.length,
+        aeonDoneToday: aeonHabit.isTodayDone,
+        vocabReviewedToday: vocabToday,
+        puzzleDoneToday: puzzleHabit.isTodayDone,
+        speedMathDoneToday: speedMathHabit.isTodayDone,
+        todayStudyMinutes: todayMinutes,
+        streakDays,
+        updatedAt: new Date().toISOString()
+      });
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [
+    authSession.isAuthenticated,
+    profile.id,
+    profile.displayName,
+    profile.catTargetYear,
+    todayDateStr,
+    todayGoals,
+    activities,
+    aeonHabit.isTodayDone,
+    aeonHabit.streak,
+    puzzleHabit.isTodayDone,
+    puzzleHabit.streak,
+    speedMathHabit.isTodayDone,
+    speedMathHabit.streak
+  ]);
 
   // Actions
   const addActivity = (act: Omit<StudyActivityItem, 'id' | 'timestamp'> & { timestamp?: string }) => {
@@ -2645,6 +2745,11 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     };
   }, [profile, topicProgress, mockTests, mistakes, aeonHabit, puzzleHabit, speedMathHabit]);
 
+  const pendingAccessCount = useMemo(
+    () => accessRequests.filter((r) => r.status === 'pending').length,
+    [accessRequests]
+  );
+
   return (
     <AppDataContext.Provider
       value={{
@@ -2661,7 +2766,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
         setPendingAccessEmail,
         checkPendingApprovalStatus,
         accessRequests,
-        pendingAccessCount: accessRequests.filter((r) => r.status === 'pending').length,
+        pendingAccessCount,
         isLoadingAccessRequests,
         refreshAccessRequests,
         approveAccessRequest,

@@ -45,6 +45,7 @@ export const TopNav: React.FC<TopNavProps> = ({
     if (path.startsWith('/insights') || path === '/analytics' || path === '/history') return 'Insights';
     if (path.startsWith('/notes') || path === '/sticky-board') return 'Notes';
     if (path.startsWith('/guide')) return 'Preparation Guide';
+    if (path.startsWith('/community')) return 'Community';
     if (path.startsWith('/resources')) return 'Resources';
     if (path.startsWith('/routines')) return 'Daily Routines';
     if (path.startsWith('/ai-coach') || path.startsWith('/coach')) return 'AI Study Coach & Assistant';

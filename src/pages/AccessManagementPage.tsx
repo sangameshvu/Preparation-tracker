@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { AccessManagementPanel } from '../components/admin/AccessManagementPanel';
 import { Button } from '../components/ui/button';
@@ -7,6 +7,11 @@ import { useAppData } from '../context/AppDataContext';
 
 export const AccessManagementPage: React.FC = () => {
   const { isAuthenticated, isMainAdmin } = useAppData();
+
+  // Strictly block non-admin accounts from even viewing or accessing Access Management
+  if (!isAuthenticated || !isMainAdmin) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="space-y-6 pb-12 max-w-6xl mx-auto">

@@ -25,6 +25,7 @@ const AICoachPage = lazy(() => import('./pages/AICoachPage').then((m) => ({ defa
 const ProfileSettingsPage = lazy(() => import('./pages/ProfileSettingsPage').then((m) => ({ default: m.ProfileSettingsPage })));
 const AdminPanelPage = lazy(() => import('./pages/AdminPanelPage').then((m) => ({ default: m.AdminPanelPage })));
 const AccessManagementPage = lazy(() => import('./pages/AccessManagementPage').then((m) => ({ default: m.AccessManagementPage })));
+const CommunityPage = lazy(() => import('./pages/CommunityPage').then((m) => ({ default: m.CommunityPage })));
 const DevGlassPage = lazy(() => import('./pages/DevGlassPage').then((m) => ({ default: m.DevGlassPage })));
 
 export const App: React.FC = () => {
@@ -58,6 +59,7 @@ export const App: React.FC = () => {
                     <Route path="resources" element={<FreeResourcesPage />} />
                     <Route path="routines" element={<DailyRoutinesPage />} />
                     <Route path="guide" element={<PrepGuidePage />} />
+                    <Route path="community" element={<CommunityPage />} />
                     <Route path="ai-coach" element={<AICoachPage />} />
                     <Route path="coach" element={<Navigate to="/ai-coach" replace />} />
                     <Route path="settings" element={<ProfileSettingsPage />} />

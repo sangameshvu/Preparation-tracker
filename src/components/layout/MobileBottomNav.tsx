@@ -15,7 +15,8 @@ import {
   Sun,
   Moon,
   Bot,
-  X
+  X,
+  Users
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAppData } from '../../context/AppDataContext';
@@ -150,6 +151,20 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenCoach })
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-2">
                   Analytics & History
                 </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreDrawerOpen(false);
+                    navigate('/community');
+                  }}
+                  className="w-full mb-2 flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-border/60 hover:bg-blue-50/50 dark:hover:bg-white/[0.08] transition-colors text-left"
+                >
+                  <Users className="h-5 w-5 text-blue-600 dark:text-zinc-200" />
+                  <div>
+                    <span className="text-sm font-semibold text-foreground block">Community</span>
+                    <span className="text-xs text-muted-foreground">Friends progress &amp; 1-on-1 chat</span>
+                  </div>
+                </button>
                 <button
                   type="button"
                   onClick={() => {

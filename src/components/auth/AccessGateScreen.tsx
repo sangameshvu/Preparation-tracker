@@ -121,7 +121,7 @@ export const AccessGateScreen: React.FC = () => {
       } else if (status === 'rejected') {
         toast.error('Your access request was rejected by the Main Admin.');
       } else {
-        toast.info('Still pending Main Admin approval in /admin/accessmanagement.');
+        toast.info('Still pending Main Admin approval.');
       }
     } finally {
       setIsCheckingStatus(false);
@@ -146,15 +146,6 @@ export const AccessGateScreen: React.FC = () => {
               </p>
             </div>
           </div>
-
-          <Link
-            to="/admin/accessmanagement"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full glass-thin text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
-            title="Main Admin Access Management Portal"
-          >
-            <ShieldCheck className="h-3 w-3" />
-            <span>Admin</span>
-          </Link>
         </div>
 
         {/* Pending / Approved / Rejected Request Banner */}

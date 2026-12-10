@@ -24,22 +24,25 @@ export const AppShell: React.FC = () => {
     navigate('/ai-coach');
   };
 
-  // Progressive enhancement: Specular cursor-follow highlight for desktop pointer devices
+  // Progressive enhancement: throttled specular cursor-follow highlight for desktop pointer devices
   React.useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia('(pointer: fine)').matches) return;
 
     let rafId: number | null = null;
+    let lastUpdate = 0;
     const handleMouseMove = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement).closest('.specular-follow') as HTMLElement | null;
+      const now = performance.now();
+      if (now - lastUpdate < 32) return;
+      const el = e.target instanceof Element ? e.target : null;
+      const target = el?.closest('.specular-follow') as HTMLElement | null;
       if (!target) return;
 
+      lastUpdate = now;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
         const rect = target.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        target.style.setProperty('--mouse-x', `${x}px`);
-        target.style.setProperty('--mouse-y', `${y}px`);
+        target.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+        target.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
       });
     };
 
@@ -50,19 +53,11 @@ export const AppShell: React.FC = () => {
     };
   }, []);
 
-  const isAccessPortalRoute = location.pathname.startsWith('/admin/accessmanagement');
-
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen text-foreground antialiased font-sans relative selection:bg-blue-500/20 dark:selection:bg-white/20">
         <AmbientBackground />
-        {isAccessPortalRoute ? (
-          <main className="px-4 py-8 md:px-8 max-w-6xl w-full mx-auto relative z-10">
-            <Outlet />
-          </main>
-        ) : (
-          <AccessGateScreen />
-        )}
+        <AccessGateScreen />
       </div>
     );
   }

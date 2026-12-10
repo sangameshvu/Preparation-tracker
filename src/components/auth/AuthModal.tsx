@@ -511,7 +511,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
                 </div>
 
                 <div className="px-2.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-muted-foreground">
-                  Requires Main Admin approval (<span className="font-mono">/admin/accessmanagement</span>).
+                  Requires Main Admin approval before sign-in.
                 </div>
 
                 {signupPendingEmail && (

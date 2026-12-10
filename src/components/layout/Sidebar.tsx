@@ -18,7 +18,8 @@ import {
   ShieldCheck,
   ChevronDown,
   ExternalLink,
-  UserCheck
+  UserCheck,
+  Users
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAppData } from '../../context/AppDataContext';
@@ -77,6 +78,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { name: 'Study Notes & Q&A', path: '/notes' },
         { name: 'Sticky Board', path: '/sticky-board' }
       ]
+    },
+    {
+      name: 'Community',
+      path: '/community',
+      icon: Users,
+      badge: undefined
     }
   ];
 
