@@ -44,6 +44,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
   const {
     profile,
     isAuthenticated,
+    isMainAdmin,
     login,
     signup,
     logout,
@@ -58,6 +59,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
 
   // Mode: 'signin' or 'signup'
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [signupPendingEmail, setSignupPendingEmail] = useState<string | null>(null);
 
   // Form State: Starts completely blank with NO pre-filled credentials
   const [displayNameInput, setDisplayNameInput] = useState('');
@@ -101,10 +103,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
+      const requestedEmail = emailInput.trim().toLowerCase();
       const res = await signup(displayNameInput, emailInput, passwordInput);
       if (res.success) {
         resetForm();
-        onOpenChange(false);
+        setSignupPendingEmail(requestedEmail);
       }
     } finally {
       setIsSubmitting(false);
@@ -305,7 +308,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
                 <span>Sign Out</span>
               </Button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                {isMainAdmin && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      onOpenChange(false);
+                      navigate('/admin/accessmanagement');
+                    }}
+                    className="text-xs cursor-pointer gap-1.5"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span>Access Management</span>
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -505,18 +522,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-muted-foreground leading-relaxed">
-                  ✨ <strong className="text-foreground">Multi-Profile Support:</strong> You can create however many profiles you want. Each profile maintains its own dedicated workspace and data.
+                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-muted-foreground leading-relaxed">
+                  🛡️ <strong className="text-foreground">Admin Approval Required:</strong> New signup requests are redirected to Admin Access Management (<span className="font-mono">/admin/accessmanagement</span>). You will have access only after approval.
                 </div>
+
+                {signupPendingEmail && (
+                  <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-700 dark:text-emerald-300 leading-relaxed">
+                    Request submitted for <strong className="font-mono">{signupPendingEmail}</strong>! Awaiting Main Admin approval.
+                  </div>
+                )}
 
                 <div className="pt-1">
                   <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full h-9 text-xs font-bold gap-1.5 shadow-sm cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white"
+                    className="w-full h-9 text-xs font-bold gap-1.5 shadow-sm cursor-pointer"
                   >
                     <UserPlus className="h-4 w-4" />
-                    <span>{isSubmitting ? 'Creating Profile...' : 'Create Profile & Sign In'}</span>
+                    <span>{isSubmitting ? 'Sending Request...' : 'Submit Signup Request'}</span>
                   </Button>
                 </div>
 

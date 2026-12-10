@@ -527,6 +527,38 @@ test('Dec 1 2026 Prep Calendar Restart, Topic Drag-and-Drop Reordering, Nav Clea
   assert(!weeklyPlanner.includes('Alternating Schedule Distribution Banner'), 'Highlighted Alternating Schedule banner should be removed from WeeklyPlannerPage');
 });
 
+// 31. VERIFY ADMIN ACCESS MANAGEMENT & SIGNUP APPROVAL GATE
+test('Admin Access Management: Main Admin restriction, /admin/accessmanagement route, serverless Blobs store, and approval-gated auth', () => {
+  const fnPath = path.join(__dirname, 'netlify/functions/access-management.ts');
+  assert(fs.existsSync(fnPath), 'netlify/functions/access-management.ts missing');
+  const fnCode = fs.readFileSync(fnPath, 'utf8');
+  assert(fnCode.includes("getStore('access-management')"), 'access-management Netlify Blobs store missing');
+  assert(fnCode.includes('sangameshvu136@gmail.com'), 'Main Admin email missing in function');
+  assert(fnCode.includes('Nutankumar136@*'), 'Main Admin password verification missing in function');
+  assert(fnCode.includes('request_signup'), 'request_signup action missing in function');
+  assert(fnCode.includes('verify_login'), 'verify_login action missing in function');
+  assert(fnCode.includes('review_request'), 'review_request action missing in function');
+  assert(fnCode.includes('list_requests'), 'list_requests action missing in function');
+
+  const svcCode = fs.readFileSync(path.join(__dirname, 'src/services/accessManagementService.ts'), 'utf8');
+  assert(svcCode.includes('submitSignupAccessRequest'), 'submitSignupAccessRequest missing');
+  assert(svcCode.includes('verifyRemoteLoginAccess'), 'verifyRemoteLoginAccess missing');
+  assert(svcCode.includes('reviewAccessRequestAsAdmin'), 'reviewAccessRequestAsAdmin missing');
+
+  const appCode = fs.readFileSync(path.join(__dirname, 'src/App.tsx'), 'utf8');
+  assert(appCode.includes('path="admin/accessmanagement"'), '/admin/accessmanagement route missing in App.tsx');
+
+  const adminPage = fs.readFileSync(path.join(__dirname, 'src/pages/AdminPanelPage.tsx'), 'utf8');
+  assert(adminPage.includes('Access Management'), 'Access Management tab/link missing in AdminPanelPage');
+  assert(adminPage.includes('AccessManagementPanel'), 'AccessManagementPanel missing in AdminPanelPage');
+
+  const panelCode = fs.readFileSync(path.join(__dirname, 'src/components/admin/AccessManagementPanel.tsx'), 'utf8');
+  assert(panelCode.includes('Approve') && panelCode.includes('Reject'), 'Approve/Reject controls missing in AccessManagementPanel');
+
+  const appShell = fs.readFileSync(path.join(__dirname, 'src/components/layout/AppShell.tsx'), 'utf8');
+  assert(appShell.includes('AccessGateScreen'), 'AccessGateScreen missing in AppShell');
+});
+
 console.log(`\n📊 Test Results: ${passedTests}/${totalTests} Passed (${Math.round((passedTests/totalTests)*100)}%)\n`);
 
 if (passedTests === totalTests) {

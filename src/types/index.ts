@@ -17,6 +17,20 @@ export type WeekStatus = 'Not started' | 'In progress' | 'Done' | 'Catch-up need
 
 export type ConfidenceScore = 1 | 2 | 3 | 4 | 5;
 
+export type AccessRequestStatus = 'pending' | 'approved' | 'rejected';
+
+export interface AccessRequestRecord {
+  id: string;
+  displayName: string;
+  email: string;
+  status: AccessRequestStatus;
+  requestedAt: string;
+  updatedAt?: string;
+  reviewedAt?: string | null;
+  reviewedBy?: string | null;
+  rejectionReason?: string | null;
+}
+
 export interface UserProfile {
   id: string;
   email?: string;
@@ -32,6 +46,8 @@ export interface UserProfile {
   dateFormat: string;
   timeFormat: '12h' | '24h';
   isAdmin: boolean;
+  isMainAdmin?: boolean;
+  accessStatus?: AccessRequestStatus;
   lastLoginAt?: string;
 }
 

@@ -22,7 +22,9 @@ import {
   DailyPracticeHabitState,
   DayScheduleAllocation,
   ClassTimetableEntry,
-  SectionType
+  SectionType,
+  AccessRequestRecord,
+  AccessRequestStatus
 } from '../types';
 import { initialPhases } from '../data/phases';
 import { initialTopics } from '../data/topics';
@@ -37,6 +39,17 @@ import { addDays, subDays, differenceInCalendarDays, parseISO, format, startOfWe
 import { calculateStreak } from '../utils/streakCalculator';
 import { loadUserVocabProgress, saveUserVocabProgress } from '../services/vocabStorage';
 import { fetchCloudVault, pushCloudVault, queueCloudSync } from '../services/cloudSyncService';
+import {
+  MAIN_ADMIN_EMAIL,
+  MAIN_ADMIN_PASSWORD,
+  isMainAdminEmail,
+  submitSignupAccessRequest,
+  verifyRemoteLoginAccess,
+  checkEmailAccessStatus,
+  fetchAccessRequestsAsAdmin,
+  reviewAccessRequestAsAdmin,
+  deleteAccessRequestAsAdmin
+} from '../services/accessManagementService';
 import { toast } from 'sonner';
 
 export const SANGAMESH_PROFILE: UserProfile = {
@@ -53,8 +66,30 @@ export const SANGAMESH_PROFILE: UserProfile = {
   themePreference: 'dark',
   dateFormat: 'DD/MM/YYYY',
   timeFormat: '12h',
-  isAdmin: true,
+  isAdmin: false,
+  isMainAdmin: false,
+  accessStatus: 'approved',
   lastLoginAt: '2026-11-22T15:00:00.000Z'
+};
+
+export const MAIN_ADMIN_PROFILE: UserProfile = {
+  id: 'user-main-admin',
+  email: MAIN_ADMIN_EMAIL,
+  password: MAIN_ADMIN_PASSWORD,
+  displayName: 'Sangamesh V U',
+  avatarUrl: '',
+  catTargetYear: 2027,
+  prepStartDate: '2026-12-01',
+  targetExamDate: '2027-11-28',
+  preferredDailyHours: 3.0,
+  preferredRoutine: 'working_professional_weekday',
+  themePreference: 'dark',
+  dateFormat: 'DD/MM/YYYY',
+  timeFormat: '12h',
+  isAdmin: true,
+  isMainAdmin: true,
+  accessStatus: 'approved',
+  lastLoginAt: '2026-12-10T00:00:00.000Z'
 };
 
 export const GUEST_PROFILE: UserProfile = {
@@ -82,9 +117,36 @@ interface AppDataContextType {
   registeredProfiles: UserProfile[];
   authSession: AuthSession;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  signup: (displayName: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  isMainAdmin: boolean;
+  login: (
+    email: string,
+    password: string
+  ) => Promise<{
+    success: boolean;
+    status?: AccessRequestStatus;
+    rejectionReason?: string | null;
+    error?: string;
+  }>;
+  signup: (
+    displayName: string,
+    email: string,
+    password: string
+  ) => Promise<{
+    success: boolean;
+    status?: AccessRequestStatus;
+    error?: string;
+  }>;
   logout: () => void;
+  pendingAccessEmail: string | null;
+  setPendingAccessEmail: (email: string | null) => void;
+  checkPendingApprovalStatus: (email: string) => Promise<AccessRequestStatus | 'not_found'>;
+  accessRequests: AccessRequestRecord[];
+  pendingAccessCount: number;
+  isLoadingAccessRequests: boolean;
+  refreshAccessRequests: () => Promise<void>;
+  approveAccessRequest: (requestId: string) => Promise<boolean>;
+  rejectAccessRequest: (requestId: string, reason?: string) => Promise<boolean>;
+  deleteAccessRequest: (requestId: string) => Promise<boolean>;
   cloudSyncStatus: { status: 'idle' | 'syncing' | 'synced' | 'error'; lastSyncedAt: string | null };
   syncNowToCloud: () => Promise<boolean>;
   syncDataToCloudVault: () => string;
@@ -360,24 +422,40 @@ function recalculateWeeklyPlansDates(plans: WeeklyPlanItem[], prepStartDate?: st
 }
 
 export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  // Profiles Registry: stores all registered user profiles (seeded with Sangamesh's profile)
+  // Profiles Registry: stores pre-seeded & approved user profiles (strictly one Main Admin)
   const [registeredProfiles, setRegisteredProfiles] = useState<UserProfile[]>(() => {
-    const saved = getInitialState<UserProfile[]>('registered_profiles', [SANGAMESH_PROFILE]).map((p) =>
-      migrateLegacyPrepStart(p)
-    );
-    if (!saved.some((p) => p.email?.toLowerCase() === 'sangamesh.vu@gmail.com')) {
-      return [...saved, SANGAMESH_PROFILE];
+    const saved: UserProfile[] = getInitialState<UserProfile[]>('registered_profiles', [SANGAMESH_PROFILE, MAIN_ADMIN_PROFILE]).map((p) => {
+      const migrated = migrateLegacyPrepStart(p);
+      const isMain = isMainAdminEmail(migrated.email);
+      return {
+        ...migrated,
+        isAdmin: isMain,
+        isMainAdmin: isMain
+      };
+    });
+    const list: UserProfile[] = [...saved];
+    if (!list.some((p) => p.email?.toLowerCase() === 'sangamesh.vu@gmail.com')) {
+      list.push(SANGAMESH_PROFILE);
     }
-    return saved;
+    if (!list.some((p) => isMainAdminEmail(p.email))) {
+      list.push(MAIN_ADMIN_PROFILE);
+    }
+    return list;
   });
 
   // Active Session: defaults to unauthenticated guest so Sangamesh is NOT the default profile!
   const [authSession, setAuthSession] = useState<AuthSession>(() => {
     const saved = getInitialState<AuthSession | null>('auth_session', null);
     if (saved && saved.isAuthenticated && saved.user && saved.user.email) {
+      const migratedUser = migrateLegacyPrepStart(saved.user);
+      const isMain = isMainAdminEmail(migratedUser.email);
       return {
         ...saved,
-        user: migrateLegacyPrepStart(saved.user)
+        user: {
+          ...migratedUser,
+          isAdmin: isMain,
+          isMainAdmin: isMain
+        }
       };
     }
     return {
@@ -391,10 +469,42 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [profile, setProfile] = useState<UserProfile>(() => {
     const savedSession = getInitialState<AuthSession | null>('auth_session', null);
     if (savedSession && savedSession.isAuthenticated && savedSession.user && savedSession.user.email) {
-      return migrateLegacyPrepStart(savedSession.user);
+      const migratedUser = migrateLegacyPrepStart(savedSession.user);
+      const isMain = isMainAdminEmail(migratedUser.email);
+      return {
+        ...migratedUser,
+        isAdmin: isMain,
+        isMainAdmin: isMain
+      };
     }
     return GUEST_PROFILE;
   });
+
+  const isMainAdmin = Boolean(authSession.isAuthenticated && isMainAdminEmail(profile.email));
+
+  const [pendingAccessEmail, setPendingAccessEmailState] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(STORAGE_PREFIX + 'pending_access_email');
+    } catch {
+      return null;
+    }
+  });
+
+  const setPendingAccessEmail = (email: string | null) => {
+    setPendingAccessEmailState(email);
+    try {
+      if (email) {
+        localStorage.setItem(STORAGE_PREFIX + 'pending_access_email', email);
+      } else {
+        localStorage.removeItem(STORAGE_PREFIX + 'pending_access_email');
+      }
+    } catch {
+      // Ignore storage failures
+    }
+  };
+
+  const [accessRequests, setAccessRequests] = useState<AccessRequestRecord[]>([]);
+  const [isLoadingAccessRequests, setIsLoadingAccessRequests] = useState(false);
 
   const [weeklyPlans, setWeeklyPlans] = useState<WeeklyPlanItem[]>(() => {
     const saved = getInitialState('weeklyPlans', initialWeeklyPlans);
@@ -1537,79 +1647,198 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     setProfile((prev) => ({ ...prev, ...updates }));
   };
 
-  const login = async (emailInput: string, passwordInput: string): Promise<{ success: boolean; error?: string }> => {
-    const cleanEmail = emailInput.trim().toLowerCase();
-    const found = registeredProfiles.find((p) => p.email?.trim().toLowerCase() === cleanEmail);
-
-    if (found && found.password === passwordInput) {
-      const migratedFound = migrateLegacyPrepStart(found);
-      const updatedProfile: UserProfile = {
-        ...migratedFound,
-        lastLoginAt: new Date().toISOString()
-      };
-
-      setRegisteredProfiles((prev) =>
-        prev.map((p) => (p.id === found.id ? updatedProfile : p))
-      );
-
-      // If logging into Sangamesh profile or user with vault data, restore their complete dataset
-      const vaultKey = `cat2027_vault_${found.id}`;
-      const savedVault = localStorage.getItem(vaultKey);
-      if (savedVault) {
-        try {
-          const data = JSON.parse(savedVault);
-          if (data.weeklyPlans) {
-            setWeeklyPlans(
-              recalculateWeeklyPlansDates(data.weeklyPlans, updatedProfile.prepStartDate || '2026-12-01')
-            );
-          }
-          if (data.classTimetable && Array.isArray(data.classTimetable)) {
-            setClassTimetable(data.classTimetable);
-          }
-          if (data.topics && Array.isArray(data.topics)) setTopics(data.topics);
-          if (data.tasks) {
-            const cleanTasks = ensureUniqueTaskIds(data.tasks);
-            setTasks(cleanTasks);
-            data.tasks = cleanTasks;
-            localStorage.setItem(vaultKey, JSON.stringify(data));
-            localStorage.setItem(STORAGE_PREFIX + 'tasks', JSON.stringify(cleanTasks));
-          }
-          if (data.topicProgress) setTopicProgress(data.topicProgress);
-          if (data.mockTests) setMockTests(data.mockTests);
-          if (data.mistakes) setMistakes(data.mistakes);
-          if (data.resources) setResources(data.resources);
-          if (data.routines) setRoutines(data.routines);
-          if (data.stickyNotes) setStickyNotes(data.stickyNotes);
-          if (data.studyNotes) setStudyNotes(data.studyNotes);
-          if (data.guideSections) setGuideSections(data.guideSections);
-          if (data.activities) setActivities(data.activities);
-          if (data.dailyGoals && Array.isArray(data.dailyGoals)) {
-            setDailyGoals(ensureDefaultGoalsForDate(data.dailyGoals, todayDateStr));
-          }
-          if (data.aeonHabit && data.aeonHabit.completedDates) {
-            setAeonCompletedDates(data.aeonHabit.completedDates);
-          }
-          if (data.vocabProgress) {
-            saveUserVocabProgress(data.vocabProgress);
-          }
-        } catch (err) {
-          console.error('Error loading vault for profile:', err);
-        }
+  const refreshAccessRequests = useCallback(async () => {
+    if (!authSession.isAuthenticated || !isMainAdminEmail(profile.email)) {
+      setAccessRequests([]);
+      return;
+    }
+    setIsLoadingAccessRequests(true);
+    try {
+      const res = await fetchAccessRequestsAsAdmin(MAIN_ADMIN_EMAIL, MAIN_ADMIN_PASSWORD);
+      if (res.success) {
+        setAccessRequests(res.requests);
       }
+    } finally {
+      setIsLoadingAccessRequests(false);
+    }
+  }, [authSession.isAuthenticated, profile.email]);
 
-      setProfile(updatedProfile);
-      const newSession: AuthSession = {
-        user: updatedProfile,
-        token: `sess_${found.id}_${Date.now()}`,
-        isAuthenticated: true,
-        loginTime: new Date().toISOString()
-      };
-      setAuthSession(newSession);
-      localStorage.setItem(STORAGE_PREFIX + 'auth_session', JSON.stringify(newSession));
-      toast.success(`🎉 Welcome back, ${updatedProfile.displayName}! Logged into your CAT 2027 profile.`);
+  useEffect(() => {
+    if (isMainAdmin) {
+      refreshAccessRequests();
+    } else {
+      setAccessRequests([]);
+    }
+  }, [isMainAdmin, refreshAccessRequests]);
 
-      // Immediately pull latest cloud vault to ensure cross-device consistency!
-      fetchCloudVault(found.id, found.email).then((cloudData) => {
+  // Ensure non-main-admin users who were later rejected by Main Admin lose access immediately
+  useEffect(() => {
+    if (
+      !authSession.isAuthenticated ||
+      isMainAdminEmail(profile.email) ||
+      profile.email?.toLowerCase() === 'sangamesh.vu@gmail.com' ||
+      !profile.email
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    checkEmailAccessStatus(profile.email)
+      .then((res) => {
+        if (cancelled) return;
+        if (res.status === 'rejected') {
+          localStorage.removeItem(STORAGE_PREFIX + 'auth_session');
+          setProfile(GUEST_PROFILE);
+          setAuthSession({
+            user: GUEST_PROFILE,
+            token: '',
+            isAuthenticated: false,
+            loginTime: ''
+          });
+          setPendingAccessEmail(profile.email || null);
+          toast.error('Your access was revoked or rejected by the Main Admin.');
+        }
+      })
+      .catch(() => {
+        // Ignore transient offline errors
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authSession.isAuthenticated, profile.email]);
+
+  const approveAccessRequest = async (requestId: string): Promise<boolean> => {
+    if (!isMainAdmin) {
+      toast.error('Unauthorized: Only Main Admin (sangameshvu136@gmail.com) can approve requests.');
+      return false;
+    }
+    const res = await reviewAccessRequestAsAdmin(MAIN_ADMIN_EMAIL, MAIN_ADMIN_PASSWORD, requestId, 'approved');
+    if (res.success) {
+      toast.success(`Access approved for ${res.request?.email || 'user'}.`);
+      await refreshAccessRequests();
+      return true;
+    }
+    toast.error(res.error || 'Could not approve request.');
+    return false;
+  };
+
+  const rejectAccessRequest = async (requestId: string, reason?: string): Promise<boolean> => {
+    if (!isMainAdmin) {
+      toast.error('Unauthorized: Only Main Admin (sangameshvu136@gmail.com) can reject requests.');
+      return false;
+    }
+    const res = await reviewAccessRequestAsAdmin(MAIN_ADMIN_EMAIL, MAIN_ADMIN_PASSWORD, requestId, 'rejected', reason);
+    if (res.success) {
+      toast.info(`Access rejected for ${res.request?.email || 'user'}.`);
+      await refreshAccessRequests();
+      return true;
+    }
+    toast.error(res.error || 'Could not reject request.');
+    return false;
+  };
+
+  const deleteAccessRequest = async (requestId: string): Promise<boolean> => {
+    if (!isMainAdmin) {
+      toast.error('Unauthorized: Main Admin only.');
+      return false;
+    }
+    const res = await deleteAccessRequestAsAdmin(MAIN_ADMIN_EMAIL, MAIN_ADMIN_PASSWORD, requestId);
+    if (res.success) {
+      toast.success('Access request record removed.');
+      await refreshAccessRequests();
+      return true;
+    }
+    toast.error(res.error || 'Could not remove request.');
+    return false;
+  };
+
+  const checkPendingApprovalStatus = async (email: string): Promise<AccessRequestStatus | 'not_found'> => {
+    const res = await checkEmailAccessStatus(email);
+    return res.status;
+  };
+
+  const authenticateResolvedProfile = (resolvedProfile: UserProfile) => {
+    const migratedFound = migrateLegacyPrepStart(resolvedProfile);
+    const isMain = isMainAdminEmail(migratedFound.email);
+    const updatedProfile: UserProfile = {
+      ...migratedFound,
+      isAdmin: isMain,
+      isMainAdmin: isMain,
+      accessStatus: 'approved',
+      lastLoginAt: new Date().toISOString()
+    };
+
+    setRegisteredProfiles((prev) => {
+      const exists = prev.some((p) => p.email?.trim().toLowerCase() === updatedProfile.email?.trim().toLowerCase());
+      if (exists) {
+        return prev.map((p) =>
+          p.email?.trim().toLowerCase() === updatedProfile.email?.trim().toLowerCase() ? updatedProfile : p
+        );
+      }
+      return [...prev, updatedProfile];
+    });
+
+    // If logging into profile with local vault data, restore their complete dataset
+    const vaultKey = `cat2027_vault_${updatedProfile.id}`;
+    const savedVault = localStorage.getItem(vaultKey);
+    if (savedVault) {
+      try {
+        const data = JSON.parse(savedVault);
+        if (data.weeklyPlans) {
+          setWeeklyPlans(
+            recalculateWeeklyPlansDates(data.weeklyPlans, updatedProfile.prepStartDate || '2026-12-01')
+          );
+        }
+        if (data.classTimetable && Array.isArray(data.classTimetable)) {
+          setClassTimetable(data.classTimetable);
+        }
+        if (data.topics && Array.isArray(data.topics)) setTopics(data.topics);
+        if (data.tasks) {
+          const cleanTasks = ensureUniqueTaskIds(data.tasks);
+          setTasks(cleanTasks);
+          data.tasks = cleanTasks;
+          localStorage.setItem(vaultKey, JSON.stringify(data));
+          localStorage.setItem(STORAGE_PREFIX + 'tasks', JSON.stringify(cleanTasks));
+        }
+        if (data.topicProgress) setTopicProgress(data.topicProgress);
+        if (data.mockTests) setMockTests(data.mockTests);
+        if (data.mistakes) setMistakes(data.mistakes);
+        if (data.resources) setResources(data.resources);
+        if (data.routines) setRoutines(data.routines);
+        if (data.stickyNotes) setStickyNotes(data.stickyNotes);
+        if (data.studyNotes) setStudyNotes(data.studyNotes);
+        if (data.guideSections) setGuideSections(data.guideSections);
+        if (data.activities) setActivities(data.activities);
+        if (data.dailyGoals && Array.isArray(data.dailyGoals)) {
+          setDailyGoals(ensureDefaultGoalsForDate(data.dailyGoals, todayDateStr));
+        }
+        if (data.aeonHabit && data.aeonHabit.completedDates) {
+          setAeonCompletedDates(data.aeonHabit.completedDates);
+        }
+        if (data.vocabProgress) {
+          saveUserVocabProgress(data.vocabProgress);
+        }
+      } catch (err) {
+        console.error('Error loading vault for profile:', err);
+      }
+    }
+
+    setPendingAccessEmail(null);
+    setProfile(updatedProfile);
+    const newSession: AuthSession = {
+      user: updatedProfile,
+      token: `sess_${updatedProfile.id}_${Date.now()}`,
+      isAuthenticated: true,
+      loginTime: new Date().toISOString()
+    };
+    setAuthSession(newSession);
+    localStorage.setItem(STORAGE_PREFIX + 'auth_session', JSON.stringify(newSession));
+    toast.success(`🎉 Welcome back, ${updatedProfile.displayName}! Logged into your CAT 2027 profile.`);
+
+    // Immediately pull latest cloud vault to ensure cross-device consistency!
+    fetchCloudVault(updatedProfile.id, updatedProfile.email)
+      .then((cloudData) => {
         if (cloudData) {
           hydrateFromVault(cloudData);
           setCloudSyncStatus({
@@ -1618,10 +1847,9 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
           });
           toast.success('☁️ Cross-device sync: loaded your latest cloud data!');
         } else {
-          // Push local vault to cloud so this device's data becomes available on other devices!
           const localVault = savedVault ? JSON.parse(savedVault) : getVaultSnapshot();
           if (localVault) {
-            pushCloudVault(found.id, found.email || '', localVault).then((res) => {
+            pushCloudVault(updatedProfile.id, updatedProfile.email || '', localVault).then((res) => {
               if (res.success) {
                 setCloudSyncStatus({
                   status: 'synced',
@@ -1631,23 +1859,104 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
             });
           }
         }
-      }).catch((err) => console.warn('Could not fetch cloud vault on login:', err));
+      })
+      .catch((err) => console.warn('Could not fetch cloud vault on login:', err));
+  };
 
-      return { success: true };
-    } else {
-      toast.error('Invalid email or password. Please verify your credentials.');
+  const login = async (
+    emailInput: string,
+    passwordInput: string
+  ): Promise<{
+    success: boolean;
+    status?: AccessRequestStatus;
+    rejectionReason?: string | null;
+    error?: string;
+  }> => {
+    const cleanEmail = emailInput.trim().toLowerCase();
+
+    // 1. Main Admin Authentication (sangameshvu136@gmail.com)
+    if (isMainAdminEmail(cleanEmail)) {
+      if (passwordInput === MAIN_ADMIN_PASSWORD) {
+        authenticateResolvedProfile(MAIN_ADMIN_PROFILE);
+        return { success: true, status: 'approved' };
+      }
+      toast.error('Invalid password for Main Admin account.');
       return { success: false, error: 'Invalid email or password' };
     }
+
+    // 2. Legacy pre-seeded personal profile (grandfathered)
+    const legacyFound = registeredProfiles.find(
+      (p) => p.email?.trim().toLowerCase() === cleanEmail && p.email?.trim().toLowerCase() === 'sangamesh.vu@gmail.com'
+    );
+    if (legacyFound && legacyFound.password === passwordInput) {
+      authenticateResolvedProfile(legacyFound);
+      return { success: true, status: 'approved' };
+    }
+
+    // 3. Verify against Access Management store (only approved users gain access)
+    const verification = await verifyRemoteLoginAccess(cleanEmail, passwordInput);
+
+    if (verification.status === 'pending') {
+      setPendingAccessEmail(cleanEmail);
+      toast.error('Access pending: Your signup request is awaiting Main Admin approval.');
+      return {
+        success: false,
+        status: 'pending',
+        error: verification.error || 'Your signup request is awaiting Main Admin approval.'
+      };
+    }
+
+    if (verification.status === 'rejected') {
+      setPendingAccessEmail(cleanEmail);
+      toast.error('Access denied: Your signup request was rejected by the Main Admin.');
+      return {
+        success: false,
+        status: 'rejected',
+        rejectionReason: verification.rejectionReason,
+        error: verification.error || 'Your access request was rejected by the Main Admin.'
+      };
+    }
+
+    if (verification.success && verification.user) {
+      const approvedUser: UserProfile = {
+        id: verification.user.id,
+        displayName: verification.user.displayName,
+        email: verification.user.email,
+        password: passwordInput,
+        avatarUrl: '',
+        catTargetYear: 2027,
+        prepStartDate: '2026-12-01',
+        targetExamDate: '2027-11-28',
+        preferredDailyHours: 3.0,
+        preferredRoutine: 'working_professional_weekday',
+        themePreference: 'dark',
+        dateFormat: 'DD/MM/YYYY',
+        timeFormat: '12h',
+        isAdmin: false,
+        isMainAdmin: false,
+        accessStatus: 'approved',
+        lastLoginAt: new Date().toISOString()
+      };
+      authenticateResolvedProfile(approvedUser);
+      return { success: true, status: 'approved' };
+    }
+
+    toast.error(verification.error || 'Invalid email or password. Please verify your credentials.');
+    return { success: false, error: verification.error || 'Invalid email or password' };
   };
 
   const signup = async (
     displayName: string,
     emailInput: string,
     passwordInput: string
-  ): Promise<{ success: boolean; error?: string }> => {
+  ): Promise<{
+    success: boolean;
+    status?: AccessRequestStatus;
+    error?: string;
+  }> => {
     const cleanEmail = emailInput.trim().toLowerCase();
     if (!displayName.trim()) {
-      toast.error('Please enter a display name');
+      toast.error('Please enter your full name');
       return { success: false, error: 'Display name required' };
     }
     if (!cleanEmail || !cleanEmail.includes('@')) {
@@ -1658,43 +1967,20 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       toast.error('Password must be at least 4 characters long');
       return { success: false, error: 'Password too short' };
     }
-
-    const exists = registeredProfiles.some((p) => p.email?.toLowerCase() === cleanEmail);
-    if (exists) {
+    if (isMainAdminEmail(cleanEmail) || cleanEmail === 'sangamesh.vu@gmail.com') {
       toast.error('An account with this email already exists. Please sign in instead.');
       return { success: false, error: 'Account already exists' };
     }
 
-    const newProfile: UserProfile = {
-      id: `user-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      displayName: displayName.trim(),
-      email: cleanEmail,
-      password: passwordInput,
-      avatarUrl: '',
-      catTargetYear: 2027,
-      prepStartDate: '2026-12-01',
-      targetExamDate: '2027-11-28',
-      preferredDailyHours: 3.0,
-      preferredRoutine: 'working_professional_weekday',
-      themePreference: 'dark',
-      dateFormat: 'DD/MM/YYYY',
-      timeFormat: '12h',
-      isAdmin: false,
-      lastLoginAt: new Date().toISOString()
-    };
+    const res = await submitSignupAccessRequest(displayName, cleanEmail, passwordInput);
+    if (res.success) {
+      setPendingAccessEmail(cleanEmail);
+      toast.success('Signup request sent to Admin Access Management (/admin/accessmanagement) for approval.');
+      return { success: true, status: 'pending' };
+    }
 
-    setRegisteredProfiles((prev) => [...prev, newProfile]);
-    setProfile(newProfile);
-    const session: AuthSession = {
-      user: newProfile,
-      token: `sess_${newProfile.id}_${Date.now()}`,
-      isAuthenticated: true,
-      loginTime: new Date().toISOString()
-    };
-    setAuthSession(session);
-    localStorage.setItem(STORAGE_PREFIX + 'auth_session', JSON.stringify(session));
-    toast.success(`🎉 Profile created! Welcome, ${newProfile.displayName}!`);
-    return { success: true };
+    toast.error(res.error || 'Unable to submit signup request.');
+    return { success: false, status: res.status, error: res.error };
   };
 
   const logout = () => {
@@ -2399,9 +2685,20 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
         registeredProfiles,
         authSession,
         isAuthenticated: authSession.isAuthenticated,
+        isMainAdmin,
         login,
         signup,
         logout,
+        pendingAccessEmail,
+        setPendingAccessEmail,
+        checkPendingApprovalStatus,
+        accessRequests,
+        pendingAccessCount: accessRequests.filter((r) => r.status === 'pending').length,
+        isLoadingAccessRequests,
+        refreshAccessRequests,
+        approveAccessRequest,
+        rejectAccessRequest,
+        deleteAccessRequest,
         cloudSyncStatus,
         syncNowToCloud,
         syncDataToCloudVault,

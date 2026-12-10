@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
+import { AccessManagementPanel } from '../components/admin/AccessManagementPanel';
 import {
   ShieldCheck,
   Edit2,
@@ -12,7 +14,9 @@ import {
   Calendar,
   Compass,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  UserCheck,
+  ExternalLink
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -30,9 +34,32 @@ import {
 } from '../components/ui/dialog';
 
 export const AdminPanelPage: React.FC = () => {
-  const { profile, weeklyPlans, updateWeeklyPlan, topics, resources, updateResource, addResource, deleteResource, guideSections, updateGuideSection, resetAllData } = useAppData();
+  const {
+    profile,
+    isMainAdmin,
+    pendingAccessCount,
+    weeklyPlans,
+    updateWeeklyPlan,
+    topics,
+    resources,
+    updateResource,
+    addResource,
+    deleteResource,
+    guideSections,
+    updateGuideSection,
+    resetAllData
+  } = useAppData();
 
-  const [activeTab, setActiveTab] = useState<'weeks' | 'topics' | 'resources' | 'guide' | 'database'>('weeks');
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'access' ? 'access' : 'weeks';
+  const [activeTab, setActiveTab] = useState<'weeks' | 'topics' | 'resources' | 'guide' | 'database' | 'access'>(initialTab);
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'access') {
+      setActiveTab('access');
+    }
+  }, [searchParams]);
   const [editingWeek, setEditingWeek] = useState<(typeof weeklyPlans)[0] | null>(null);
   const [editingGuide, setEditingGuide] = useState<(typeof guideSections)[0] | null>(null);
 
@@ -88,19 +115,32 @@ export const AdminPanelPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">System Administration Suite</h1>
             <Badge variant="purple" className="text-xs gap-1">
               <ShieldCheck className="h-3 w-3" />
-              Owner Mode
+              {isMainAdmin ? 'Main Admin' : 'Admin View'}
             </Badge>
           </div>
         </div>
+
+        <Link to="/admin/accessmanagement">
+          <Button variant="outline" size="sm" className="gap-1.5 text-xs cursor-pointer">
+            <UserCheck className="h-3.5 w-3.5" />
+            <span>Access Management</span>
+            {isMainAdmin && pendingAccessCount > 0 && (
+              <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-black text-[10px] font-bold">
+                {pendingAccessCount}
+              </span>
+            )}
+            <ExternalLink className="h-3 w-3 opacity-60" />
+          </Button>
+        </Link>
       </div>
 
       {/* Main Admin Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid grid-cols-5 h-9 w-full">
+        <TabsList className="grid grid-cols-3 sm:grid-cols-6 h-auto sm:h-9 w-full gap-1">
           <TabsTrigger value="weeks" className="text-xs gap-1.5">
             <Calendar className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Weekly Plans (52)</span>
@@ -120,6 +160,15 @@ export const AdminPanelPage: React.FC = () => {
           <TabsTrigger value="database" className="text-xs gap-1.5">
             <Database className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Maintenance</span>
+          </TabsTrigger>
+          <TabsTrigger value="access" className="text-xs gap-1.5">
+            <UserCheck className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Access Management</span>
+            {isMainAdmin && pendingAccessCount > 0 && (
+              <span className="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500 text-black text-[10px] font-bold">
+                {pendingAccessCount}
+              </span>
+            )}
           </TabsTrigger>
         </TabsList>
 
@@ -317,6 +366,11 @@ export const AdminPanelPage: React.FC = () => {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* TAB 6: ACCESS MANAGEMENT (MAIN ADMIN ONLY) */}
+        <TabsContent value="access" className="pt-4">
+          <AccessManagementPanel />
         </TabsContent>
       </Tabs>
 

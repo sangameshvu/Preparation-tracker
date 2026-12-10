@@ -24,6 +24,7 @@ const PrepGuidePage = lazy(() => import('./pages/PrepGuidePage').then((m) => ({ 
 const AICoachPage = lazy(() => import('./pages/AICoachPage').then((m) => ({ default: m.AICoachPage })));
 const ProfileSettingsPage = lazy(() => import('./pages/ProfileSettingsPage').then((m) => ({ default: m.ProfileSettingsPage })));
 const AdminPanelPage = lazy(() => import('./pages/AdminPanelPage').then((m) => ({ default: m.AdminPanelPage })));
+const AccessManagementPage = lazy(() => import('./pages/AccessManagementPage').then((m) => ({ default: m.AccessManagementPage })));
 const DevGlassPage = lazy(() => import('./pages/DevGlassPage').then((m) => ({ default: m.DevGlassPage })));
 
 export const App: React.FC = () => {
@@ -61,6 +62,8 @@ export const App: React.FC = () => {
                     <Route path="coach" element={<Navigate to="/ai-coach" replace />} />
                     <Route path="settings" element={<ProfileSettingsPage />} />
                     <Route path="admin" element={<AdminPanelPage />} />
+                    <Route path="admin/accessmanagement" element={<AccessManagementPage />} />
+                    <Route path="admin/access-management" element={<Navigate to="/admin/accessmanagement" replace />} />
                     <Route path="dev/glass" element={<DevGlassPage />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Route>

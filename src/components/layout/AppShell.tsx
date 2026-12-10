@@ -8,9 +8,12 @@ import { QuickAddModal } from './QuickAddModal';
 import { StudyTimerModal } from '../timer/StudyTimerModal';
 import { StudyTimerFloatingDock } from '../timer/StudyTimerFloatingDock';
 import { AmbientBackground } from '../common/AmbientBackground';
+import { AccessGateScreen } from '../auth/AccessGateScreen';
+import { useAppData } from '../../context/AppDataContext';
 import { Sparkles } from 'lucide-react';
 
 export const AppShell: React.FC = () => {
+  const { isAuthenticated } = useAppData();
   const [collapsed, setCollapsed] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -46,6 +49,23 @@ export const AppShell: React.FC = () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
+
+  const isAccessPortalRoute = location.pathname.startsWith('/admin/accessmanagement');
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen text-foreground antialiased font-sans relative selection:bg-blue-500/20 dark:selection:bg-white/20">
+        <AmbientBackground />
+        {isAccessPortalRoute ? (
+          <main className="px-4 py-8 md:px-8 max-w-6xl w-full mx-auto relative z-10">
+            <Outlet />
+          </main>
+        ) : (
+          <AccessGateScreen />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen text-foreground antialiased font-sans relative selection:bg-blue-500/20 dark:selection:bg-white/20">

@@ -29,7 +29,7 @@ interface MobileBottomNavProps {
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenCoach }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { stats, studyNotes } = useAppData();
+  const { stats, studyNotes, isMainAdmin, pendingAccessCount } = useAppData();
   const { theme, toggleTheme } = useTheme();
   const [moreDrawerOpen, setMoreDrawerOpen] = useState(false);
 
@@ -227,6 +227,26 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenCoach })
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-2">
                   System
                 </span>
+                {isMainAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMoreDrawerOpen(false);
+                      navigate('/admin/accessmanagement');
+                    }}
+                    className="w-full mb-2 flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.06] border border-border/60 text-xs font-semibold"
+                  >
+                    <span className="flex items-center gap-2">
+                      <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                      <span>Access Management</span>
+                    </span>
+                    {pendingAccessCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500 text-black text-[10px] font-bold">
+                        {pendingAccessCount} pending
+                      </span>
+                    )}
+                  </button>
+                )}
                 <div className="flex gap-2">
                   <button
                     type="button"

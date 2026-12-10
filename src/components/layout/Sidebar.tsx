@@ -17,7 +17,8 @@ import {
   Clock,
   ShieldCheck,
   ChevronDown,
-  ExternalLink
+  ExternalLink,
+  UserCheck
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAppData } from '../../context/AppDataContext';
@@ -34,7 +35,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   onOpenCoach
 }) => {
-  const { stats, studyNotes, stickyNotes } = useAppData();
+  const { stats, studyNotes, stickyNotes, isMainAdmin, pendingAccessCount } = useAppData();
   const location = useLocation();
   const navigate = useNavigate();
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -254,6 +255,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </PopoverPrimitive.Content>
             </PopoverPrimitive.Portal>
           </PopoverPrimitive.Root>
+
+          {/* Main Admin Only: Access Management Link */}
+          {isMainAdmin && (
+            <NavLink
+              to="/admin/accessmanagement"
+              className={cn(
+                'flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium transition-all duration-200 ease-out group',
+                isRouteActive('/admin/accessmanagement')
+                  ? 'glass-thin bg-blue-500/15 text-blue-700 border border-blue-400/40 dark:bg-white/[0.11] dark:text-white dark:border-white/25 font-bold shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5'
+              )}
+              title={collapsed ? 'Access Management' : undefined}
+            >
+              <UserCheck className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+              {!collapsed && <span className="truncate flex-1 text-[13px]">Access Management</span>}
+              {!collapsed && pendingAccessCount > 0 && (
+                <span className="ml-auto text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums bg-amber-500 text-black">
+                  {pendingAccessCount}
+                </span>
+              )}
+            </NavLink>
+          )}
 
           {/* Settings Nav Item */}
           <NavLink
