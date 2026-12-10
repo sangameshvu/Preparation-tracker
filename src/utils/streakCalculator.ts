@@ -1,4 +1,4 @@
-import { format, subDays, parseISO, differenceInCalendarDays } from 'date-fns';
+import { format, subDays, startOfWeek, addDays, parseISO, differenceInCalendarDays } from 'date-fns';
 
 export interface StreakResult {
   currentStreak: number;
@@ -99,7 +99,7 @@ export function calculateStreak(
 }
 
 /**
- * Generates the last N days with their completion status for calendar / habit inspection
+ * Generates the current week (Monday to Sunday) or last N days with completion status
  */
 export function getRecentHabitDays(
   completedDates: string[] = [],
@@ -118,6 +118,28 @@ export function getRecentHabitDays(
   const yesterdayStr = format(subDays(referenceDate, 1), 'yyyy-MM-dd');
 
   const days = [];
+  if (daysCount === 7) {
+    const monday = startOfWeek(referenceDate, { weekStartsOn: 1 });
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(monday, i);
+      const dateStr = format(d, 'yyyy-MM-dd');
+      const isToday = dateStr === todayStr;
+      const isYesterday = dateStr === yesterdayStr;
+      const dayName = format(d, 'EEE');
+      const label = isToday ? 'Today' : isYesterday ? 'Yesterday' : format(d, 'MMM d');
+
+      days.push({
+        dateStr,
+        dayName,
+        label,
+        isToday,
+        isYesterday,
+        completed: dateSet.has(dateStr)
+      });
+    }
+    return days;
+  }
+
   for (let i = daysCount - 1; i >= 0; i--) {
     const d = subDays(referenceDate, i);
     const dateStr = format(d, 'yyyy-MM-dd');

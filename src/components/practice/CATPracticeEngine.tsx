@@ -133,7 +133,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
   const [history, setHistory] = useState<PracticeSessionRecord[]>([]);
 
   // Daily Aeon Reading Habit (Global context with retroactive yesterday completion)
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getTodayDateStr();
   const isAeonReadToday = aeonHabit.isTodayDone;
 
   const handleToggleAeonRead = () => {
@@ -667,10 +667,10 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
             </div>
           </div>
 
-          {/* 7-Day Habit Tracker Circles & Streak Saver */}
+          {/* 7-Day Habit Tracker Circles & Streak Saver (Monday to Sunday) */}
           <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">7-Day Habit:</span>
+              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">Mon–Sun:</span>
               <div className="flex items-center gap-1.5">
                 {aeonRecentDays.map((d, i) => (
                   <button
@@ -682,7 +682,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                       d.completed
                         ? 'border-amber-500/50 bg-amber-500/20 text-amber-800 dark:text-amber-200'
                         : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500 hover:border-amber-400'
-                    }`}
+                    } ${d.isToday ? 'ring-2 ring-amber-500/50 dark:ring-white/40' : ''}`}
                   >
                     <span>{d.dayName[0]}</span>
                   </button>
@@ -760,10 +760,10 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
             </div>
           </div>
 
-          {/* 7-Day Habit Tracker Circles & Level Info */}
+          {/* 7-Day Habit Tracker Circles & Level Info (Monday to Sunday) */}
           <div className="pt-2 border-t border-blue-200/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 dark:text-zinc-400 font-semibold mr-1">7-Day Habit:</span>
+              <span className="text-slate-500 dark:text-zinc-400 font-semibold mr-1">Mon–Sun:</span>
               <div className="flex items-center gap-1.5">
                 {vocabRecentDays.map((d, i) => (
                   <div
@@ -773,7 +773,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
                       d.completed
                         ? 'border-blue-500/40 bg-blue-500/20 text-blue-800 dark:border-white/30 dark:bg-white/15 dark:text-white'
                         : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500'
-                    }`}
+                    } ${d.isToday ? 'ring-2 ring-blue-500/50 dark:ring-white/40' : ''}`}
                   >
                     <span>{d.dayName[0]}</span>
                   </div>
@@ -855,23 +855,25 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
             </div>
           </div>
 
-          {/* 7-Day Habit Tracker & Streak Saver */}
+          {/* 7-Day Habit Tracker & Streak Saver (Monday to Sunday) */}
           <div className="pt-2 border-t border-teal-200/60 dark:border-teal-900/40 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">7-Day Habit:</span>
+              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">Mon–Sun:</span>
               <div className="flex items-center gap-1.5">
                 {puzzleRecentDays.map((d, i) => (
-                  <div
+                  <button
                     key={i}
-                    title={`${d.dayName} (${d.label}): ${d.completed ? 'Puzzle Solved' : 'Missed'}`}
-                    className={`flex flex-col items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all ${
+                    type="button"
+                    onClick={() => togglePuzzleDate(d.dateStr)}
+                    title={`${d.dayName} (${d.label}): ${d.completed ? 'Puzzle Solved (Click to unmark)' : 'Not done (Click to mark done)'}`}
+                    className={`flex flex-col items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
                       d.completed
                         ? 'border-teal-500/40 bg-teal-500/20 text-teal-800 dark:text-teal-200'
-                        : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500'
-                    }`}
+                        : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500 hover:border-teal-400'
+                    } ${d.isToday ? 'ring-2 ring-teal-500/50 dark:ring-white/40' : ''}`}
                   >
                     <span>{d.dayName[0]}</span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -957,23 +959,25 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
             </div>
           </div>
 
-          {/* 7-Day Habit Tracker & Streak Saver */}
+          {/* 7-Day Habit Tracker & Streak Saver (Monday to Sunday) */}
           <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">7-Day Habit:</span>
+              <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">Mon–Sun:</span>
               <div className="flex items-center gap-1.5">
                 {speedMathRecentDays.map((d, i) => (
-                  <div
+                  <button
                     key={i}
-                    title={`${d.dayName} (${d.label}): ${d.completed ? 'Speed Math Done' : 'Missed'}`}
-                    className={`flex flex-col items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all ${
+                    type="button"
+                    onClick={() => toggleSpeedMathDate(d.dateStr)}
+                    title={`${d.dayName} (${d.label}): ${d.completed ? 'Speed Math Done (Click to unmark)' : 'Not done (Click to mark done)'}`}
+                    className={`flex flex-col items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
                       d.completed
                         ? 'border-amber-500/40 bg-amber-500/20 text-amber-800 dark:text-amber-200'
-                        : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500'
-                    }`}
+                        : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-500 hover:border-amber-400'
+                    } ${d.isToday ? 'ring-2 ring-amber-500/50 dark:ring-white/40' : ''}`}
                   >
                     <span>{d.dayName[0]}</span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>

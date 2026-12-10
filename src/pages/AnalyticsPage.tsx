@@ -194,13 +194,17 @@ export const AnalyticsPage: React.FC = () => {
                   <XAxis dataKey="name" tick={{ fontSize: 11, fill: isDark ? '#94A3B8' : '#334155', fontWeight: 600 }} />
                   <YAxis tick={{ fontSize: 11, fill: isDark ? '#94A3B8' : '#334155' }} />
                   <Tooltip
+                    cursor={{ fill: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.05)' }}
                     contentStyle={{
-                      backgroundColor: '#0A0A0A',
-                      borderColor: '#334155',
-                      borderRadius: '8px',
+                      backgroundColor: isDark ? '#0A0A0A' : '#FFFFFF',
+                      borderColor: isDark ? '#27272A' : '#CBD5E1',
+                      borderRadius: '10px',
                       fontSize: '12px',
-                      color: '#FFF'
+                      color: isDark ? '#F8FAFC' : '#0F172A',
+                      boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.65)' : '0 8px 24px rgba(15,23,42,0.12)'
                     }}
+                    labelStyle={{ color: isDark ? '#F8FAFC' : '#0F172A', fontWeight: 700, marginBottom: '3px' }}
+                    itemStyle={{ color: isDark ? '#E2E8F0' : '#1E293B', fontWeight: 600 }}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px', fontWeight: 600 }} />
                   <Bar dataKey="Completed" stackId="a" fill="#2563EB" stroke="#1D4ED8" radius={[0, 0, 0, 0]} />
@@ -241,13 +245,17 @@ export const AnalyticsPage: React.FC = () => {
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip
+                      cursor={{ fill: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.05)' }}
                       contentStyle={{
-                        backgroundColor: '#0A0A0A',
-                        borderColor: '#334155',
-                        borderRadius: '8px',
+                        backgroundColor: isDark ? '#0A0A0A' : '#FFFFFF',
+                        borderColor: isDark ? '#27272A' : '#CBD5E1',
+                        borderRadius: '10px',
                         fontSize: '12px',
-                        color: '#FFF'
+                        color: isDark ? '#F8FAFC' : '#0F172A',
+                        boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.65)' : '0 8px 24px rgba(15,23,42,0.12)'
                       }}
+                      labelStyle={{ color: isDark ? '#F8FAFC' : '#0F172A', fontWeight: 700, marginBottom: '3px' }}
+                      itemStyle={{ color: isDark ? '#E2E8F0' : '#1E293B', fontWeight: 600 }}
                     />
                     <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
                     <Line type="monotone" dataKey="Total" stroke="#2563EB" strokeWidth={2.5} dot={{ r: 4 }} />
@@ -277,13 +285,17 @@ export const AnalyticsPage: React.FC = () => {
                   <XAxis dataKey="level" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip
+                    cursor={{ fill: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.05)' }}
                     contentStyle={{
-                      backgroundColor: '#0A0A0A',
-                      borderColor: '#334155',
-                      borderRadius: '8px',
+                      backgroundColor: isDark ? '#0A0A0A' : '#FFFFFF',
+                      borderColor: isDark ? '#27272A' : '#CBD5E1',
+                      borderRadius: '10px',
                       fontSize: '12px',
-                      color: '#FFF'
+                      color: isDark ? '#F8FAFC' : '#0F172A',
+                      boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.65)' : '0 8px 24px rgba(15,23,42,0.12)'
                     }}
+                    labelStyle={{ color: isDark ? '#F8FAFC' : '#0F172A', fontWeight: 700, marginBottom: '3px' }}
+                    itemStyle={{ color: isDark ? '#E2E8F0' : '#1E293B', fontWeight: 600 }}
                   />
                   <Bar dataKey="count" name="Topics" radius={[4, 4, 0, 0]}>
                     {confidenceChartData.map((entry, index) => (
@@ -324,13 +336,17 @@ export const AnalyticsPage: React.FC = () => {
                       ))}
                     </Pie>
                     <Tooltip
+                      cursor={{ fill: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.05)' }}
                       contentStyle={{
-                        backgroundColor: '#0A0A0A',
-                        borderColor: '#334155',
-                        borderRadius: '8px',
+                        backgroundColor: isDark ? '#0A0A0A' : '#FFFFFF',
+                        borderColor: isDark ? '#27272A' : '#CBD5E1',
+                        borderRadius: '10px',
                         fontSize: '12px',
-                        color: '#FFF'
+                        color: isDark ? '#F8FAFC' : '#0F172A',
+                        boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.65)' : '0 8px 24px rgba(15,23,42,0.12)'
                       }}
+                      labelStyle={{ color: isDark ? '#F8FAFC' : '#0F172A', fontWeight: 700, marginBottom: '3px' }}
+                      itemStyle={{ color: isDark ? '#E2E8F0' : '#1E293B', fontWeight: 600 }}
                     />
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
                   </PieChart>

@@ -263,7 +263,17 @@ export const MistakeLogPage: React.FC = () => {
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '8px', fontSize: '11px' }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#0A0A0A',
+                      borderColor: '#27272A',
+                      borderRadius: '10px',
+                      fontSize: '11px',
+                      color: '#F8FAFC'
+                    }}
+                    labelStyle={{ color: '#F8FAFC', fontWeight: 700, marginBottom: '2px' }}
+                    itemStyle={{ color: '#E2E8F0', fontWeight: 600 }}
+                  />
                   <Legend wrapperStyle={{ fontSize: '10px' }} />
                 </PieChart>
               </ResponsiveContainer>

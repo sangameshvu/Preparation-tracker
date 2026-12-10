@@ -418,11 +418,13 @@ export const MockTrackerPage: React.FC = () => {
                       <Tooltip
                         contentStyle={{
                           backgroundColor: '#0A0A0A',
-                          borderColor: '#334155',
-                          borderRadius: '8px',
+                          borderColor: '#27272A',
+                          borderRadius: '10px',
                           fontSize: '12px',
-                          color: '#FFF'
+                          color: '#F8FAFC'
                         }}
+                        labelStyle={{ color: '#F8FAFC', fontWeight: 700, marginBottom: '3px' }}
+                        itemStyle={{ color: '#E2E8F0', fontWeight: 600 }}
                       />
                       <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
                       <Line type="monotone" dataKey="Total" stroke="#2563EB" strokeWidth={2.5} dot={{ r: 4 }} />

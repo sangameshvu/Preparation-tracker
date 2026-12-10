@@ -610,6 +610,12 @@ test('Strict Admin-Only Access Management, Performance Optimizations, and Commun
 
   const sidebar = fs.readFileSync(path.join(__dirname, 'src/components/layout/Sidebar.tsx'), 'utf8');
   assert(sidebar.includes("path: '/community'"), 'Community link missing in Sidebar.tsx');
+
+  // Practice Mon-Sun weekly habit & Recharts tooltip itemStyle visibility
+  const streakCalc = fs.readFileSync(path.join(__dirname, 'src/utils/streakCalculator.ts'), 'utf8');
+  assert(streakCalc.includes('weekStartsOn: 1'), 'getRecentHabitDays must align 7-day habit circles Monday-to-Sunday');
+  const analytics = fs.readFileSync(path.join(__dirname, 'src/pages/AnalyticsPage.tsx'), 'utf8');
+  assert(analytics.includes('itemStyle='), 'AnalyticsPage chart tooltips must specify explicit itemStyle color');
 });
 
 console.log(`\n📊 Test Results: ${passedTests}/${totalTests} Passed (${Math.round((passedTests/totalTests)*100)}%)\n`);
