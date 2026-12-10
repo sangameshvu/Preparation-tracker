@@ -146,8 +146,8 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
   };
 
   useEffect(() => {
-    setHistory(getPracticeSessions());
-  }, [sessionFinished]);
+    setHistory(getPracticeSessions(profile?.id));
+  }, [sessionFinished, profile?.id]);
 
   // Topic options filtered by section
   const availableTopics = useMemo(() => {
@@ -198,7 +198,8 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
     const sourcing = fetchOrGeneratePracticeQuestions(section, selectedTopic, {
       customTopic,
       count,
-      difficulty
+      difficulty,
+      userId: profile?.id
     });
 
     setQuestions(sourcing.questions);
@@ -256,7 +257,7 @@ export const CATPracticeEngine: React.FC<CATPracticeEngineProps> = ({ onSwitchTo
       questionsAttempted: attemptedRecords
     };
 
-    savePracticeSession(sessionRecord);
+    savePracticeSession(sessionRecord, profile?.id);
     toast.success(`Practice session completed! Score: ${score} (${accuracy}% accuracy)`);
   };
 

@@ -3,9 +3,19 @@ import { CATQuestion, CAT_PYQ_DATASET, PracticeSessionRecord } from '../data/cat
 const STORAGE_KEY_SESSIONS = 'cat2027_practice_sessions';
 const STORAGE_KEY_CUSTOM_QUESTIONS = 'cat2027_questions_custom';
 
-export const getCustomQuestions = (): CATQuestion[] => {
+const sessionsKeyForUser = (userId?: string) =>
+  !userId || userId === 'user-sangamesh-vu'
+    ? STORAGE_KEY_SESSIONS
+    : `${STORAGE_KEY_SESSIONS}_${userId}`;
+
+const customQuestionsKeyForUser = (userId?: string) =>
+  !userId || userId === 'user-sangamesh-vu'
+    ? STORAGE_KEY_CUSTOM_QUESTIONS
+    : `${STORAGE_KEY_CUSTOM_QUESTIONS}_${userId}`;
+
+export const getCustomQuestions = (userId?: string): CATQuestion[] => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_QUESTIONS);
+    const raw = localStorage.getItem(customQuestionsKeyForUser(userId));
     return raw ? JSON.parse(raw) : [];
   } catch (e) {
     console.error('Failed to read custom questions from localStorage', e);
@@ -13,19 +23,19 @@ export const getCustomQuestions = (): CATQuestion[] => {
   }
 };
 
-export const saveCustomQuestion = (question: CATQuestion) => {
+export const saveCustomQuestion = (question: CATQuestion, userId?: string) => {
   try {
-    const existing = getCustomQuestions();
+    const existing = getCustomQuestions(userId);
     const updated = [question, ...existing.filter((q) => q.id !== question.id)];
-    localStorage.setItem(STORAGE_KEY_CUSTOM_QUESTIONS, JSON.stringify(updated));
+    localStorage.setItem(customQuestionsKeyForUser(userId), JSON.stringify(updated));
   } catch (e) {
     console.error('Failed to save custom question', e);
   }
 };
 
-export const getPracticeSessions = (): PracticeSessionRecord[] => {
+export const getPracticeSessions = (userId?: string): PracticeSessionRecord[] => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
+    const raw = localStorage.getItem(sessionsKeyForUser(userId));
     return raw ? JSON.parse(raw) : [];
   } catch (e) {
     console.error('Failed to read practice sessions from localStorage', e);
@@ -33,11 +43,11 @@ export const getPracticeSessions = (): PracticeSessionRecord[] => {
   }
 };
 
-export const savePracticeSession = (session: PracticeSessionRecord) => {
+export const savePracticeSession = (session: PracticeSessionRecord, userId?: string) => {
   try {
-    const existing = getPracticeSessions();
+    const existing = getPracticeSessions(userId);
     const updated = [session, ...existing];
-    localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(updated));
+    localStorage.setItem(sessionsKeyForUser(userId), JSON.stringify(updated));
   } catch (e) {
     console.error('Failed to save practice session', e);
   }
@@ -282,11 +292,13 @@ export function fetchOrGeneratePracticeQuestions(
     customTopic?: string;
     count?: number;
     difficulty?: 'Foundational' | 'Moderate' | 'Advanced';
+    userId?: string;
   }
 ): { questions: CATQuestion[]; tierUsed: 1 | 2 | 3; sourceDescription: string } {
   const count = options?.count || 5;
   const difficulty = options?.difficulty || 'Moderate';
   const effectiveTopic = (topic === 'Other' && options?.customTopic) ? options.customTopic.trim() : topic;
+  const userId = options?.userId;
 
   // --- SPECIAL HANDLING: CAT Pattern Reading Comprehension (Full Passage + Multi-Question Set) ---
   const isCATPatternRC = section === 'VARC' && (
@@ -350,8 +362,8 @@ export function fetchOrGeneratePracticeQuestions(
     };
   }
 
-  // Tier 2: Check Local Custom / Curated Bank
-  const customBank = getCustomQuestions().filter(
+  // Tier 2: Check Local Custom / Curated Bank (per user)
+  const customBank = getCustomQuestions(userId).filter(
     (q) => q.section === section && q.topic.toLowerCase().includes(effectiveTopic.toLowerCase())
   );
 
@@ -371,7 +383,7 @@ export function fetchOrGeneratePracticeQuestions(
   for (let i = 0; i < needed; i++) {
     const newQ = generateCalibratedQuestion(section, effectiveTopic, i + 1, difficulty);
     generated.push(newQ);
-    saveCustomQuestion(newQ); // Cache for offline re-practice
+    saveCustomQuestion(newQ, userId); // Cache per user for offline re-practice
   }
 
   const finalQuestions = [...combined, ...generated];

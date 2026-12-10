@@ -559,6 +559,28 @@ test('Admin Access Management: Main Admin restriction, /admin/accessmanagement r
   assert(appShell.includes('AccessGateScreen'), 'AccessGateScreen missing in AppShell');
 });
 
+// 32. VERIFY STRICT PER-PROFILE DATA ISOLATION (ZERO CROSS-ACCOUNT LEAKAGE)
+test('Strict Per-Profile Data Isolation: blank workspace for new users, ownership validation, and scoped storage keys', () => {
+  const appCtx = fs.readFileSync(path.join(__dirname, 'src/context/AppDataContext.tsx'), 'utf8');
+  assert(appCtx.includes('buildBlankWorkspaceForUser'), 'buildBlankWorkspaceForUser missing in AppDataContext');
+  assert(appCtx.includes('isVaultOwnedByUser'), 'isVaultOwnedByUser ownership check missing in AppDataContext');
+  assert(appCtx.includes('applyWorkspaceToState'), 'applyWorkspaceToState reset helper missing in AppDataContext');
+  assert(appCtx.includes('createEmptyTopicProgress'), 'createEmptyTopicProgress missing in AppDataContext');
+  assert(appCtx.includes('cancelPendingCloudSync'), 'cancelPendingCloudSync missing in AppDataContext');
+  assert(appCtx.includes('buildLegacySangameshWorkspace'), 'Legacy Sangamesh workspace preservation missing');
+
+  const cloudFn = fs.readFileSync(path.join(__dirname, 'netlify/functions/cloud-vault.ts'), 'utf8');
+  assert(!cloudFn.includes("displayName: profileRecord.displayName || 'Sangamesh V U'"), 'Default profile fallback must not use Sangamesh name');
+  assert(cloudFn.includes("userId === 'user-guest'"), 'Guest vault write guard missing in cloud-vault.ts');
+
+  const practiceEngine = fs.readFileSync(path.join(__dirname, 'src/utils/catPracticeEngine.ts'), 'utf8');
+  assert(practiceEngine.includes('sessionsKeyForUser'), 'User-scoped practice sessions missing in catPracticeEngine.ts');
+  assert(practiceEngine.includes('customQuestionsKeyForUser'), 'User-scoped custom questions missing in catPracticeEngine.ts');
+
+  const coachPage = fs.readFileSync(path.join(__dirname, 'src/pages/AICoachPage.tsx'), 'utf8');
+  assert(coachPage.includes('getCoachKeysForUser'), 'User-scoped AI Coach sessions missing in AICoachPage.tsx');
+});
+
 console.log(`\n📊 Test Results: ${passedTests}/${totalTests} Passed (${Math.round((passedTests/totalTests)*100)}%)\n`);
 
 if (passedTests === totalTests) {

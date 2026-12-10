@@ -127,6 +127,13 @@ export function queueCloudSync(
   }, delayMs);
 }
 
+export function cancelPendingCloudSync(): void {
+  if (debounceTimer) {
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }
+}
+
 export function getLastSyncedTime(): string | null {
   return lastSyncedTime;
 }

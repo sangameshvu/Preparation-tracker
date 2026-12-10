@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef, ReactNode } from 'react';
 import {
   UserProfile,
   AuthSession,
@@ -37,8 +37,8 @@ import { initialMockTests, initialMistakes } from '../data/initialMockAndMistake
 import { initialActivities, initialDailyGoals, initialAeonCompletedDates, initialPuzzleCompletedDates, initialSpeedMathCompletedDates } from '../data/initialActivities';
 import { addDays, subDays, differenceInCalendarDays, parseISO, format, startOfWeek, differenceInCalendarWeeks } from 'date-fns';
 import { calculateStreak } from '../utils/streakCalculator';
-import { loadUserVocabProgress, saveUserVocabProgress } from '../services/vocabStorage';
-import { fetchCloudVault, pushCloudVault, queueCloudSync } from '../services/cloudSyncService';
+import { loadUserVocabProgress, saveUserVocabProgress, createDefaultUserProgress } from '../services/vocabStorage';
+import { fetchCloudVault, pushCloudVault, queueCloudSync, cancelPendingCloudSync } from '../services/cloudSyncService';
 import {
   MAIN_ADMIN_EMAIL,
   MAIN_ADMIN_PASSWORD,
@@ -421,7 +421,248 @@ function recalculateWeeklyPlansDates(plans: WeeklyPlanItem[], prepStartDate?: st
   }
 }
 
+const isLegacySangameshAccount = (userId?: string, email?: string) =>
+  userId === 'user-sangamesh-vu' || (email || '').trim().toLowerCase() === 'sangamesh.vu@gmail.com';
+
+function createEmptyTopicProgress(topicList: TopicItem[] = initialTopics): Record<string, TopicProgress> {
+  const initial: Record<string, TopicProgress> = {};
+  topicList.forEach((t) => {
+    initial[t.id] = {
+      topicId: t.id,
+      conceptDone: false,
+      practiceDone: false,
+      pyqsDone: false,
+      confidence: 1,
+      revision1Done: false,
+      revision2Done: false,
+      updatedAt: new Date().toISOString()
+    };
+  });
+  return initial;
+}
+
+function isVaultOwnedByUser(vault: any, user: Pick<UserProfile, 'id' | 'email'>): boolean {
+  if (!vault || typeof vault !== 'object') return false;
+  const vaultId = String(vault.profile?.id || vault.owner?.id || '').trim();
+  const vaultEmail = String(vault.profile?.email || vault.owner?.email || '').trim().toLowerCase();
+  const targetEmail = String(user.email || '').trim().toLowerCase();
+
+  // Never allow another user's vault to load into a non-Sangamesh account
+  if (!isLegacySangameshAccount(user.id, user.email) && isLegacySangameshAccount(vaultId, vaultEmail)) {
+    return false;
+  }
+
+  if (vaultId && vaultId === user.id) {
+    if (!targetEmail || !vaultEmail || vaultEmail === targetEmail) return true;
+  }
+  if (targetEmail && vaultEmail && vaultEmail === targetEmail) {
+    return true;
+  }
+  return false;
+}
+
+function buildBlankWorkspaceForUser(userProfile: UserProfile, todayStr: string) {
+  const prepStart = userProfile.prepStartDate || '2026-12-01';
+  const nowIso = new Date().toISOString();
+  return {
+    vaultVersion: '2.2.0',
+    migratedPrepDec2026: true,
+    migratedPrepDec2026v2: true,
+    exportedAt: nowIso,
+    updatedAt: nowIso,
+    owner: {
+      id: userProfile.id,
+      email: userProfile.email,
+      displayName: userProfile.displayName
+    },
+    profile: userProfile,
+    weeklyPlans: recalculateWeeklyPlansDates(initialWeeklyPlans, prepStart),
+    classTimetable: [] as ClassTimetableEntry[],
+    topics: initialTopics,
+    tasks: [] as StudyTask[],
+    topicProgress: createEmptyTopicProgress(initialTopics),
+    mockTests: [] as MockTestItem[],
+    mistakes: [] as MistakeItem[],
+    resources: initialResources,
+    routines: initialRoutines,
+    stickyNotes: [] as StickyNoteItem[],
+    studyNotes: [] as StudyNoteItem[],
+    guideSections: initialGuideSections,
+    activities: [] as StudyActivityItem[],
+    dailyGoals: ensureDefaultGoalsForDate([], todayStr),
+    aeonHabit: { completedDates: [] as string[], streak: 0, bestStreak: 0, totalRead: 0, lastReadDate: '' },
+    puzzleHabit: { completedDates: [] as string[], streak: 0, bestStreak: 0, totalCompleted: 0, lastCompletedDate: '' },
+    speedMathHabit: { completedDates: [] as string[], streak: 0, bestStreak: 0, totalCompleted: 0, lastCompletedDate: '' },
+    vocabProgress: createDefaultUserProgress(userProfile.id)
+  };
+}
+
+function buildLegacySangameshWorkspace(todayStr: string) {
+  const vaultKey = 'cat2027_vault_user-sangamesh-vu';
+  try {
+    const rawVault = localStorage.getItem(vaultKey);
+    if (rawVault) {
+      const parsed = JSON.parse(rawVault);
+      if (isVaultOwnedByUser(parsed, SANGAMESH_PROFILE)) {
+        return {
+          ...parsed,
+          profile: migrateLegacyPrepStart(parsed.profile || SANGAMESH_PROFILE),
+          weeklyPlans: recalculateWeeklyPlansDates(
+            Array.isArray(parsed.weeklyPlans) ? parsed.weeklyPlans : initialWeeklyPlans,
+            migrateLegacyPrepStart(parsed.profile || SANGAMESH_PROFILE).prepStartDate || '2026-12-01'
+          ),
+          tasks: ensureUniqueTaskIds(Array.isArray(parsed.tasks) ? parsed.tasks : []),
+          dailyGoals: ensureDefaultGoalsForDate(
+            Array.isArray(parsed.dailyGoals) ? parsed.dailyGoals : initialDailyGoals,
+            todayStr
+          )
+        };
+      }
+    }
+  } catch (e) {
+    console.error('Error loading legacy Sangamesh vault:', e);
+  }
+
+  // Fallback for first-time migration from legacy global keys (never leaks to other users)
+  let legacyAeonDates = initialAeonCompletedDates;
+  try {
+    const rawAeon = localStorage.getItem('cat2027_aeon_reading');
+    if (rawAeon) {
+      const parsed = JSON.parse(rawAeon);
+      if (Array.isArray(parsed.completedDates) && parsed.completedDates.length > 0) {
+        legacyAeonDates = parsed.completedDates;
+      }
+    }
+  } catch {}
+
+  const legacyPuzzleDates = getInitialState<string[]>('puzzle_dates', initialPuzzleCompletedDates);
+  const legacySpeedMathDates = getInitialState<string[]>('speed_math_dates', initialSpeedMathCompletedDates);
+
+  return {
+    vaultVersion: '2.2.0',
+    migratedPrepDec2026: true,
+    migratedPrepDec2026v2: true,
+    exportedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    owner: {
+      id: SANGAMESH_PROFILE.id,
+      email: SANGAMESH_PROFILE.email,
+      displayName: SANGAMESH_PROFILE.displayName
+    },
+    profile: SANGAMESH_PROFILE,
+    weeklyPlans: recalculateWeeklyPlansDates(
+      getInitialState('weeklyPlans', initialWeeklyPlans),
+      SANGAMESH_PROFILE.prepStartDate
+    ),
+    classTimetable: getInitialState<ClassTimetableEntry[]>('classTimetable', []),
+    topics: getInitialState<TopicItem[]>('topics', initialTopics),
+    tasks: ensureUniqueTaskIds(getInitialState<StudyTask[]>('tasks', [])),
+    topicProgress: getInitialState<Record<string, TopicProgress>>(
+      'topicProgress',
+      createEmptyTopicProgress(initialTopics)
+    ),
+    mockTests: getInitialState<MockTestItem[]>('mockTests', initialMockTests),
+    mistakes: getInitialState<MistakeItem[]>('mistakes', initialMistakes),
+    resources: getInitialState<ResourceItem[]>('resources', initialResources),
+    routines: getInitialState<DailyRoutineTemplate[]>('routines', initialRoutines),
+    stickyNotes: getInitialState<StickyNoteItem[]>('stickyNotes', []),
+    studyNotes: getInitialState<StudyNoteItem[]>('studyNotes', initialStudyNotes),
+    guideSections: getInitialState<PrepGuideSection[]>('guideSections', initialGuideSections),
+    activities: getInitialState<StudyActivityItem[]>('activities', initialActivities).filter(
+      (a) => a.category === 'goal' && a.title.toLowerCase().includes('completed')
+    ),
+    dailyGoals: ensureDefaultGoalsForDate(
+      getInitialState<DailyGoalItem[]>('dailyGoals', initialDailyGoals),
+      todayStr
+    ),
+    aeonHabit: { completedDates: legacyAeonDates },
+    puzzleHabit: { completedDates: Array.isArray(legacyPuzzleDates) ? legacyPuzzleDates : initialPuzzleCompletedDates },
+    speedMathHabit: {
+      completedDates: Array.isArray(legacySpeedMathDates) ? legacySpeedMathDates : initialSpeedMathCompletedDates
+    },
+    vocabProgress: loadUserVocabProgress(SANGAMESH_PROFILE.id)
+  };
+}
+
+function loadWorkspaceForSession(sessionUser: UserProfile, isAuthenticated: boolean, todayStr: string) {
+  if (!isAuthenticated || !sessionUser?.id || sessionUser.id === 'user-guest') {
+    return buildBlankWorkspaceForUser(GUEST_PROFILE, todayStr);
+  }
+
+  try {
+    const rawVault = localStorage.getItem(`cat2027_vault_${sessionUser.id}`);
+    if (rawVault) {
+      const parsed = JSON.parse(rawVault);
+      if (isVaultOwnedByUser(parsed, sessionUser)) {
+        const migratedUser = migrateLegacyPrepStart(parsed.profile || sessionUser);
+        return {
+          ...buildBlankWorkspaceForUser(migratedUser, todayStr),
+          ...parsed,
+          profile: {
+            ...migratedUser,
+            isAdmin: sessionUser.isAdmin,
+            isMainAdmin: sessionUser.isMainAdmin
+          },
+          weeklyPlans: recalculateWeeklyPlansDates(
+            Array.isArray(parsed.weeklyPlans) ? parsed.weeklyPlans : initialWeeklyPlans,
+            migratedUser.prepStartDate || '2026-12-01'
+          ),
+          tasks: ensureUniqueTaskIds(Array.isArray(parsed.tasks) ? parsed.tasks : []),
+          dailyGoals: ensureDefaultGoalsForDate(
+            Array.isArray(parsed.dailyGoals) ? parsed.dailyGoals : [],
+            todayStr
+          )
+        };
+      }
+    }
+  } catch (e) {
+    console.error('Error loading user-scoped vault:', e);
+  }
+
+  if (isLegacySangameshAccount(sessionUser.id, sessionUser.email)) {
+    return buildLegacySangameshWorkspace(todayStr);
+  }
+
+  return buildBlankWorkspaceForUser(sessionUser, todayStr);
+}
+
 export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const todayDateStr = format(new Date(), 'yyyy-MM-dd');
+
+  const bootstrapRef = useRef<{ session: AuthSession; workspace: any } | null>(null);
+  if (!bootstrapRef.current) {
+    const savedSession = getInitialState<AuthSession | null>('auth_session', null);
+    let initSession: AuthSession = {
+      user: GUEST_PROFILE,
+      token: '',
+      isAuthenticated: false,
+      loginTime: ''
+    };
+    if (savedSession && savedSession.isAuthenticated && savedSession.user && savedSession.user.email) {
+      const migratedUser = migrateLegacyPrepStart(savedSession.user);
+      const isMain = isMainAdminEmail(migratedUser.email);
+      initSession = {
+        ...savedSession,
+        user: {
+          ...migratedUser,
+          isAdmin: isMain,
+          isMainAdmin: isMain
+        }
+      };
+    }
+    const initWorkspace = loadWorkspaceForSession(
+      initSession.user,
+      initSession.isAuthenticated,
+      todayDateStr
+    );
+    bootstrapRef.current = { session: initSession, workspace: initWorkspace };
+  }
+
+  const activeVaultUserIdRef = useRef<string>(
+    bootstrapRef.current.session.isAuthenticated ? bootstrapRef.current.session.user.id : 'user-guest'
+  );
+  const lastSyncedCloudUserIdRef = useRef<string | null>(null);
+
   // Profiles Registry: stores pre-seeded & approved user profiles (strictly one Main Admin)
   const [registeredProfiles, setRegisteredProfiles] = useState<UserProfile[]>(() => {
     const saved: UserProfile[] = getInitialState<UserProfile[]>('registered_profiles', [SANGAMESH_PROFILE, MAIN_ADMIN_PROFILE]).map((p) => {
@@ -444,41 +685,11 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   });
 
   // Active Session: defaults to unauthenticated guest so Sangamesh is NOT the default profile!
-  const [authSession, setAuthSession] = useState<AuthSession>(() => {
-    const saved = getInitialState<AuthSession | null>('auth_session', null);
-    if (saved && saved.isAuthenticated && saved.user && saved.user.email) {
-      const migratedUser = migrateLegacyPrepStart(saved.user);
-      const isMain = isMainAdminEmail(migratedUser.email);
-      return {
-        ...saved,
-        user: {
-          ...migratedUser,
-          isAdmin: isMain,
-          isMainAdmin: isMain
-        }
-      };
-    }
-    return {
-      user: GUEST_PROFILE,
-      token: '',
-      isAuthenticated: false,
-      loginTime: ''
-    };
-  });
+  const [authSession, setAuthSession] = useState<AuthSession>(() => bootstrapRef.current!.session);
 
-  const [profile, setProfile] = useState<UserProfile>(() => {
-    const savedSession = getInitialState<AuthSession | null>('auth_session', null);
-    if (savedSession && savedSession.isAuthenticated && savedSession.user && savedSession.user.email) {
-      const migratedUser = migrateLegacyPrepStart(savedSession.user);
-      const isMain = isMainAdminEmail(migratedUser.email);
-      return {
-        ...migratedUser,
-        isAdmin: isMain,
-        isMainAdmin: isMain
-      };
-    }
-    return GUEST_PROFILE;
-  });
+  const [profile, setProfile] = useState<UserProfile>(() =>
+    bootstrapRef.current!.session.isAuthenticated ? bootstrapRef.current!.session.user : GUEST_PROFILE
+  );
 
   const isMainAdmin = Boolean(authSession.isAuthenticated && isMainAdminEmail(profile.email));
 
@@ -506,166 +717,103 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [accessRequests, setAccessRequests] = useState<AccessRequestRecord[]>([]);
   const [isLoadingAccessRequests, setIsLoadingAccessRequests] = useState(false);
 
-  const [weeklyPlans, setWeeklyPlans] = useState<WeeklyPlanItem[]>(() => {
-    const saved = getInitialState('weeklyPlans', initialWeeklyPlans);
-    const savedSession = getInitialState<AuthSession | null>('auth_session', null);
-    const initialStartStr =
-      savedSession?.isAuthenticated && savedSession.user?.prepStartDate
-        ? migrateLegacyPrepStart(savedSession.user).prepStartDate
-        : '2026-12-01';
-    return recalculateWeeklyPlansDates(saved, initialStartStr || '2026-12-01');
-  });
-
-  const [classTimetable, setClassTimetable] = useState<ClassTimetableEntry[]>(() =>
-    getInitialState<ClassTimetableEntry[]>('classTimetable', [])
+  const [weeklyPlans, setWeeklyPlans] = useState<WeeklyPlanItem[]>(() =>
+    recalculateWeeklyPlansDates(
+      Array.isArray(bootstrapRef.current!.workspace.weeklyPlans)
+        ? bootstrapRef.current!.workspace.weeklyPlans
+        : initialWeeklyPlans,
+      bootstrapRef.current!.session.user?.prepStartDate || '2026-12-01'
+    )
   );
 
-  const [tasks, setTasks] = useState<StudyTask[]>(() => {
-    const raw = getInitialState<StudyTask[]>('tasks', [
-      {
-        id: 'task-1',
-        title: 'Diagnostic Week: Fractions & Shortcuts',
-        description: 'Practice fraction to % conversions (1/2 to 1/20) and multiplication tables',
-        section: 'Quant',
-        status: 'In Progress',
-        priority: 'High',
-        estimatedMinutes: 60,
-        actualMinutes: 45,
-        isTodayFocus: true,
-        createdAt: new Date().toISOString()
-      },
-      {
-        id: 'task-2',
-        title: 'Daily Reading: 1 Aeon Essay + Main Idea note',
-        section: 'VARC',
-        status: 'Not Started',
-        priority: 'Medium',
-        estimatedMinutes: 35,
-        actualMinutes: 0,
-        isTodayFocus: true,
-        createdAt: new Date().toISOString()
-      },
-      {
-        id: 'task-3',
-        title: 'DILR: 2 Table Sets (Untimed)',
-        section: 'DILR',
-        status: 'Not Started',
-        priority: 'Medium',
-        estimatedMinutes: 40,
-        actualMinutes: 0,
-        isTodayFocus: true,
-        createdAt: new Date().toISOString()
-      }
-    ]);
-    return ensureUniqueTaskIds(raw);
-  });
+  const [classTimetable, setClassTimetable] = useState<ClassTimetableEntry[]>(() =>
+    Array.isArray(bootstrapRef.current!.workspace.classTimetable)
+      ? bootstrapRef.current!.workspace.classTimetable
+      : []
+  );
+
+  const [tasks, setTasks] = useState<StudyTask[]>(() =>
+    ensureUniqueTaskIds(
+      Array.isArray(bootstrapRef.current!.workspace.tasks)
+        ? bootstrapRef.current!.workspace.tasks
+        : []
+    )
+  );
 
   const [topics, setTopics] = useState<TopicItem[]>(() =>
-    getInitialState('topics', initialTopics)
+    Array.isArray(bootstrapRef.current!.workspace.topics) && bootstrapRef.current!.workspace.topics.length > 0
+      ? bootstrapRef.current!.workspace.topics
+      : initialTopics
   );
 
   const [topicProgress, setTopicProgress] = useState<Record<string, TopicProgress>>(() => {
-    const saved = getInitialState<Record<string, TopicProgress> | null>('topicProgress', null);
-    if (saved) return saved;
-    const initial: Record<string, TopicProgress> = {};
-    initialTopics.forEach((t) => {
-      initial[t.id] = {
-        topicId: t.id,
-        conceptDone: false,
-        practiceDone: false,
-        pyqsDone: false,
-        confidence: 1,
-        revision1Done: false,
-        revision2Done: false,
-        updatedAt: new Date().toISOString()
-      };
-    });
-    return initial;
+    const saved = bootstrapRef.current!.workspace.topicProgress;
+    if (saved && typeof saved === 'object' && Object.keys(saved).length > 0) return saved;
+    return createEmptyTopicProgress(initialTopics);
   });
 
   const [mockTests, setMockTests] = useState<MockTestItem[]>(() =>
-    getInitialState('mockTests', initialMockTests)
+    Array.isArray(bootstrapRef.current!.workspace.mockTests)
+      ? bootstrapRef.current!.workspace.mockTests
+      : []
   );
 
   const [mistakes, setMistakes] = useState<MistakeItem[]>(() =>
-    getInitialState('mistakes', initialMistakes)
+    Array.isArray(bootstrapRef.current!.workspace.mistakes)
+      ? bootstrapRef.current!.workspace.mistakes
+      : []
   );
 
   const [resources, setResources] = useState<ResourceItem[]>(() =>
-    getInitialState('resources', initialResources)
+    Array.isArray(bootstrapRef.current!.workspace.resources)
+      ? bootstrapRef.current!.workspace.resources
+      : initialResources
   );
 
   const [routines, setRoutines] = useState<DailyRoutineTemplate[]>(() =>
-    getInitialState('routines', initialRoutines)
+    Array.isArray(bootstrapRef.current!.workspace.routines) && bootstrapRef.current!.workspace.routines.length > 0
+      ? bootstrapRef.current!.workspace.routines
+      : initialRoutines
   );
 
   const [stickyNotes, setStickyNotes] = useState<StickyNoteItem[]>(() =>
-    getInitialState('stickyNotes', [
-      {
-        id: 'note-1',
-        content: 'Remember: 90% in CAT requires accuracy > attempts. Never guess in DILR.',
-        color: 'lavender',
-        positionX: 30,
-        positionY: 20,
-        isPinned: true,
-        createdAt: new Date().toISOString()
-      },
-      {
-        id: 'note-2',
-        content: 'Formula check: Euler totient theorem applicable when base & divisor are co-prime.',
-        color: 'emerald',
-        positionX: 280,
-        positionY: 40,
-        isPinned: false,
-        createdAt: new Date().toISOString()
-      }
-    ])
+    Array.isArray(bootstrapRef.current!.workspace.stickyNotes)
+      ? bootstrapRef.current!.workspace.stickyNotes
+      : []
   );
 
   const [studyNotes, setStudyNotes] = useState<StudyNoteItem[]>(() =>
-    getInitialState('studyNotes', initialStudyNotes)
+    Array.isArray(bootstrapRef.current!.workspace.studyNotes)
+      ? bootstrapRef.current!.workspace.studyNotes
+      : []
   );
 
   const [guideSections, setGuideSections] = useState<PrepGuideSection[]>(() =>
-    getInitialState('guideSections', initialGuideSections)
+    Array.isArray(bootstrapRef.current!.workspace.guideSections) && bootstrapRef.current!.workspace.guideSections.length > 0
+      ? bootstrapRef.current!.workspace.guideSections
+      : initialGuideSections
   );
 
   const [activities, setActivities] = useState<StudyActivityItem[]>(() => {
-    const saved = getInitialState<StudyActivityItem[]>('activities', initialActivities);
-    // User requirement: Only log regarding today's goals when completing the daily target
-    return saved.filter((a) => a.category === 'goal' && a.title.toLowerCase().includes('completed'));
+    const saved = Array.isArray(bootstrapRef.current!.workspace.activities)
+      ? bootstrapRef.current!.workspace.activities
+      : [];
+    return saved.filter((a: StudyActivityItem) => a.category === 'goal' && a.title.toLowerCase().includes('completed'));
   });
 
   const [dailyGoals, setDailyGoals] = useState<DailyGoalItem[]>(() => {
-    const saved = getInitialState<DailyGoalItem[]>('dailyGoals', initialDailyGoals);
-    const today = format(new Date(), 'yyyy-MM-dd');
-    const base = !saved || saved.length === 0 ? initialDailyGoals : saved;
-    return ensureDefaultGoalsForDate(base, today);
+    const saved = Array.isArray(bootstrapRef.current!.workspace.dailyGoals)
+      ? bootstrapRef.current!.workspace.dailyGoals
+      : [];
+    return ensureDefaultGoalsForDate(saved, todayDateStr);
   });
 
-  // Aeon Daily Reading Habit State with retroactive completion & streak protection
+  // Aeon Daily Reading Habit State (strictly per user profile)
   const [aeonCompletedDates, setAeonCompletedDates] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem('cat2027_aeon_reading');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.completedDates) && parsed.completedDates.length > 0) {
-          return parsed.completedDates;
-        }
-        // Backward-compatibility: reconstruct dates if old format had lastReadDate + streak
-        if (parsed.lastReadDate && parsed.streak > 0) {
-          const dates: string[] = [];
-          const anchor = parseISO(parsed.lastReadDate);
-          for (let i = 0; i < parsed.streak; i++) {
-            dates.push(format(subDays(anchor, i), 'yyyy-MM-dd'));
-          }
-          return dates;
-        }
-      }
-    } catch (e) {
-      console.error('Error loading cat2027_aeon_reading from storage', e);
-    }
-    return initialAeonCompletedDates;
+    const ws = bootstrapRef.current!.workspace;
+    if (Array.isArray(ws.aeonHabit?.completedDates)) return ws.aeonHabit.completedDates;
+    if (Array.isArray(ws.aeonCompletedDates)) return ws.aeonCompletedDates;
+    return [];
   });
 
   const streakData = useMemo(() => {
@@ -686,35 +834,12 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     };
   }, [aeonCompletedDates, streakData]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        'cat2027_aeon_reading',
-        JSON.stringify({
-          completedDates: aeonCompletedDates,
-          streak: aeonHabit.streak,
-          bestStreak: aeonHabit.bestStreak,
-          totalRead: aeonHabit.totalRead,
-          lastReadDate: aeonHabit.lastReadDate
-        })
-      );
-    } catch (e) {
-      console.error('Error saving aeon reading habit to storage', e);
-    }
-  }, [aeonCompletedDates, aeonHabit]);
-
-  // Daily Puzzle Habit State (BrainBashers DILR Workout)
+  // Daily Puzzle Habit State (strictly per user profile)
   const [puzzleCompletedDates, setPuzzleCompletedDates] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem('cat2027_puzzle_dates');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.error('Error loading cat2027_puzzle_dates from storage', e);
-    }
-    return initialPuzzleCompletedDates;
+    const ws = bootstrapRef.current!.workspace;
+    if (Array.isArray(ws.puzzleHabit?.completedDates)) return ws.puzzleHabit.completedDates;
+    if (Array.isArray(ws.puzzleCompletedDates)) return ws.puzzleCompletedDates;
+    return [];
   });
 
   const puzzleStreakData = useMemo(() => calculateStreak(puzzleCompletedDates), [puzzleCompletedDates]);
@@ -731,26 +856,12 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     previousStreakLength: puzzleStreakData.previousStreakLength
   }), [puzzleCompletedDates, puzzleStreakData]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('cat2027_puzzle_dates', JSON.stringify(puzzleCompletedDates));
-    } catch (e) {
-      console.error('Error saving cat2027_puzzle_dates to storage', e);
-    }
-  }, [puzzleCompletedDates]);
-
-  // Vedic Math & Speed Calculation Habit State (Quant Calculation Drills)
+  // Vedic Math & Speed Calculation Habit State (strictly per user profile)
   const [speedMathCompletedDates, setSpeedMathCompletedDates] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem('cat2027_speed_math_dates');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.error('Error loading cat2027_speed_math_dates from storage', e);
-    }
-    return initialSpeedMathCompletedDates;
+    const ws = bootstrapRef.current!.workspace;
+    if (Array.isArray(ws.speedMathHabit?.completedDates)) return ws.speedMathHabit.completedDates;
+    if (Array.isArray(ws.speedMathCompletedDates)) return ws.speedMathCompletedDates;
+    return [];
   });
 
   const speedMathStreakData = useMemo(() => calculateStreak(speedMathCompletedDates), [speedMathCompletedDates]);
@@ -767,81 +878,80 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     previousStreakLength: speedMathStreakData.previousStreakLength
   }), [speedMathCompletedDates, speedMathStreakData]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('cat2027_speed_math_dates', JSON.stringify(speedMathCompletedDates));
-    } catch (e) {
-      console.error('Error saving cat2027_speed_math_dates to storage', e);
-    }
-  }, [speedMathCompletedDates]);
-
-  const todayDateStr = format(new Date(), 'yyyy-MM-dd');
   const todayGoals = useMemo(() => {
     return dailyGoals.filter((g) => g.date === todayDateStr);
   }, [dailyGoals, todayDateStr]);
 
-  // Migrate and repair any duplicate task IDs in storage and all user vaults immediately
-  useEffect(() => {
-    try {
-      // 1. Sanitize 'cat2027_tasks'
-      const rawTasksStr = localStorage.getItem(STORAGE_PREFIX + 'tasks');
-      if (rawTasksStr) {
-        const parsed = JSON.parse(rawTasksStr);
-        if (Array.isArray(parsed)) {
-          const cleaned = ensureUniqueTaskIds(parsed);
-          localStorage.setItem(STORAGE_PREFIX + 'tasks', JSON.stringify(cleaned));
-          setTasks(cleaned);
-        }
-      }
+  // Apply a workspace snapshot cleanly to React state without leaking across accounts
+  const applyWorkspaceToState = useCallback((ws: any, targetUser: UserProfile) => {
+    const resolvedPrepStart = targetUser.prepStartDate || '2026-12-01';
+    const nextTopics = Array.isArray(ws?.topics) && ws.topics.length > 0 ? ws.topics : initialTopics;
+    const nextPlans = recalculateWeeklyPlansDates(
+      Array.isArray(ws?.weeklyPlans) && ws.weeklyPlans.length > 0 ? ws.weeklyPlans : initialWeeklyPlans,
+      resolvedPrepStart
+    );
+    const nextTasks = ensureUniqueTaskIds(Array.isArray(ws?.tasks) ? ws.tasks : []);
+    const rawGoals = Array.isArray(ws?.dailyGoals)
+      ? ws.dailyGoals.map((g: any) =>
+          g && typeof g.title === 'string' && g.title.toLowerCase().includes('aonsa')
+            ? { ...g, title: 'VARC: 1 Aeon Essay' }
+            : g
+        )
+      : [];
 
-      // 2. Sanitize all user vaults in localStorage (including Sangamesh's vault)
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith('cat2027_vault_')) {
-          const rawVault = localStorage.getItem(key);
-          if (rawVault) {
-            const vaultData = JSON.parse(rawVault);
-            if (vaultData.tasks && Array.isArray(vaultData.tasks)) {
-              vaultData.tasks = ensureUniqueTaskIds(vaultData.tasks);
-              localStorage.setItem(key, JSON.stringify(vaultData));
-              if (key === `cat2027_vault_${profile.id}`) {
-                setTasks(vaultData.tasks);
-              }
-            }
-            if (vaultData.dailyGoals && Array.isArray(vaultData.dailyGoals)) {
-              let vaultGoalsChanged = false;
-              vaultData.dailyGoals = vaultData.dailyGoals.map((g: any) => {
-                if (g && typeof g.title === 'string' && g.title.toLowerCase().includes('aonsa')) {
-                  vaultGoalsChanged = true;
-                  return { ...g, title: 'VARC: 1 Aeon Essay' };
-                }
-                return g;
-              });
-              if (vaultGoalsChanged) {
-                localStorage.setItem(key, JSON.stringify(vaultData));
-                if (key === `cat2027_vault_${profile.id}`) {
-                  setDailyGoals(vaultData.dailyGoals);
-                }
-              }
-            }
-          }
-        }
-      }
-    } catch (e) {
-      console.error('Error repairing task IDs in storage and vaults:', e);
+    setWeeklyPlans(nextPlans);
+    setClassTimetable(Array.isArray(ws?.classTimetable) ? ws.classTimetable : []);
+    setTopics(nextTopics);
+    setTasks(nextTasks);
+    setTopicProgress(
+      ws?.topicProgress && typeof ws.topicProgress === 'object' && Object.keys(ws.topicProgress).length > 0
+        ? ws.topicProgress
+        : createEmptyTopicProgress(nextTopics)
+    );
+    setMockTests(Array.isArray(ws?.mockTests) ? ws.mockTests : []);
+    setMistakes(Array.isArray(ws?.mistakes) ? ws.mistakes : []);
+    setResources(Array.isArray(ws?.resources) ? ws.resources : initialResources);
+    setRoutines(Array.isArray(ws?.routines) && ws.routines.length > 0 ? ws.routines : initialRoutines);
+    setStickyNotes(Array.isArray(ws?.stickyNotes) ? ws.stickyNotes : []);
+    setStudyNotes(Array.isArray(ws?.studyNotes) ? ws.studyNotes : []);
+    setGuideSections(
+      Array.isArray(ws?.guideSections) && ws.guideSections.length > 0 ? ws.guideSections : initialGuideSections
+    );
+    setActivities(Array.isArray(ws?.activities) ? ws.activities : []);
+    setDailyGoals(ensureDefaultGoalsForDate(rawGoals, todayDateStr));
+
+    const aeonDates = Array.isArray(ws?.aeonHabit?.completedDates)
+      ? ws.aeonHabit.completedDates
+      : Array.isArray(ws?.aeonCompletedDates)
+      ? ws.aeonCompletedDates
+      : [];
+    const puzzleDates = Array.isArray(ws?.puzzleHabit?.completedDates)
+      ? ws.puzzleHabit.completedDates
+      : Array.isArray(ws?.puzzleCompletedDates)
+      ? ws.puzzleCompletedDates
+      : [];
+    const speedMathDates = Array.isArray(ws?.speedMathHabit?.completedDates)
+      ? ws.speedMathHabit.completedDates
+      : Array.isArray(ws?.speedMathCompletedDates)
+      ? ws.speedMathCompletedDates
+      : [];
+
+    setAeonCompletedDates(aeonDates);
+    setPuzzleCompletedDates(puzzleDates);
+    setSpeedMathCompletedDates(speedMathDates);
+
+    if (ws?.vocabProgress && ws.vocabProgress.userId === targetUser.id) {
+      saveUserVocabProgress(ws.vocabProgress);
     }
-  }, [profile.id]);
-
-  // Ensure default daily goals ('VARC: 1 Aeon Essay' and 'VARC: 5 root words') exist for today every day
-  useEffect(() => {
-    setDailyGoals((prev) => ensureDefaultGoalsForDate(prev, todayDateStr));
   }, [todayDateStr]);
 
-  // Sync to local storage on change
+  // Ensure default daily goals exist for today every day when authenticated
   useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'profile', JSON.stringify(profile));
-  }, [profile]);
+    if (!authSession.isAuthenticated || !profile.id || profile.id === 'user-guest') return;
+    setDailyGoals((prev) => ensureDefaultGoalsForDate(prev, todayDateStr));
+  }, [todayDateStr, authSession.isAuthenticated, profile.id]);
 
+  // Sync registry & auth session to storage
   useEffect(() => {
     localStorage.setItem(STORAGE_PREFIX + 'registered_profiles', JSON.stringify(registeredProfiles));
   }, [registeredProfiles]);
@@ -854,38 +964,18 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   }, [authSession]);
 
-  // Seed Sangamesh's Master Data Vault so the data is never lost, but only accessible when authenticated!
+  // Preserve Sangamesh's existing local vault seed without leaking it to any other profile
   useEffect(() => {
     const vaultKey = 'cat2027_vault_user-sangamesh-vu';
     if (!localStorage.getItem(vaultKey)) {
       try {
-        const initialVault = {
-          profile: SANGAMESH_PROFILE,
-          weeklyPlans: initialWeeklyPlans,
-          tasks,
-          topicProgress,
-          mockTests: initialMockTests,
-          mistakes: initialMistakes,
-          resources: initialResources,
-          routines: initialRoutines,
-          stickyNotes,
-          studyNotes: initialStudyNotes,
-          guideSections: initialGuideSections,
-          activities: initialActivities,
-          dailyGoals: initialDailyGoals,
-          aeonHabit: {
-            completedDates: initialAeonCompletedDates,
-            streak: calculateStreak(initialAeonCompletedDates).currentStreak,
-            bestStreak: calculateStreak(initialAeonCompletedDates).bestStreak,
-            totalRead: initialAeonCompletedDates.length
-          }
-        };
-        localStorage.setItem(vaultKey, JSON.stringify(initialVault));
+        const legacyVault = buildLegacySangameshWorkspace(todayDateStr);
+        localStorage.setItem(vaultKey, JSON.stringify(legacyVault));
       } catch (e) {
         console.error('Error seeding Sangamesh data vault:', e);
       }
     }
-  }, []);
+  }, [todayDateStr]);
 
   // Mark one-time prepStartDate Dec 1 migration complete after mount
   useEffect(() => {
@@ -899,10 +989,11 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   // Cross-Device Vault Snapshot & Hydration
   const getVaultSnapshot = useCallback(() => {
     return {
-      vaultVersion: '2.1.0',
+      vaultVersion: '2.2.0',
       migratedPrepDec2026: true,
       migratedPrepDec2026v2: true,
       exportedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       owner: {
         id: profile.id,
         email: profile.email,
@@ -970,80 +1061,57 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     speedMathHabit
   ]);
 
-  const hydrateFromVault = useCallback((data: any) => {
+  const hydrateFromVault = useCallback((data: any, expectedUser?: Pick<UserProfile, 'id' | 'email'>) => {
     if (!data) return;
     try {
-      let resolvedPrepStart = profile.prepStartDate || '2026-12-01';
-      if (data.profile) {
-        const migratedProfile =
-          !data.migratedPrepDec2026v2
-            ? migrateLegacyPrepStart(data.profile, true)
-            : data.profile;
-        resolvedPrepStart = migratedProfile.prepStartDate || '2026-12-01';
-        setProfile(migratedProfile);
-        data.profile = migratedProfile;
-        data.migratedPrepDec2026v2 = true;
-        // Also persist updated prepStartDate in active auth_session & registeredProfiles
-        setAuthSession((prev) => {
-          if (!prev.isAuthenticated) return prev;
-          const nextSession = { ...prev, user: migratedProfile };
-          localStorage.setItem(STORAGE_PREFIX + 'auth_session', JSON.stringify(nextSession));
-          return nextSession;
-        });
-        setRegisteredProfiles((prev) =>
-          prev.map((p) => (p.id === migratedProfile.id ? migratedProfile : p))
-        );
+      const checkUser = expectedUser || { id: activeVaultUserIdRef.current, email: profile.email };
+      if (checkUser.id === 'user-guest') return;
+      if (!isVaultOwnedByUser(data, checkUser)) {
+        console.warn('Blocked hydrating vault due to user ownership mismatch.');
+        return;
       }
-      if (data.weeklyPlans && Array.isArray(data.weeklyPlans)) {
-        const syncedPlans = recalculateWeeklyPlansDates(data.weeklyPlans, resolvedPrepStart);
-        setWeeklyPlans(syncedPlans);
-        data.weeklyPlans = syncedPlans;
-        localStorage.setItem(STORAGE_PREFIX + 'weeklyPlans', JSON.stringify(syncedPlans));
-      }
-      if (data.classTimetable && Array.isArray(data.classTimetable)) {
-        setClassTimetable(data.classTimetable);
-        localStorage.setItem(STORAGE_PREFIX + 'classTimetable', JSON.stringify(data.classTimetable));
-      }
-      if (data.topics && Array.isArray(data.topics)) {
-        setTopics(data.topics);
-        localStorage.setItem(STORAGE_PREFIX + 'topics', JSON.stringify(data.topics));
-      }
-      if (data.tasks && Array.isArray(data.tasks)) {
-        const clean = ensureUniqueTaskIds(data.tasks);
-        setTasks(clean);
-        localStorage.setItem(STORAGE_PREFIX + 'tasks', JSON.stringify(clean));
-      }
-      if (data.topicProgress) setTopicProgress(data.topicProgress);
-      if (data.mockTests && Array.isArray(data.mockTests)) setMockTests(data.mockTests);
-      if (data.mistakes && Array.isArray(data.mistakes)) setMistakes(data.mistakes);
-      if (data.resources && Array.isArray(data.resources)) setResources(data.resources);
-      if (data.routines && Array.isArray(data.routines)) setRoutines(data.routines);
-      if (data.stickyNotes && Array.isArray(data.stickyNotes)) setStickyNotes(data.stickyNotes);
-      if (data.studyNotes && Array.isArray(data.studyNotes)) setStudyNotes(data.studyNotes);
-      if (data.guideSections && Array.isArray(data.guideSections)) setGuideSections(data.guideSections);
-      if (data.activities && Array.isArray(data.activities)) setActivities(data.activities);
-      if (data.dailyGoals && Array.isArray(data.dailyGoals)) {
-        setDailyGoals(ensureDefaultGoalsForDate(data.dailyGoals, todayDateStr));
-      }
-      if (data.aeonHabit && data.aeonHabit.completedDates) {
-        setAeonCompletedDates(data.aeonHabit.completedDates);
-      }
-      if (data.puzzleHabit && data.puzzleHabit.completedDates) {
-        setPuzzleCompletedDates(data.puzzleHabit.completedDates);
-      }
-      if (data.speedMathHabit && data.speedMathHabit.completedDates) {
-        setSpeedMathCompletedDates(data.speedMathHabit.completedDates);
-      }
-      if (data.vocabProgress) {
-        saveUserVocabProgress(data.vocabProgress);
-      }
-      if (data.profile?.id) {
-        localStorage.setItem(`cat2027_vault_${data.profile.id}`, JSON.stringify(data));
-      }
+
+      const targetProfile: UserProfile = data.profile
+        ? (!data.migratedPrepDec2026v2 ? migrateLegacyPrepStart(data.profile, true) : data.profile)
+        : profile;
+
+      const isMain = isMainAdminEmail(targetProfile.email);
+      const normalizedProfile: UserProfile = {
+        ...targetProfile,
+        id: checkUser.id || targetProfile.id,
+        email: checkUser.email || targetProfile.email,
+        isAdmin: isMain,
+        isMainAdmin: isMain
+      };
+
+      const normalizedVault = {
+        ...data,
+        profile: normalizedProfile,
+        migratedPrepDec2026v2: true,
+        weeklyPlans: recalculateWeeklyPlansDates(
+          Array.isArray(data.weeklyPlans) ? data.weeklyPlans : initialWeeklyPlans,
+          normalizedProfile.prepStartDate || '2026-12-01'
+        ),
+        tasks: ensureUniqueTaskIds(Array.isArray(data.tasks) ? data.tasks : [])
+      };
+
+      setProfile(normalizedProfile);
+      setAuthSession((prev) => {
+        if (!prev.isAuthenticated || prev.user.id !== normalizedProfile.id) return prev;
+        const nextSession = { ...prev, user: normalizedProfile };
+        localStorage.setItem(STORAGE_PREFIX + 'auth_session', JSON.stringify(nextSession));
+        return nextSession;
+      });
+      setRegisteredProfiles((prev) =>
+        prev.map((p) => (p.id === normalizedProfile.id ? normalizedProfile : p))
+      );
+
+      applyWorkspaceToState(normalizedVault, normalizedProfile);
+      localStorage.setItem(`cat2027_vault_${normalizedProfile.id}`, JSON.stringify(normalizedVault));
     } catch (e) {
       console.error('Error hydrating from vault:', e);
     }
-  }, []);
+  }, [profile, applyWorkspaceToState]);
 
   const [cloudSyncStatus, setCloudSyncStatus] = useState<{
     status: 'idle' | 'syncing' | 'synced' | 'error';
@@ -1054,10 +1122,11 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   });
 
   const syncNowToCloud = async (): Promise<boolean> => {
-    if (!profile || profile.id === 'user-guest') {
+    if (!authSession.isAuthenticated || !profile || profile.id === 'user-guest') {
       toast.info('Sign in to sync your profile across all devices.');
       return false;
     }
+    if (activeVaultUserIdRef.current !== profile.id) return false;
     setCloudSyncStatus((prev) => ({ ...prev, status: 'syncing' }));
     try {
       const snapshot = getVaultSnapshot();
@@ -1080,78 +1149,100 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   };
 
-  // Cross-device auto sync: on mount or login, pull latest cloud vault
+  // Cross-device auto sync on initial mount when already authenticated
   useEffect(() => {
-    if (authSession.isAuthenticated && authSession.user.id !== 'user-guest') {
-      fetchCloudVault(authSession.user.id, authSession.user.email)
-        .then((cloudData) => {
-          if (cloudData) {
-            // Check local vs cloud timestamp or richness before overwriting!
-            const localRaw = localStorage.getItem(`cat2027_vault_${authSession.user.id}`);
-            let shouldHydrate = true;
-            if (localRaw) {
-              try {
-                const localVault = JSON.parse(localRaw);
-                const localTime = new Date(localVault.exportedAt || localVault.updatedAt || 0).getTime();
-                const cloudTime = new Date(cloudData.syncedAt || cloudData.updatedAt || 0).getTime();
-                // If local data is newer than cloud data by more than 5 seconds, don't overwrite! Instead push local to cloud!
-                if (localTime > cloudTime + 5000) {
-                  shouldHydrate = false;
-                  const normalizedLocalProfile = !localVault.migratedPrepDec2026v2
-                    ? migrateLegacyPrepStart(localVault.profile || profile, true)
-                    : (localVault.profile || profile);
-                  const syncedLocalVault = {
-                    ...localVault,
-                    migratedPrepDec2026v2: true,
-                    profile: normalizedLocalProfile,
-                    weeklyPlans: recalculateWeeklyPlansDates(
-                      localVault.weeklyPlans || weeklyPlans,
-                      normalizedLocalProfile.prepStartDate
-                    )
-                  };
-                  localStorage.setItem(`cat2027_vault_${authSession.user.id}`, JSON.stringify(syncedLocalVault));
-                  pushCloudVault(authSession.user.id, authSession.user.email || '', syncedLocalVault).then(() => {
+    const userId = authSession.user.id;
+    if (!authSession.isAuthenticated || !userId || userId === 'user-guest') return;
+    if (lastSyncedCloudUserIdRef.current === userId) return;
+    lastSyncedCloudUserIdRef.current = userId;
+
+    const currentUser = authSession.user;
+    fetchCloudVault(userId, currentUser.email)
+      .then((cloudData) => {
+        if (activeVaultUserIdRef.current !== userId) return;
+
+        if (cloudData && isVaultOwnedByUser(cloudData, currentUser)) {
+          const localRaw = localStorage.getItem(`cat2027_vault_${userId}`);
+          let shouldHydrate = true;
+          if (localRaw) {
+            try {
+              const localVault = JSON.parse(localRaw);
+              const localTime = new Date(localVault.exportedAt || localVault.updatedAt || 0).getTime();
+              const cloudTime = new Date(cloudData.syncedAt || cloudData.updatedAt || 0).getTime();
+              if (localTime > cloudTime + 5000 && isVaultOwnedByUser(localVault, currentUser)) {
+                shouldHydrate = false;
+                const normalizedLocalProfile = !localVault.migratedPrepDec2026v2
+                  ? migrateLegacyPrepStart(localVault.profile || currentUser, true)
+                  : (localVault.profile || currentUser);
+                const syncedLocalVault = {
+                  ...localVault,
+                  migratedPrepDec2026v2: true,
+                  profile: normalizedLocalProfile,
+                  weeklyPlans: recalculateWeeklyPlansDates(
+                    localVault.weeklyPlans || initialWeeklyPlans,
+                    normalizedLocalProfile.prepStartDate || '2026-12-01'
+                  )
+                };
+                localStorage.setItem(`cat2027_vault_${userId}`, JSON.stringify(syncedLocalVault));
+                pushCloudVault(userId, currentUser.email || '', syncedLocalVault).then(() => {
+                  if (activeVaultUserIdRef.current === userId) {
                     setCloudSyncStatus({
                       status: 'synced',
                       lastSyncedAt: new Date().toISOString()
                     });
-                  });
-                }
-              } catch (e) {
-                console.warn('Error reading local vault timestamp:', e);
-              }
-            }
-
-            if (shouldHydrate) {
-              hydrateFromVault(cloudData);
-              setCloudSyncStatus({
-                status: 'synced',
-                lastSyncedAt: cloudData.syncedAt || cloudData.updatedAt || new Date().toISOString()
-              });
-            }
-          } else {
-            // First time on cloud: seed cloud with this device's data
-            const snapshot = getVaultSnapshot();
-            pushCloudVault(authSession.user.id, authSession.user.email || '', snapshot).then((res) => {
-              if (res.success) {
-                setCloudSyncStatus({
-                  status: 'synced',
-                  lastSyncedAt: res.savedAt || new Date().toISOString()
+                  }
                 });
               }
+            } catch (e) {
+              console.warn('Error reading local vault timestamp:', e);
+            }
+          }
+
+          if (shouldHydrate) {
+            hydrateFromVault(cloudData, currentUser);
+            setCloudSyncStatus({
+              status: 'synced',
+              lastSyncedAt: cloudData.syncedAt || cloudData.updatedAt || new Date().toISOString()
             });
           }
-        })
-        .catch((e) => console.warn('Could not fetch cloud vault on mount:', e));
-    }
-  }, [authSession.isAuthenticated, authSession.user.id]);
+        } else {
+          // Seed cloud with THIS user's isolated local/blank workspace (never stale memory!)
+          const isolatedWorkspace = loadWorkspaceForSession(currentUser, true, todayDateStr);
+          localStorage.setItem(`cat2027_vault_${userId}`, JSON.stringify(isolatedWorkspace));
+          pushCloudVault(userId, currentUser.email || '', isolatedWorkspace).then((res) => {
+            if (res.success && activeVaultUserIdRef.current === userId) {
+              setCloudSyncStatus({
+                status: 'synced',
+                lastSyncedAt: res.savedAt || new Date().toISOString()
+              });
+            }
+          });
+        }
+      })
+      .catch((e) => console.warn('Could not fetch cloud vault on mount:', e));
+  }, [authSession.isAuthenticated, authSession.user, todayDateStr, hydrateFromVault]);
 
-  // Continuous background auto-sync to cloud on user state changes
+  // Continuous per-user local vault persistence + debounced cloud sync (NEVER leaks across users)
   useEffect(() => {
-    if (authSession.isAuthenticated && profile.id !== 'user-guest') {
-      queueCloudSync(profile.id, profile.email || '', getVaultSnapshot);
+    if (!authSession.isAuthenticated || !profile.id || profile.id === 'user-guest') return;
+    if (activeVaultUserIdRef.current !== profile.id) return;
+
+    const snapshot = getVaultSnapshot();
+    try {
+      localStorage.setItem(`cat2027_vault_${profile.id}`, JSON.stringify(snapshot));
+      // Backward compatibility ONLY for Sangamesh's existing personal account
+      if (profile.id === 'user-sangamesh-vu') {
+        localStorage.setItem(STORAGE_PREFIX + 'aeon_reading', JSON.stringify(snapshot.aeonHabit));
+        localStorage.setItem(STORAGE_PREFIX + 'puzzle_dates', JSON.stringify(snapshot.puzzleHabit.completedDates));
+        localStorage.setItem(STORAGE_PREFIX + 'speed_math_dates', JSON.stringify(snapshot.speedMathHabit.completedDates));
+      }
+    } catch (e) {
+      console.error('Error saving user-scoped vault to storage', e);
     }
+
+    queueCloudSync(profile.id, profile.email || '', getVaultSnapshot);
   }, [
+    authSession.isAuthenticated,
     tasks,
     weeklyPlans,
     classTimetable,
@@ -1159,69 +1250,19 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     topicProgress,
     mockTests,
     mistakes,
+    resources,
+    routines,
     stickyNotes,
     studyNotes,
+    guideSections,
     dailyGoals,
     aeonCompletedDates,
+    puzzleCompletedDates,
+    speedMathCompletedDates,
     activities,
-    profile
+    profile,
+    getVaultSnapshot
   ]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'weeklyPlans', JSON.stringify(weeklyPlans));
-  }, [weeklyPlans]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'classTimetable', JSON.stringify(classTimetable));
-  }, [classTimetable]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'topics', JSON.stringify(topics));
-  }, [topics]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'tasks', JSON.stringify(tasks));
-  }, [tasks]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'topicProgress', JSON.stringify(topicProgress));
-  }, [topicProgress]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'mockTests', JSON.stringify(mockTests));
-  }, [mockTests]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'mistakes', JSON.stringify(mistakes));
-  }, [mistakes]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'resources', JSON.stringify(resources));
-  }, [resources]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'routines', JSON.stringify(routines));
-  }, [routines]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'stickyNotes', JSON.stringify(stickyNotes));
-  }, [stickyNotes]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'studyNotes', JSON.stringify(studyNotes));
-  }, [studyNotes]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'guideSections', JSON.stringify(guideSections));
-  }, [guideSections]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'activities', JSON.stringify(activities));
-  }, [activities]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_PREFIX + 'dailyGoals', JSON.stringify(dailyGoals));
-  }, [dailyGoals]);
 
   // Recalculate 52-week dates when prepStartDate changes (always normalized to Monday -> Sunday)
   useEffect(() => {
@@ -1687,7 +1728,10 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       .then((res) => {
         if (cancelled) return;
         if (res.status === 'rejected') {
+          activeVaultUserIdRef.current = 'user-guest';
+          lastSyncedCloudUserIdRef.current = null;
           localStorage.removeItem(STORAGE_PREFIX + 'auth_session');
+          applyWorkspaceToState(buildBlankWorkspaceForUser(GUEST_PROFILE, todayDateStr), GUEST_PROFILE);
           setProfile(GUEST_PROFILE);
           setAuthSession({
             user: GUEST_PROFILE,
@@ -1769,6 +1813,11 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       lastLoginAt: new Date().toISOString()
     };
 
+    // Switch active user scope immediately BEFORE updating React state or fetching cloud vault
+    cancelPendingCloudSync();
+    activeVaultUserIdRef.current = updatedProfile.id;
+    lastSyncedCloudUserIdRef.current = updatedProfile.id;
+
     setRegisteredProfiles((prev) => {
       const exists = prev.some((p) => p.email?.trim().toLowerCase() === updatedProfile.email?.trim().toLowerCase());
       if (exists) {
@@ -1779,50 +1828,27 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       return [...prev, updatedProfile];
     });
 
-    // If logging into profile with local vault data, restore their complete dataset
+    // Build/load ONLY this user's own isolated workspace (zero bleed from any other user)
     const vaultKey = `cat2027_vault_${updatedProfile.id}`;
-    const savedVault = localStorage.getItem(vaultKey);
-    if (savedVault) {
-      try {
-        const data = JSON.parse(savedVault);
-        if (data.weeklyPlans) {
-          setWeeklyPlans(
-            recalculateWeeklyPlansDates(data.weeklyPlans, updatedProfile.prepStartDate || '2026-12-01')
-          );
-        }
-        if (data.classTimetable && Array.isArray(data.classTimetable)) {
-          setClassTimetable(data.classTimetable);
-        }
-        if (data.topics && Array.isArray(data.topics)) setTopics(data.topics);
-        if (data.tasks) {
-          const cleanTasks = ensureUniqueTaskIds(data.tasks);
-          setTasks(cleanTasks);
-          data.tasks = cleanTasks;
-          localStorage.setItem(vaultKey, JSON.stringify(data));
-          localStorage.setItem(STORAGE_PREFIX + 'tasks', JSON.stringify(cleanTasks));
-        }
-        if (data.topicProgress) setTopicProgress(data.topicProgress);
-        if (data.mockTests) setMockTests(data.mockTests);
-        if (data.mistakes) setMistakes(data.mistakes);
-        if (data.resources) setResources(data.resources);
-        if (data.routines) setRoutines(data.routines);
-        if (data.stickyNotes) setStickyNotes(data.stickyNotes);
-        if (data.studyNotes) setStudyNotes(data.studyNotes);
-        if (data.guideSections) setGuideSections(data.guideSections);
-        if (data.activities) setActivities(data.activities);
-        if (data.dailyGoals && Array.isArray(data.dailyGoals)) {
-          setDailyGoals(ensureDefaultGoalsForDate(data.dailyGoals, todayDateStr));
-        }
-        if (data.aeonHabit && data.aeonHabit.completedDates) {
-          setAeonCompletedDates(data.aeonHabit.completedDates);
-        }
-        if (data.vocabProgress) {
-          saveUserVocabProgress(data.vocabProgress);
-        }
-      } catch (err) {
-        console.error('Error loading vault for profile:', err);
+    const initialUserWorkspace = loadWorkspaceForSession(updatedProfile, true, todayDateStr);
+    const isolatedWorkspace = {
+      ...initialUserWorkspace,
+      profile: updatedProfile,
+      owner: {
+        id: updatedProfile.id,
+        email: updatedProfile.email,
+        displayName: updatedProfile.displayName
       }
+    };
+
+    try {
+      localStorage.setItem(vaultKey, JSON.stringify(isolatedWorkspace));
+    } catch (err) {
+      console.error('Error initializing user vault:', err);
     }
+
+    // Synchronously apply this user's isolated state (never leaves previous user's state in memory)
+    applyWorkspaceToState(isolatedWorkspace, updatedProfile);
 
     setPendingAccessEmail(null);
     setProfile(updatedProfile);
@@ -1836,28 +1862,28 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     localStorage.setItem(STORAGE_PREFIX + 'auth_session', JSON.stringify(newSession));
     toast.success(`🎉 Welcome back, ${updatedProfile.displayName}! Logged into your CAT 2027 profile.`);
 
-    // Immediately pull latest cloud vault to ensure cross-device consistency!
+    // Pull latest cloud vault strictly verified to belong to this user
     fetchCloudVault(updatedProfile.id, updatedProfile.email)
       .then((cloudData) => {
-        if (cloudData) {
-          hydrateFromVault(cloudData);
+        if (activeVaultUserIdRef.current !== updatedProfile.id) return;
+
+        if (cloudData && isVaultOwnedByUser(cloudData, updatedProfile)) {
+          hydrateFromVault(cloudData, updatedProfile);
           setCloudSyncStatus({
             status: 'synced',
             lastSyncedAt: cloudData.syncedAt || cloudData.updatedAt || new Date().toISOString()
           });
           toast.success('☁️ Cross-device sync: loaded your latest cloud data!');
         } else {
-          const localVault = savedVault ? JSON.parse(savedVault) : getVaultSnapshot();
-          if (localVault) {
-            pushCloudVault(updatedProfile.id, updatedProfile.email || '', localVault).then((res) => {
-              if (res.success) {
-                setCloudSyncStatus({
-                  status: 'synced',
-                  lastSyncedAt: res.savedAt || new Date().toISOString()
-                });
-              }
-            });
-          }
+          // Push THIS user's clean initial workspace (never a stale closure!)
+          pushCloudVault(updatedProfile.id, updatedProfile.email || '', isolatedWorkspace).then((res) => {
+            if (res.success && activeVaultUserIdRef.current === updatedProfile.id) {
+              setCloudSyncStatus({
+                status: 'synced',
+                lastSyncedAt: res.savedAt || new Date().toISOString()
+              });
+            }
+          });
         }
       })
       .catch((err) => console.warn('Could not fetch cloud vault on login:', err));
@@ -1984,41 +2010,20 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const logout = () => {
-    if (profile.id && profile.id !== 'user-guest') {
+    cancelPendingCloudSync();
+    if (profile.id && profile.id !== 'user-guest' && activeVaultUserIdRef.current === profile.id) {
       try {
-        const currentVault = {
-          migratedPrepDec2026: true,
-          profile,
-          weeklyPlans,
-          classTimetable,
-          topics,
-          tasks,
-          topicProgress,
-          mockTests,
-          mistakes,
-          resources,
-          routines,
-          stickyNotes,
-          studyNotes,
-          guideSections,
-          activities,
-          dailyGoals,
-          aeonHabit: {
-            completedDates: aeonCompletedDates,
-            streak: aeonHabit.streak,
-            bestStreak: aeonHabit.bestStreak,
-            totalRead: aeonCompletedDates.length,
-            lastReadDate: aeonHabit.lastReadDate
-          },
-          vocabProgress: loadUserVocabProgress(profile.id)
-        };
+        const currentVault = getVaultSnapshot();
         localStorage.setItem(`cat2027_vault_${profile.id}`, JSON.stringify(currentVault));
       } catch (e) {
         console.error('Error saving profile vault on logout', e);
       }
     }
 
+    activeVaultUserIdRef.current = 'user-guest';
+    lastSyncedCloudUserIdRef.current = null;
     localStorage.removeItem(STORAGE_PREFIX + 'auth_session');
+    applyWorkspaceToState(buildBlankWorkspaceForUser(GUEST_PROFILE, todayDateStr), GUEST_PROFILE);
     setProfile(GUEST_PROFILE);
     setAuthSession({
       user: GUEST_PROFILE,
@@ -2072,53 +2077,38 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   const importDataFromCloudVault = (jsonStr: string): boolean => {
     try {
       const data = JSON.parse(jsonStr);
-      let importedStart = profile.prepStartDate || '2026-12-01';
-      if (data.profile) {
-        const nextProfile = !data.migratedPrepDec2026v2
-          ? migrateLegacyPrepStart(data.profile, true)
-          : data.profile;
-        importedStart = nextProfile.prepStartDate || '2026-12-01';
-        setProfile(nextProfile);
-        data.profile = nextProfile;
-      }
-      if (data.weeklyPlans) {
-        setWeeklyPlans(recalculateWeeklyPlansDates(data.weeklyPlans, importedStart));
-      }
-      if (data.classTimetable && Array.isArray(data.classTimetable)) setClassTimetable(data.classTimetable);
-      if (data.topics && Array.isArray(data.topics)) setTopics(data.topics);
-      if (data.tasks) {
-        const clean = ensureUniqueTaskIds(data.tasks);
-        setTasks(clean);
-      }
-      if (data.topicProgress) setTopicProgress(data.topicProgress);
-      if (data.mockTests) setMockTests(data.mockTests);
-      if (data.mistakes) setMistakes(data.mistakes);
-      if (data.resources) setResources(data.resources);
-      if (data.routines) setRoutines(data.routines);
-      if (data.stickyNotes) setStickyNotes(data.stickyNotes);
-      if (data.studyNotes) setStudyNotes(data.studyNotes);
-      if (data.guideSections) setGuideSections(data.guideSections);
-      if (data.activities) setActivities(data.activities);
-      if (data.dailyGoals && Array.isArray(data.dailyGoals)) {
-        setDailyGoals(ensureDefaultGoalsForDate(data.dailyGoals, todayDateStr));
-      }
-      if (data.aeonHabit && data.aeonHabit.completedDates) {
-        setAeonCompletedDates(data.aeonHabit.completedDates);
-      }
-      if (data.vocabProgress) {
-        saveUserVocabProgress(data.vocabProgress);
-      }
+      const activeTargetProfile = profile.id && profile.id !== 'user-guest' ? profile : SANGAMESH_PROFILE;
+      const importedProfile = data.profile
+        ? (!data.migratedPrepDec2026v2 ? migrateLegacyPrepStart(data.profile, true) : data.profile)
+        : activeTargetProfile;
 
-      Object.keys(data).forEach((k) => {
-        if (k !== 'vaultVersion' && k !== 'exportedAt' && k !== 'owner') {
-          localStorage.setItem(STORAGE_PREFIX + k, JSON.stringify(data[k]));
-        }
-      });
+      // Always bind imported backup strictly to the currently authenticated profile (or vault's target if Sangamesh)
+      const targetUserId = activeTargetProfile.id || importedProfile.id || 'user-sangamesh-vu';
+      const targetEmail = activeTargetProfile.email || importedProfile.email || 'sangamesh.vu@gmail.com';
+      const mergedProfile: UserProfile = {
+        ...importedProfile,
+        id: targetUserId,
+        email: targetEmail,
+        isAdmin: isMainAdminEmail(targetEmail),
+        isMainAdmin: isMainAdminEmail(targetEmail)
+      };
 
-      const targetUserId = data.profile?.id || profile.id || 'user-sangamesh-vu';
-      const targetEmail = data.profile?.email || profile.email || 'sangamesh.vu@gmail.com';
-      localStorage.setItem(`cat2027_vault_${targetUserId}`, JSON.stringify(data));
-      pushCloudVault(targetUserId, targetEmail, data).then((res) => {
+      const boundData = {
+        ...data,
+        profile: mergedProfile,
+        owner: {
+          id: targetUserId,
+          email: targetEmail,
+          displayName: mergedProfile.displayName
+        },
+        migratedPrepDec2026v2: true
+      };
+
+      setProfile(mergedProfile);
+      applyWorkspaceToState(boundData, mergedProfile);
+      localStorage.setItem(`cat2027_vault_${targetUserId}`, JSON.stringify(boundData));
+
+      pushCloudVault(targetUserId, targetEmail, boundData).then((res) => {
         if (res.success) {
           setCloudSyncStatus({
             status: 'synced',
@@ -2127,7 +2117,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
         }
       }).catch(console.error);
 
-      toast.success('🎉 Successfully imported and restored all data under Sangamesh profile!');
+      toast.success(`🎉 Successfully imported and restored vault under ${mergedProfile.displayName}!`);
       return true;
     } catch (e) {
       console.error('Failed to parse and import data vault:', e);
@@ -2139,7 +2129,6 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   const updateWeeklyPlan = (id: string, updates: Partial<WeeklyPlanItem>) => {
     setWeeklyPlans((prev) => {
       const next = prev.map((plan) => (plan.id === id ? { ...plan, ...updates } : plan));
-      localStorage.setItem(STORAGE_PREFIX + 'weeklyPlans', JSON.stringify(next));
       if (profile.id && profile.id !== 'user-guest') {
         const vaultKey = `cat2027_vault_${profile.id}`;
         const raw = localStorage.getItem(vaultKey);
@@ -2198,10 +2187,9 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       // 3. Return a new array with ONLY targetIndex modified
       const nextTasks = prev.map((t, idx) => (idx === targetIndex ? updatedTask : t));
 
-      // Persist to storage immediately
+      // Persist ONLY to the active user's own vault
       try {
-        localStorage.setItem(STORAGE_PREFIX + 'tasks', JSON.stringify(nextTasks));
-        if (profile.id && profile.id !== 'default') {
+        if (profile.id && profile.id !== 'user-guest' && profile.id !== 'default') {
           const vaultKey = `cat2027_vault_${profile.id}`;
           const raw = localStorage.getItem(vaultKey);
           if (raw) {
@@ -2235,8 +2223,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       const nextTasks = prev.filter((_, idx) => idx !== targetIndex);
 
       try {
-        localStorage.setItem(STORAGE_PREFIX + 'tasks', JSON.stringify(nextTasks));
-        if (profile.id && profile.id !== 'default') {
+        if (profile.id && profile.id !== 'user-guest' && profile.id !== 'default') {
           const vaultKey = `cat2027_vault_${profile.id}`;
           const raw = localStorage.getItem(vaultKey);
           if (raw) {
@@ -2256,7 +2243,6 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   const updateTopic = (id: string, updates: Partial<TopicItem>) => {
     setTopics((prev) => {
       const next = prev.map((t) => (t.id === id ? { ...t, ...updates } : t));
-      localStorage.setItem(STORAGE_PREFIX + 'topics', JSON.stringify(next));
       if (profile.id && profile.id !== 'user-guest') {
         const vaultKey = `cat2027_vault_${profile.id}`;
         const raw = localStorage.getItem(vaultKey);
@@ -2313,7 +2299,6 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     }));
     setTopics(renumbered);
     try {
-      localStorage.setItem(STORAGE_PREFIX + 'topics', JSON.stringify(renumbered));
       if (profile.id && profile.id !== 'user-guest') {
         const vaultKey = `cat2027_vault_${profile.id}`;
         const raw = localStorage.getItem(vaultKey);
@@ -2542,37 +2527,20 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const resetAllData = () => {
-    localStorage.clear();
-    setProfile(DEFAULT_PROFILE);
-    setWeeklyPlans(recalculateWeeklyPlansDates(initialWeeklyPlans, DEFAULT_PROFILE.prepStartDate));
-    setTasks([]);
-    setTopicProgress(() => {
-      const initial: Record<string, TopicProgress> = {};
-      initialTopics.forEach((t) => {
-        initial[t.id] = {
-          topicId: t.id,
-          conceptDone: false,
-          practiceDone: false,
-          pyqsDone: false,
-          confidence: 1,
-          revision1Done: false,
-          revision2Done: false,
-          updatedAt: new Date().toISOString()
-        };
-      });
-      return initial;
-    });
-    setMockTests(initialMockTests);
-    setMistakes(initialMistakes);
-    setResources(initialResources);
-    setRoutines(initialRoutines);
-    setStickyNotes([]);
-    setStudyNotes(initialStudyNotes);
-    setGuideSections(initialGuideSections);
-    setActivities(initialActivities);
-    setDailyGoals(initialDailyGoals);
-    setTopics(initialTopics);
-    setClassTimetable([]);
+    const targetUser = profile.id && profile.id !== 'user-guest' ? profile : GUEST_PROFILE;
+    const blankWs = buildBlankWorkspaceForUser(targetUser, todayDateStr);
+    try {
+      if (targetUser.id !== 'user-guest') {
+        localStorage.setItem(`cat2027_vault_${targetUser.id}`, JSON.stringify(blankWs));
+        localStorage.removeItem(`cat2027_vocab_progress_${targetUser.id}`);
+        localStorage.removeItem(`cat2027_coach_sessions_${targetUser.id}`);
+        localStorage.removeItem(`cat2027_practice_sessions_${targetUser.id}`);
+      }
+    } catch (e) {
+      console.error('Error resetting active user vault:', e);
+    }
+    applyWorkspaceToState(blankWs, targetUser);
+    toast.success(`Reset workspace data for ${targetUser.displayName}. Other user vaults were not affected.`);
   };
 
   // Computed dashboard statistics

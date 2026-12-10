@@ -41,9 +41,16 @@ export default async (req: Request, context: Context) => {
         vaultData = await store.get(userId, { type: 'json' });
       }
 
-      // Fallback by email lookup if not found by userId
+      // Fallback by email lookup only if not found by userId, and enforce owner match
       if (!vaultData && email) {
-        vaultData = await store.get(`email_${email}`, { type: 'json' });
+        const candidate = await store.get(`email_${email}`, { type: 'json' });
+        if (candidate) {
+          const candEmail = String(candidate?.profile?.email || candidate?.owner?.email || '').trim().toLowerCase();
+          const candId = String(candidate?.profile?.id || candidate?.owner?.id || '');
+          if ((!candEmail || candEmail === email) && (!userId || !candId || candId === userId)) {
+            vaultData = candidate;
+          }
+        }
       }
 
       if (!vaultData) {
@@ -72,9 +79,9 @@ export default async (req: Request, context: Context) => {
       const body = await req.json();
       const { userId, email, vault } = body;
 
-      if (!userId && !email) {
+      if ((!userId && !email) || userId === 'user-guest') {
         return new Response(
-          JSON.stringify({ success: false, error: 'Missing userId or email' }),
+          JSON.stringify({ success: false, error: 'Missing valid userId or email' }),
           { status: 400, headers: CORS_HEADERS }
         );
       }
@@ -107,7 +114,7 @@ export default async (req: Request, context: Context) => {
         updatedProfiles.push({
           id: profileRecord.id,
           email: cleanEmail,
-          displayName: profileRecord.displayName || 'Sangamesh V U',
+          displayName: profileRecord.displayName || 'CAT Aspirant',
           lastSyncedAt: timestamp
         });
         await store.setJSON('registered-profiles', updatedProfiles);

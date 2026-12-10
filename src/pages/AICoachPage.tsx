@@ -66,8 +66,19 @@ export interface ChatSession {
 const STORAGE_KEY_SESSIONS = 'cat2027_coach_sessions';
 const STORAGE_KEY_ACTIVE = 'cat2027_active_coach_session';
 
+const getCoachKeysForUser = (userId?: string) => {
+  if (!userId || userId === 'user-sangamesh-vu') {
+    return { sessionsKey: STORAGE_KEY_SESSIONS, activeKey: STORAGE_KEY_ACTIVE };
+  }
+  return {
+    sessionsKey: `${STORAGE_KEY_SESSIONS}_${userId}`,
+    activeKey: `${STORAGE_KEY_ACTIVE}_${userId}`
+  };
+};
+
 export const AICoachPage: React.FC = () => {
-  const { stats, weeklyPlans, topics, topicProgress, addTask } = useAppData();
+  const { profile, stats, weeklyPlans, topics, topicProgress, addTask } = useAppData();
+  const { sessionsKey, activeKey } = getCoachKeysForUser(profile?.id);
 
   // Extract weak topics
   const weakTopics = useMemo(() => {
@@ -113,10 +124,10 @@ export const AICoachPage: React.FC = () => {
     }
   };
 
-  // Sessions state
-  const [sessions, setSessions] = useState<ChatSession[]>(() => {
+  // Sessions state (strictly scoped per user profile)
+  const loadSessionsForKey = (key: string): ChatSession[] => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_SESSIONS);
+      const saved = localStorage.getItem(key);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -134,15 +145,31 @@ export const AICoachPage: React.FC = () => {
       messages: [createInitialMessage('coach')]
     };
     return [defaultSession];
-  });
+  };
+
+  const [sessions, setSessions] = useState<ChatSession[]>(() => loadSessionsForKey(sessionsKey));
 
   const [activeSessionId, setActiveSessionId] = useState<string>(() => {
     try {
-      const savedId = localStorage.getItem(STORAGE_KEY_ACTIVE);
+      const savedId = localStorage.getItem(activeKey);
       if (savedId && sessions.some((s) => s.id === savedId)) return savedId;
     } catch {}
     return sessions[0]?.id || `session-${Date.now()}`;
   });
+
+  // Reload isolated AI Coach sessions when profile changes
+  useEffect(() => {
+    const loaded = loadSessionsForKey(sessionsKey);
+    setSessions(loaded);
+    try {
+      const savedId = localStorage.getItem(activeKey);
+      if (savedId && loaded.some((s) => s.id === savedId)) {
+        setActiveSessionId(savedId);
+        return;
+      }
+    } catch {}
+    setActiveSessionId(loaded[0]?.id || `session-${Date.now()}`);
+  }, [sessionsKey, activeKey]);
 
   const activeSession = useMemo(() => {
     return sessions.find((s) => s.id === activeSessionId) || sessions[0];
@@ -260,15 +287,15 @@ export const AICoachPage: React.FC = () => {
     sessionId: string;
   } | null>(null);
 
-  // Save sessions to localStorage
+  // Save sessions to user-scoped localStorage
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(sessions));
-      localStorage.setItem(STORAGE_KEY_ACTIVE, activeSessionId);
+      localStorage.setItem(sessionsKey, JSON.stringify(sessions));
+      localStorage.setItem(activeKey, activeSessionId);
     } catch (e) {
       console.warn('Failed to persist coach sessions:', e);
     }
-  }, [sessions, activeSessionId]);
+  }, [sessions, activeSessionId, sessionsKey, activeKey]);
 
   // Auto-scroll on new messages & streaming chunks
   useEffect(() => {
