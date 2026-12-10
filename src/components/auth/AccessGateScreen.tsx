@@ -49,9 +49,10 @@ export const AccessGateScreen: React.FC = () => {
       setRequestStatus(null);
       return;
     }
+    setRequestStatus((prev) => prev || 'pending');
     let cancelled = false;
     checkPendingApprovalStatus(pendingAccessEmail).then((status) => {
-      if (!cancelled) {
+      if (!cancelled && status !== 'not_found') {
         setRequestStatus(status);
       }
     });

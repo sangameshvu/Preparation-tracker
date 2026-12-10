@@ -1753,10 +1753,10 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     return false;
   };
 
-  const checkPendingApprovalStatus = async (email: string): Promise<AccessRequestStatus | 'not_found'> => {
+  const checkPendingApprovalStatus = useCallback(async (email: string): Promise<AccessRequestStatus | 'not_found'> => {
     const res = await checkEmailAccessStatus(email);
     return res.status;
-  };
+  }, []);
 
   const authenticateResolvedProfile = (resolvedProfile: UserProfile) => {
     const migratedFound = migrateLegacyPrepStart(resolvedProfile);
