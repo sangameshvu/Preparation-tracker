@@ -1812,12 +1812,11 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
   }, [isMainAdmin, refreshAccessRequests]);
 
-  // Ensure non-main-admin users who were later rejected by Main Admin lose access immediately
+  // Ensure non-main-admin users who were revoked/rejected by Main Admin lose access immediately
   useEffect(() => {
     if (
       !authSession.isAuthenticated ||
       isMainAdminEmail(profile.email) ||
-      profile.email?.toLowerCase() === 'sangamesh.vu@gmail.com' ||
       !profile.email
     ) {
       return;
@@ -1874,7 +1873,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
     const res = await reviewAccessRequestAsAdmin(MAIN_ADMIN_EMAIL, MAIN_ADMIN_PASSWORD, requestId, 'rejected', reason);
     if (res.success) {
-      toast.info(`Access rejected for ${res.request?.email || 'user'}.`);
+      toast.info(`Access revoked / rejected for ${res.request?.email || 'user'}.`);
       await refreshAccessRequests();
       return true;
     }
@@ -2010,16 +2009,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       return { success: false, error: 'Invalid email or password' };
     }
 
-    // 2. Legacy pre-seeded personal profile (grandfathered)
-    const legacyFound = registeredProfiles.find(
-      (p) => p.email?.trim().toLowerCase() === cleanEmail && p.email?.trim().toLowerCase() === 'sangamesh.vu@gmail.com'
-    );
-    if (legacyFound && legacyFound.password === passwordInput) {
-      authenticateResolvedProfile(legacyFound);
-      return { success: true, status: 'approved' };
-    }
-
-    // 3. Verify against Access Management store (only approved users gain access)
+    // 2. Verify against Access Management store (strictly enforces Main Admin approval & revocations)
     const verification = await verifyRemoteLoginAccess(cleanEmail, passwordInput);
 
     if (verification.status === 'pending') {
@@ -2034,18 +2024,20 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
 
     if (verification.status === 'rejected') {
       setPendingAccessEmail(cleanEmail);
-      toast.error('Access denied: Your signup request was rejected by the Main Admin.');
+      toast.error('Access revoked or rejected: Contact the Main Admin for authorization.');
       return {
         success: false,
         status: 'rejected',
         rejectionReason: verification.rejectionReason,
-        error: verification.error || 'Your access request was rejected by the Main Admin.'
+        error: verification.error || 'Your access was revoked or rejected by the Main Admin.'
       };
     }
 
     if (verification.success && verification.user) {
+      const isLegacySangamesh = cleanEmail === 'sangamesh.vu@gmail.com';
       const approvedUser: UserProfile = {
-        id: verification.user.id,
+        ...(isLegacySangamesh ? SANGAMESH_PROFILE : {}),
+        id: isLegacySangamesh ? 'user-sangamesh-vu' : verification.user.id,
         displayName: verification.user.displayName,
         email: verification.user.email,
         password: passwordInput,
@@ -2065,6 +2057,17 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
       };
       authenticateResolvedProfile(approvedUser);
       return { success: true, status: 'approved' };
+    }
+
+    // 3. Offline local fallback ONLY for legacy pre-seeded profile when remote record was not found
+    if (verification.notFound) {
+      const legacyFound = registeredProfiles.find(
+        (p) => p.email?.trim().toLowerCase() === cleanEmail && p.email?.trim().toLowerCase() === 'sangamesh.vu@gmail.com'
+      );
+      if (legacyFound && legacyFound.password === passwordInput) {
+        authenticateResolvedProfile(legacyFound);
+        return { success: true, status: 'approved' };
+      }
     }
 
     toast.error(verification.error || 'Invalid email or password. Please verify your credentials.');

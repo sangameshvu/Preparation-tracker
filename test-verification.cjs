@@ -616,6 +616,12 @@ test('Strict Admin-Only Access Management, Performance Optimizations, and Commun
   assert(streakCalc.includes('weekStartsOn: 1'), 'getRecentHabitDays must align 7-day habit circles Monday-to-Sunday');
   const analytics = fs.readFileSync(path.join(__dirname, 'src/pages/AnalyticsPage.tsx'), 'utf8');
   assert(analytics.includes('itemStyle='), 'AnalyticsPage chart tooltips must specify explicit itemStyle color');
+
+  // Admin Access Management lists all authorized users and supports revoking access
+  const accessFn = fs.readFileSync(path.join(__dirname, 'netlify/functions/access-management.ts'), 'utf8');
+  assert(accessFn.includes('ensureAuthorizedProfilesTracked'), 'ensureAuthorizedProfilesTracked missing in access-management.ts');
+  const accessPanel = fs.readFileSync(path.join(__dirname, 'src/components/admin/AccessManagementPanel.tsx'), 'utf8');
+  assert(accessPanel.includes('Authorized Users') && accessPanel.includes('Revoke Access'), 'Authorized Users / Revoke Access missing in AccessManagementPanel');
 });
 
 console.log(`\n📊 Test Results: ${passedTests}/${totalTests} Passed (${Math.round((passedTests/totalTests)*100)}%)\n`);

@@ -4,6 +4,9 @@ import type { Context } from '@netlify/functions';
 const MAIN_ADMIN_EMAIL = 'sangameshvu136@gmail.com';
 const MAIN_ADMIN_PASSWORD = 'Nutankumar136@*';
 const LEGACY_SEEDED_EMAIL = 'sangamesh.vu@gmail.com';
+const LEGACY_SEEDED_ID = 'user-sangamesh-vu';
+const LEGACY_SEEDED_NAME = 'Sangamesh V U';
+const LEGACY_SEEDED_PASSWORD = 'Sangamesh.vu@';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -63,6 +66,79 @@ export default async (req: Request, _context: Context) => {
       await store.setJSON('requests', records);
     };
 
+    /**
+     * Ensures every existing authorized account (including legacy Sangamesh profile
+     * and any registered vaults) is tracked inside access-management records so the
+     * Main Admin sees all users with access and can revoke/restore anyone.
+     */
+    const ensureAuthorizedProfilesTracked = async (records: StoredAccessRecord[]): Promise<StoredAccessRecord[]> => {
+      let modified = false;
+      const next = [...records];
+      const byEmail = new Set(next.map((r) => r.email.trim().toLowerCase()));
+      const now = new Date().toISOString();
+
+      // 1. Ensure legacy seeded user (sangamesh.vu@gmail.com) is represented
+      if (!byEmail.has(LEGACY_SEEDED_EMAIL)) {
+        next.push({
+          id: LEGACY_SEEDED_ID,
+          displayName: LEGACY_SEEDED_NAME,
+          email: LEGACY_SEEDED_EMAIL,
+          password: LEGACY_SEEDED_PASSWORD,
+          status: 'approved',
+          requestedAt: now,
+          updatedAt: now,
+          reviewedAt: now,
+          reviewedBy: MAIN_ADMIN_EMAIL,
+          rejectionReason: null
+        });
+        byEmail.add(LEGACY_SEEDED_EMAIL);
+        modified = true;
+      }
+
+      // 2. Include any non-admin registered profile from user-vaults index
+      try {
+        const vaultStore = getStore('user-vaults');
+        const registered = (await vaultStore.get('registered-profiles', { type: 'json' })) as any[] | null;
+        if (Array.isArray(registered)) {
+          for (const p of registered) {
+            const pEmail = String(p?.email || '').trim().toLowerCase();
+            if (!pEmail || pEmail === MAIN_ADMIN_EMAIL || p?.id === 'user-guest') continue;
+            if (byEmail.has(pEmail)) continue;
+
+            let storedPassword = '';
+            try {
+              const userVault = (await vaultStore.get(p.id || `email_${pEmail}`, { type: 'json' })) as any;
+              storedPassword = String(userVault?.profile?.password || '');
+            } catch {
+              // ignore individual vault read error
+            }
+
+            next.push({
+              id: String(p.id || `user-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`),
+              displayName: String(p.displayName || 'CAT Aspirant'),
+              email: pEmail,
+              password: storedPassword || 'changeme',
+              status: 'approved',
+              requestedAt: String(p.lastSyncedAt || now),
+              updatedAt: now,
+              reviewedAt: String(p.lastSyncedAt || now),
+              reviewedBy: MAIN_ADMIN_EMAIL,
+              rejectionReason: null
+            });
+            byEmail.add(pEmail);
+            modified = true;
+          }
+        }
+      } catch (syncErr) {
+        console.warn('Could not inspect registered-profiles during Access Management sync:', syncErr);
+      }
+
+      if (modified) {
+        await saveAllRecords(next);
+      }
+      return next;
+    };
+
     if (req.method === 'GET') {
       const action = url.searchParams.get('action') || 'check_status';
 
@@ -114,7 +190,8 @@ export default async (req: Request, _context: Context) => {
           );
         }
 
-        const records = await getAllRecords();
+        const rawRecords = await getAllRecords();
+        const records = await ensureAuthorizedProfilesTracked(rawRecords);
         const sorted = [...records].sort(
           (a, b) => new Date(b.updatedAt || b.requestedAt).getTime() - new Date(a.updatedAt || a.requestedAt).getTime()
         );
@@ -282,7 +359,7 @@ export default async (req: Request, _context: Context) => {
           );
         }
 
-        const records = await getAllRecords();
+        const records = await ensureAuthorizedProfilesTracked(await getAllRecords());
         const found = records.find((r) => r.email.toLowerCase() === email);
 
         if (!found) {
@@ -291,16 +368,6 @@ export default async (req: Request, _context: Context) => {
               success: false,
               notFound: true,
               error: 'Account not found. Please sign up to request access.'
-            }),
-            { status: 200, headers: CORS_HEADERS }
-          );
-        }
-
-        if (found.password !== password) {
-          return new Response(
-            JSON.stringify({
-              success: false,
-              error: 'Invalid email or password. Please verify your credentials.'
             }),
             { status: 200, headers: CORS_HEADERS }
           );
@@ -323,7 +390,17 @@ export default async (req: Request, _context: Context) => {
               success: false,
               status: 'rejected',
               rejectionReason: found.rejectionReason,
-              error: 'Your access request was rejected by the Main Admin.'
+              error: 'Your access was revoked or rejected by the Main Admin.'
+            }),
+            { status: 200, headers: CORS_HEADERS }
+          );
+        }
+
+        if (found.password !== password) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: 'Invalid email or password. Please verify your credentials.'
             }),
             { status: 200, headers: CORS_HEADERS }
           );

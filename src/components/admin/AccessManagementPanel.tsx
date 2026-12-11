@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { MAIN_ADMIN_EMAIL } from '../../services/accessManagementService';
 import {
@@ -40,11 +40,20 @@ export const AccessManagementPanel: React.FC = () => {
     deleteAccessRequest
   } = useAppData();
 
-  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>(
+    pendingAccessCount > 0 ? 'pending' : 'approved'
+  );
+  const userPickedFilterRef = useRef(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectionNote, setRejectionNote] = useState('');
+
+  // Auto-switch to Authorized Users tab when pending queue clears unless admin manually chose a tab
+  useEffect(() => {
+    if (userPickedFilterRef.current) return;
+    setStatusFilter(pendingAccessCount > 0 ? 'pending' : 'approved');
+  }, [pendingAccessCount]);
 
   // Main Admin Sign-In Gate state (blank by default)
   const [adminEmailInput, setAdminEmailInput] = useState('');
@@ -186,7 +195,8 @@ export const AccessManagementPanel: React.FC = () => {
     const matchesQuery =
       !q ||
       req.displayName.toLowerCase().includes(q) ||
-      req.email.toLowerCase().includes(q);
+      req.email.toLowerCase().includes(q) ||
+      req.id.toLowerCase().includes(q);
     return matchesStatus && matchesQuery;
   });
 
@@ -283,7 +293,7 @@ export const AccessManagementPanel: React.FC = () => {
             <div className="p-3 rounded-2xl glass-thin border border-emerald-500/25">
               <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-300 flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Approved Users
+                Authorized Users
               </span>
               <span className="text-2xl font-black font-mono text-foreground mt-1 block">
                 {approvedCount}
@@ -293,7 +303,7 @@ export const AccessManagementPanel: React.FC = () => {
             <div className="p-3 rounded-2xl glass-thin border border-rose-500/25">
               <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-300 flex items-center gap-1.5">
                 <XCircle className="h-3.5 w-3.5" />
-                Rejected
+                Revoked / Rejected
               </span>
               <span className="text-2xl font-black font-mono text-foreground mt-1 block">
                 {rejectedCount}
@@ -303,7 +313,7 @@ export const AccessManagementPanel: React.FC = () => {
             <div className="p-3 rounded-2xl glass-thin">
               <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
                 <Users className="h-3.5 w-3.5" />
-                Total Requests
+                Total Users
               </span>
               <span className="text-2xl font-black font-mono text-foreground mt-1 block">
                 {accessRequests.length}
@@ -321,15 +331,18 @@ export const AccessManagementPanel: React.FC = () => {
               {(
                 [
                   { id: 'pending', label: `Pending (${pendingAccessCount})` },
-                  { id: 'approved', label: `Approved (${approvedCount})` },
-                  { id: 'rejected', label: `Rejected (${rejectedCount})` },
+                  { id: 'approved', label: `Authorized Users (${approvedCount})` },
+                  { id: 'rejected', label: `Revoked / Rejected (${rejectedCount})` },
                   { id: 'all', label: `All (${accessRequests.length})` }
                 ] as const
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setStatusFilter(tab.id)}
+                  onClick={() => {
+                    userPickedFilterRef.current = true;
+                    setStatusFilter(tab.id);
+                  }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                     statusFilter === tab.id
                       ? 'glass-tint text-white border-white/25'
@@ -346,7 +359,7 @@ export const AccessManagementPanel: React.FC = () => {
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by name or email..."
+                placeholder="Search by name, email, or ID..."
                 className="pl-8 h-8 text-xs"
               />
             </div>
@@ -358,10 +371,11 @@ export const AccessManagementPanel: React.FC = () => {
             <div className="p-8 text-center rounded-2xl border border-dashed border-border/70 bg-muted/20">
               <Clock className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2" />
               <p className="text-sm font-semibold text-foreground">
-                No {statusFilter === 'all' ? '' : statusFilter} access requests
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                When someone signs up with an email and password, their request will appear here for approval.
+                {statusFilter === 'approved'
+                  ? 'No authorized users found'
+                  : statusFilter === 'rejected'
+                  ? 'No revoked or rejected users'
+                  : `No ${statusFilter === 'all' ? '' : statusFilter} access requests`}
               </p>
             </div>
           ) : (
@@ -389,13 +403,13 @@ export const AccessManagementPanel: React.FC = () => {
                         {req.status === 'approved' && (
                           <Badge variant="success" className="text-[10px] gap-1">
                             <CheckCircle2 className="h-3 w-3" />
-                            Approved
+                            Authorized
                           </Badge>
                         )}
                         {req.status === 'rejected' && (
                           <Badge variant="destructive" className="text-[10px] gap-1">
                             <XCircle className="h-3 w-3" />
-                            Rejected
+                            Revoked / Rejected
                           </Badge>
                         )}
                       </div>
@@ -403,11 +417,13 @@ export const AccessManagementPanel: React.FC = () => {
                       <div className="text-xs font-mono text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span>{req.email}</span>
                         <span>•</span>
+                        <span>ID: {req.id}</span>
+                        <span>•</span>
                         <span>Requested: {formatTimestamp(req.requestedAt)}</span>
                         {req.reviewedAt && (
                           <>
                             <span>•</span>
-                            <span>Reviewed: {formatTimestamp(req.reviewedAt)}</span>
+                            <span>{req.status === 'approved' ? 'Authorized:' : 'Updated:'} {formatTimestamp(req.reviewedAt)}</span>
                           </>
                         )}
                       </div>
@@ -430,7 +446,7 @@ export const AccessManagementPanel: React.FC = () => {
                           className="h-8 text-xs gap-1.5 font-semibold cursor-pointer"
                         >
                           <UserCheck className="h-3.5 w-3.5" />
-                          <span>Approve</span>
+                          <span>{req.status === 'rejected' ? 'Restore Access' : 'Approve'}</span>
                         </Button>
                       )}
 
@@ -470,7 +486,11 @@ export const AccessManagementPanel: React.FC = () => {
                       <Input
                         value={rejectionNote}
                         onChange={(e) => setRejectionNote(e.target.value)}
-                        placeholder="Optional reason for rejection..."
+                        placeholder={
+                          req.status === 'approved'
+                            ? 'Optional reason for revoking access...'
+                            : 'Optional reason for rejection...'
+                        }
                         className="h-8 text-xs flex-1"
                       />
                       <div className="flex items-center gap-2">
@@ -482,7 +502,7 @@ export const AccessManagementPanel: React.FC = () => {
                           onClick={() => handleConfirmReject(req.id)}
                           className="h-8 text-xs font-semibold cursor-pointer"
                         >
-                          Confirm Reject
+                          {req.status === 'approved' ? 'Confirm Revoke' : 'Confirm Reject'}
                         </Button>
                         <Button
                           type="button"
